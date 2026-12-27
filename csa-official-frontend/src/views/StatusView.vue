@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { dashboardMenu } from '@/config/menu'
+import { dashboardMenu, showInWorkspace } from '@/config/menu'
 import { getRoleLabel } from '@/lib/access'
 import { getSafeRedirect } from '@/lib/navigation'
 import { useAuthStore } from '@/store/useAuthStore'
@@ -11,7 +11,7 @@ const router = useRouter()
 const auth = useAuthStore()
 const title = computed(() => props.kind === 'forbidden' ? '你暂时没有访问权限' : props.kind === 'session' ? '暂时无法验证会话' : '页面未找到')
 const text = computed(() => props.kind === 'forbidden' ? '此工作区需要更高的角色等级。请联系协会管理员核对身份。' : props.kind === 'session' ? '请检查后端服务或网络连接，然后重试。' : '链接可能已更改，请从首页继续浏览。')
-const menu = computed(() => dashboardMenu.filter(item => auth.user && item.minLevel <= auth.user.roleLevel))
+const menu = computed(() => dashboardMenu.filter(item => auth.user && showInWorkspace(item, auth.user.roleLevel)))
 const keyword = ref('')
 const publicPages = [
   { href: '/about', title: '关于协会', description: '协会介绍与参与方向' },

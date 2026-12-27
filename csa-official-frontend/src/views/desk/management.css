@@ -1,0 +1,99 @@
+/* Publishing tools and compact record lists. */
+:where(.workspace-shell) #main .folio details.workspace-composer:is([open],:not([open])) { padding:0; }
+:where(.workspace-shell) #main .folio details.workspace-composer:not([open]) { min-height:auto; height:fit-content; overflow:visible; }
+:where(.workspace-shell) #main .folio details.workspace-composer:not([open]) > summary { height:var(--btn-height); font-weight:610; }
+:where(.workspace-shell) #main .folio details.workspace-composer summary::marker { content:''; }
+:where(.workspace-shell) #main .folio details.workspace-composer[open] summary { background:var(--soft-blue); }
+:where(.workspace-shell) #main .folio details.workspace-composer[open] .stack { row-gap:15px; }
+:where(.workspace-shell) #main .folio .workspace-composer .field input[type=file] { padding-block:6px; }
+:where(.workspace-shell) #main .folio .schedule-bar { margin:0; padding-top:5px; }
+:where(.workspace-shell) #main .folio .schedule-bar > [role=group], :where(.workspace-shell) #main .folio .view-switch {
+  display:inline-flex; gap:3px; padding:3px; background:var(--field-tone); border:1px solid var(--op-border); border-radius:10px;
+}
+:where(.workspace-shell) #main .folio .schedule-bar > [role=group] button, :where(.workspace-shell) #main .folio .view-switch button {
+  padding:0 13px; min-height:33px; font-size:13px; border:0; border-radius:7px; color:var(--op-muted); background:none;
+}
+:where(.workspace-shell) #main .folio .schedule-bar > [role=group] button:is([aria-pressed=true],:hover), :where(.workspace-shell) #main .folio .view-switch button:is([aria-pressed=true],:hover) {
+  color:var(--op-blue); background:var(--op-blue-bg);
+}
+:where(.workspace-shell) #main .folio .agenda-days { gap:var(--space); }
+:where(.workspace-shell) #main .folio .agenda-day { background:var(--op-card); border:1px solid var(--op-border); border-radius:var(--card-edge); }
+:where(.workspace-shell) #main .folio .agenda-day > h3 { padding:11px 20px; background:var(--op-soft); font-size:14px; font-weight:570; }
+:where(.workspace-shell) #main .folio .agenda-entry { align-items:center; padding:16px 20px; gap:20px; }
+:where(.workspace-shell) #main .folio .agenda-time { font-family:var(--desk-serif); font-size:28px; line-height:1.2; font-weight:400; color:var(--desk-foil); letter-spacing:0; }
+:where(.workspace-shell) #main .folio .agenda-copy { border-left-color:var(--op-border); }
+:where(.workspace-shell) #main .folio .agenda-copy h2 { font-size:17px; margin:3px 0; }
+:where(.workspace-shell) #main .folio .agenda-copy p { font-size:13px; color:var(--op-muted); line-height:1.7; }
+:where(.workspace-shell) #main .folio .agenda-entry button { min-height:37px; font-size:13px; }
+:where(.workspace-shell) #main .folio .event-copy .event-dates { font-size:13px; }
+:where(.workspace-shell) #main .folio .event-detail .prose { color:var(--op-text); overflow-wrap:anywhere; line-height:1.8; }
+:where(.workspace-shell) #main .folio .vote-ledger .proposal-controls { background:var(--op-card); padding:14px 18px; border:1px solid var(--op-border); border-radius:13px; }
+:where(.workspace-shell) #main .folio .vote-ledger > .panel.stack { gap:13px; }
+:where(.workspace-shell) #main .folio .vote-ledger .proposal-time { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; }
+:where(.workspace-shell) #main .folio .vote-ledger .reason { font-size:14px; line-height:1.75; color:var(--op-muted); }
+:where(.workspace-shell) #main .folio .vote-ledger .vote-tally { background:var(--field-tone); border-radius:8px; }
+:where(.workspace-shell) #main .folio .vote-ledger .starter-shelf { grid-column:1/-1; }
+:where(.workspace-shell) #main .folio .vote-ledger .badge[data-state="0"] { color:var(--op-blue); background:var(--op-blue-bg); }
+:where(.workspace-shell) #main .folio .vote-ledger .badge[data-state="1"] { color:var(--op-mint); background:color-mix(in srgb,currentColor 11%,transparent); }
+
+/* Directory and tables. */
+:where(.workspace-shell) #main .folio .department-count {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:13px var(--desk-inset);
+  border:1px solid var(--op-border); background:var(--op-card); border-radius:13px;
+}
+:where(.workspace-shell) #main .folio .dept-stats { display:flex; flex-wrap:wrap; align-items:center; gap:7px 26px; }
+:where(.workspace-shell) #main .folio .dept-stats > span { display:inline-flex; gap:6px; align-items:center; color:var(--op-muted); font-size:14px; }
+:where(.workspace-shell) #main .folio .dept-stats b { font:400 29px/1.1 var(--desk-serif); }
+:where(.workspace-shell) #main .folio .department-browser { gap:var(--space); }
+:where(.workspace-shell) #main .folio .department-browser .department-list { padding:18px; }
+:where(.workspace-shell) #main .folio .department-list > h2 { padding:0 5px 8px; }
+:where(.workspace-shell) #main .folio .department-list button.secondary { display:flex; justify-content:space-between; flex-wrap:wrap; padding:11px 13px; row-gap:3px; width:100%; align-items:center; text-align:left; }
+:where(.workspace-shell) #main .folio .department-list button small { color:var(--op-muted); font-weight:430; }
+:where(.workspace-shell) #main .folio .department-list button[aria-pressed=true] { background:var(--op-blue-bg); color:var(--op-blue); }
+:where(.workspace-shell) #main .folio .table-wrap .member-avatar { width:33px; height:33px; }
+:where(.workspace-shell) #main .folio .table-wrap tbody tr td button { font-size:13px; padding-inline:12px; min-height:34px; }
+:where(.workspace-shell) #main .folio .department-people .table-wrap :is(td,th) { padding-block:10px; }
+:where(.workspace-shell) #main .folio .department-people > details { margin-top:1px; }
+:where(.workspace-shell) #main .folio .table-wrap td button.audit-action {
+  background:var(--soft-blue); color:var(--op-blue); border:0; padding:5px 9px;
+  min-height:30px; border-radius:6px; max-width:100%; white-space:normal;
+}
+:where(.workspace-shell) #main .folio .table-wrap td button.audit-action:hover:not(:disabled) { color:var(--op-text); background:var(--op-blue-bg); }
+:where(.workspace-shell) #main .folio button.audit-action code { overflow-wrap:anywhere; font-size:12px; background:none; color:inherit; border:0; padding:0; }
+:where(.workspace-shell) #main .folio .table-wrap td .audit-result { border-radius:20px; padding:3px 10px; font-size:12px; }
+:where(.workspace-shell) #main .folio .audit-filters, :where(.workspace-shell) #main .folio .contribution-ledger > form.form-grid {
+  display:grid; grid-template-columns:minmax(165px,1.25fr) minmax(123px,.84fr) minmax(145px,1fr) auto;
+  align-items:end; gap:15px;
+}
+:where(.workspace-shell) #main .folio :is(.audit-filters,.contribution-ledger .form-grid) .actions button { min-height:40px; font-size:14px; }
+:where(.workspace-shell) #main .folio .contribution-ledger .summary-switch { font-size:13px; min-height:34px; color:var(--op-blue); }
+:where(.workspace-shell) #main .folio .contribution-ledger .credit { color:var(--op-mint); }
+:where(.workspace-shell) #main .folio .table-wrap > table .empty { padding-block:22px; text-align:center; color:var(--op-muted); font-size:14px; }
+
+/* Export controls and preview. */
+:where(.workspace-shell) #main .folio:has(.export-summary) > form { gap:var(--space); }
+:where(.workspace-shell) #main .folio :is(.export-columns,.export-filters) { margin:0; min-width:0; }
+:where(.workspace-shell) #main .folio :is(.export-columns,.export-filters) legend { padding-inline:7px; font-weight:630; font-size:16px; }
+:where(.workspace-shell) #main .folio .export-groups label { font-size:14px; min-height:33px; }
+:where(.workspace-shell) #main .folio .export-groups h2 { font-size:15px; padding-bottom:10px; }
+:where(.workspace-shell) #main .folio .export-note { padding:12px 14px; border-radius:8px; line-height:1.6; font-size:13px; color:var(--op-muted); }
+:where(.workspace-shell) #main .folio .column-preview h2 { display:inline; font-size:16px; }
+:where(.workspace-shell) #main .folio .column-preview > small { margin-inline-start:10px; font-size:12px; color:var(--op-muted); }
+:where(.workspace-shell) #main .folio .column-preview .sheet-scroll { margin-top:12px; overflow:auto; max-width:100%; border:1px solid var(--op-border); border-radius:9px; }
+:where(.workspace-shell) #main .folio .sheet-scroll table { min-width:100%; border-spacing:0; margin:0; }
+:where(.workspace-shell) #main .folio .sheet-scroll :is(th,td) { padding:9px 13px; line-height:1.6; font-size:13px; text-align:left; white-space:nowrap; }
+:where(.workspace-shell) #main .folio .sheet-scroll th { background:var(--field-tone); color:var(--op-blue); font-weight:560; }
+:where(.workspace-shell) #main .folio .sheet-scroll td { background:var(--op-card); color:var(--op-muted); border-bottom:0; }
+:where(.workspace-shell) #main .folio .export-summary { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:var(--space); }
+:where(.workspace-shell) #main .folio .export-summary > .actions { flex-wrap:nowrap; }
+:where(.workspace-shell) #main .folio .export-summary .actions button { white-space:nowrap; }
+:where(.workspace-shell) #main .folio .export-filters .form-grid { gap:11px 16px; }
+@media(min-width:1100px) and (max-height:825px) {
+  :where(.workspace-shell) #main .folio :is(.export-columns,.export-filters) { padding-block:12px; }
+  :where(.workspace-shell) #main .folio .export-filters .form-grid { gap:8px 13px; }
+  :where(.workspace-shell) #main .folio .export-filters .field { gap:4px; font-size:13px; }
+  :where(.workspace-shell) #main .folio .export-groups label { min-height:29px; }
+  :where(.workspace-shell) #main .folio .export-note { padding-block:9px; }
+  :where(.workspace-shell) #main .folio .export-summary { padding-block:14px; }
+  :where(.workspace-shell) #main .folio .sheet-scroll :is(th,td) { padding-block:6px; }
+}

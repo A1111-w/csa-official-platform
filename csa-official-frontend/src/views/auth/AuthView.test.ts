@@ -35,15 +35,15 @@ beforeEach(() => {
 afterEach(() => { mounted.splice(0).forEach(wrapper => wrapper.unmount()); vi.useRealTimers() })
 
 describe('Vue authentication workflows', () => {
-  it('uses the selected landing page for a direct login and preserves a protected deep link', async () => {
+  it('opens the dashboard by default and preserves a protected deep link', async () => {
     vi.mocked(authService.login).mockResolvedValue({ username: 'member', roleLevel: 1 })
     const { wrapper, router } = await setup('/login')
-    await wrapper.get('[name="loginTarget"]').setValue('/competitions')
+    expect(wrapper.find('[name="loginTarget"]').exists()).toBe(false)
     await wrapper.get('[name="username"]').setValue('member')
     await wrapper.get('[name="password"]').setValue('abc12345')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
-    expect(router.currentRoute.value.path).toBe('/competitions')
+    expect(router.currentRoute.value.path).toBe('/dashboard')
 
     await router.push('/login?redirect=%2Fdashboard%2Fai%3Ftab%3Dlibrary')
     expect(wrapper.find('[name="loginTarget"]').exists()).toBe(false)
@@ -52,6 +52,26 @@ describe('Vue authentication workflows', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(router.currentRoute.value.fullPath).toBe('/dashboard/ai?tab=library')
+  })
+
+  it('keeps the same activity through the account-help links and the reset form', async () => {
+    const target = '/competitions?event=-101'
+    const { wrapper, router } = await setup('/login?redirect=' + encodeURIComponent(target))
+    const link = (text: string) => wrapper.findAll('.auth-links a').find(item => item.text() === text)!
+    for (const label of ['注册新账号', '返回登录', '忘记密码？', '已收到验证码，重置密码']) {
+      await link(label).trigger('click')
+      await flushPromises()
+      expect(router.currentRoute.value.query.redirect).toBe(target)
+    }
+    for (const [name, value] of Object.entries({ email: 'member@example.test', code: '123456', password: 'abc12345', confirmPassword: 'abc12345' })) {
+      await wrapper.get('[name="' + name + '"]').setValue(value)
+    }
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/login')
+    expect(router.currentRoute.value.query.redirect).toBe(target)
+    await router.replace('/login?redirect=https%3A%2F%2Fexample.test')
+    expect(link('注册新账号').attributes('href')).toBe('/register')
   })
 
   it('keeps the registration checklist in sync with field validation and the accepted policy', async () => {
@@ -67,7 +87,7 @@ describe('Vue authentication workflows', () => {
   })
 
   it('requires privacy consent and submits the server policy version with the selected registration mode', async () => {
-    const { wrapper, router } = await setup('/register')
+    const { wrapper, router } = await setup('/register?redirect=%2Fcompetitions%3Fevent%3D-101')
     await fillRegistration(wrapper)
     await wrapper.get('form').trigger('submit')
     expect(authService.register).not.toHaveBeenCalled()
@@ -77,7 +97,59 @@ describe('Vue authentication workflows', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(authService.register).toHaveBeenCalledWith(expect.objectContaining({ privacyConsentVersion: 'policy-2026-11', inviteCode: 'invite-test', merchantNo: undefined }))
+    expect(wrapper.get('h1').text()).toBe('欢迎加入 CSA')
+    await wrapper.get('.welcome-login').trigger('click')
+    await flushPromises()
     expect(router.currentRoute.value.path).toBe('/login')
+    expect(router.currentRoute.value.query.redirect).toBe('/competitions?event=-101')
+  })
+
+  it('celebrates a confirmed registration once, then automatically opens login', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    let confirm!: (message: string) => void
+    vi.mocked(authService.register).mockReturnValueOnce(new Promise(resolve => { confirm = resolve }))
+    const { wrapper, router } = await setup('/register')
+    await fillRegistration(wrapper)
+    await wrapper.get('[name="privacyConsent"]').setValue(true)
+    await wrapper.get('form').trigger('submit')
+    await wrapper.get('form').trigger('submit')
+    expect(authService.register).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('.registration-welcome').exists()).toBe(false)
+    confirm('注册成功')
+    await flushPromises()
+    expect(wrapper.findAll('.registration-welcome .auth-character')).toHaveLength(4)
+    expect(wrapper.find('form').exists()).toBe(false)
+    await vi.advanceTimersByTimeAsync(4200)
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/login')
+    expect(wrapper.find('.registration-welcome').exists()).toBe(false)
+  })
+
+  it('cancels the welcome redirect when the visitor leaves', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const { wrapper, router } = await setup('/register')
+    await fillRegistration(wrapper)
+    await wrapper.get('[name="privacyConsent"]').setValue(true)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.find('.registration-welcome').exists()).toBe(true)
+    await router.push('/about')
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(router.currentRoute.value.path).toBe('/about')
+  })
+
+  it('ignores a delayed registration confirmation after leaving the form', async () => {
+    let confirm!: (message: string) => void
+    vi.mocked(authService.register).mockReturnValueOnce(new Promise(resolve => { confirm = resolve }))
+    const { wrapper, router } = await setup('/register')
+    await fillRegistration(wrapper)
+    await wrapper.get('[name="privacyConsent"]').setValue(true)
+    await wrapper.get('form').trigger('submit')
+    await router.push('/login')
+    confirm('注册成功')
+    await flushPromises()
+    expect(wrapper.find('.registration-welcome').exists()).toBe(false)
+    expect(wrapper.get('h1').text()).toBe('登录你的账号')
   })
 
   it('blocks registration when the policy cannot be loaded and allows retry', async () => {
@@ -104,6 +176,63 @@ describe('Vue authentication workflows', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(authService.register).toHaveBeenCalledWith(expect.objectContaining({ inviteCode: undefined, merchantNo: 'manual-reference' }))
+  })
+
+  it('omits hidden personal fields when switching from guest to invitation registration', async () => {
+    const { wrapper } = await setup('/register')
+    await fillRegistration(wrapper)
+    await wrapper.get('[name="registerType"]').setValue('guest')
+    for (const name of ['merchantNo', 'studentId', 'college', 'className']) {
+      await wrapper.get(`[name="${name}"]`).setValue('guest-only')
+    }
+    await wrapper.get('[name="registerType"]').setValue('invite')
+    await wrapper.get('[name="privacyConsent"]').setValue(true)
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    const submitted = vi.mocked(authService.register).mock.calls[0][0]
+    expect([submitted.merchantNo, submitted.studentId, submitted.college, submitted.className]).toEqual([undefined, undefined, undefined, undefined])
+  })
+
+  it('applies delayed code delivery and its cooldown only to the original mailbox', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    let confirm!: (message: string) => void
+    vi.mocked(authService.sendCode).mockReturnValueOnce(new Promise(resolve => { confirm = resolve }))
+    const { wrapper } = await setup('/register')
+    const email = wrapper.get('[name="email"]')
+    const send = wrapper.get('.code-row button')
+    await email.setValue('member@example.test')
+    await send.trigger('click')
+    expect(wrapper.get('.auth-scene').attributes('data-mood')).toBe('waiting')
+    expect(wrapper.get('button[type="submit"]').attributes('disabled')).toBeDefined()
+    await email.setValue('another@example.test')
+    confirm('已发送')
+    await flushPromises()
+    expect(wrapper.find('[role="status"]').exists()).toBe(false)
+    expect(send.attributes('disabled')).toBeUndefined()
+    await email.setValue('member@example.test')
+    expect(send.text()).toContain('60s')
+    await wrapper.get('[name="code"]').setValue('123456')
+    await email.setValue('another@example.test')
+    expect((wrapper.get('[name="code"]').element as HTMLInputElement).value).toBe('')
+    await email.setValue('member@example.test')
+    vi.setSystemTime(Date.now() + 61_000)
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flushPromises()
+    expect(send.attributes('disabled')).toBeUndefined()
+    expect(send.text()).toBe('发送验证码')
+  })
+
+  it('ignores a failed code request when its mailbox has been edited', async () => {
+    let reject!: (reason: Error) => void
+    vi.mocked(authService.sendCode).mockReturnValueOnce(new Promise((_, failed) => { reject = failed }))
+    const { wrapper } = await setup('/register')
+    await wrapper.get('[name="email"]').setValue('member@example.test')
+    await wrapper.get('.code-row button').trigger('click')
+    await wrapper.get('[name="email"]').setValue('another@example.test')
+    reject(new Error('stale delivery failure'))
+    await flushPromises()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(wrapper.get('.code-row button').attributes('disabled')).toBeUndefined()
   })
 
   it('logs in with cookies via the service and rejects an external redirect', async () => {
@@ -149,6 +278,16 @@ describe('Vue authentication workflows', () => {
     await wrapper.get('[name="code"]').setValue('123456')
     await wrapper.get('[name="password"]').setValue('abc123')
     await wrapper.get('[name="confirmPassword"]').setValue('abc123')
+    const primary = wrapper.get('#auth-password')
+    const confirmation = wrapper.get('#auth-confirm')
+    await wrapper.get('button[aria-controls="auth-password"]').trigger('click')
+    expect(primary.attributes('type')).toBe('text')
+    expect(confirmation.attributes('type')).toBe('password')
+    await wrapper.get('button[aria-controls="auth-confirm"]').trigger('click')
+    expect(confirmation.attributes('type')).toBe('text')
+    await wrapper.get('button[aria-controls="auth-password"]').trigger('click')
+    expect(primary.attributes('type')).toBe('password')
+    expect(confirmation.attributes('type')).toBe('text')
     expect(wrapper.get('.password-check').text()).toContain('需要 8–64 位字母和数字')
     await wrapper.get('form').trigger('submit')
     expect(authService.resetPassword).not.toHaveBeenCalled()

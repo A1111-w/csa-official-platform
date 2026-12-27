@@ -1,19 +1,21 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
+import PublicSpaceBackdrop from './PublicSpaceBackdrop.vue'
+import MirrorScene from './scenes/MirrorScene.vue'
+import CometScene from './scenes/CometScene.vue'
+import DishScene from './scenes/DishScene.vue'
+import ArchiveScene from './scenes/ArchiveScene.vue'
 
 type Motif = 'circuit' | 'network' | 'meteors' | 'layers' | 'shield'
 type Point = readonly [number, number]
 
-const props = defineProps<{ motif: Motif; title: string; description: string }>()
+defineProps<{ motif: Motif; title: string; description: string }>()
 const art = ref<HTMLCanvasElement | null>(null)
-const palettes: Record<Motif, [string, string]> = {
-  circuit: ['#84ffe3', '#89baff'], network: ['#edb0ff', '#9dbdff'],
-  meteors: ['#ffc17e', '#ff83a8'], layers: ['#9dd3ff', '#baacff'], shield: ['#a2eed0', '#c8d98c'],
-}
-
+const heading = ref<HTMLElement | null>(null)
+let intersects = true
 let ctx: CanvasRenderingContext2D | null = null
 let frame = 0
-let visible = true
+const visible = ref(true)
 let elapsed = 0
 let previous = 0
 let preference: MediaQueryList | undefined
@@ -33,14 +35,13 @@ function dot(context: CanvasRenderingContext2D, x: number, y: number, radius: nu
   context.fill()
 }
 
-const network: Point[] = [[46,79],[84,44],[101,113],[147,73],[172,28],[184,122],[218,91],[257,51]]
-const links = [[0,1],[0,2],[1,2],[1,3],[2,3],[2,5],[3,4],[3,5],[3,6],[4,7],[5,6],[6,7]]
 const shield: Point[] = [[154,26],[204,44],[201,82],[184,105],[154,124],[124,105],[107,82],[104,44],[154,26]]
 
 function draw() {
   const context = ctx
   if (!context) return
-  const [light, secondary] = palettes[props.motif]
+  const light = '#a2eed0'
+  const secondary = '#c8d98c'
   const t = elapsed / 1000
   context.clearRect(0, 0, 300, 150)
   for (let i = 0; i < 48; i++) {
@@ -49,88 +50,23 @@ function draw() {
     dot(context, x, y, i % 7 ? .55 : 1.05, i % 7 ? light + '74' : secondary + 'aa')
   }
 
-  if (props.motif === 'circuit') {
-    for (const side of [-1, 1]) {
-      for (let lane = 0; lane < 4; lane++) {
-        const y = 51 + lane * 15
-        const edge = 150 + side * 25
-        const elbow = edge + side * (21 + (lane % 2) * 14)
-        const end = 150 + side * (91 + lane * 5)
-        const channel = y + (lane - 1.5) * 13
-        const trace: Point[] = [[edge,y],[elbow,y],[elbow + side * Math.abs(channel - y),channel],[end,channel]]
-        line(context, trace, (lane % 2 ? light : secondary) + '80')
-        dot(context, end, channel, 2, light)
-        const travel = (t * .33 + lane * .28 + (side + 1) * .18) % 1
-        const segment = Math.floor(travel * 3)
-        const mix = travel * 3 - segment
-        const [a,b] = [trace[segment],trace[segment + 1]]
-        dot(context, a[0] + (b[0] - a[0]) * mix, a[1] + (b[1] - a[1]) * mix, 1.8, '#efffff')
-      }
-    }
-    context.strokeStyle = light
-    context.strokeRect(125, 49, 50, 50)
-    context.strokeStyle = secondary + '9c'
-    context.strokeRect(132, 56, 36, 36)
-    for (let x = 141; x <= 159; x += 9) for (let y = 65; y <= 83; y += 9) dot(context, x, y, 1.5, light)
-  } else if (props.motif === 'network') {
-    links.forEach(([a,b]) => line(context, [network[a],network[b]], secondary + '76'))
-    network.forEach(([x,y], i) => {
-      const pulse = (t * .29 + i * .23) % 1
-      context.globalAlpha = .46 * (1 - pulse)
-      context.strokeStyle = i % 2 ? secondary : light
-      context.beginPath()
-      context.arc(x, y, 4 + pulse * 9, 0, 2 * Math.PI)
-      context.stroke()
-      context.globalAlpha = 1
-      dot(context, x, y, i === 3 ? 4 : 2.5, i % 2 ? light : '#f9e3ff')
-    })
-  } else if (props.motif === 'meteors') {
-    for (let i = 0; i < 6; i++) {
-      const travel = (t * (.10 + i * .013) + i * .217) % 1
-      const x = 320 - travel * 340
-      const y = 4 + i * 12 + travel * 85
-      const length = 24 + (i % 3) * 19
-      const trail = context.createLinearGradient(x,y,x + length,y - length * .41)
-      trail.addColorStop(0, i % 2 ? light : secondary)
-      trail.addColorStop(1, '#ffffff00')
-      context.strokeStyle = trail
-      context.lineWidth = i % 3 === 0 ? 1.8 : 1.1
-      context.beginPath()
-      context.moveTo(x, y)
-      context.lineTo(x + length, y - length * .41)
-      context.stroke()
-      dot(context, x, y, i % 3 ? 1.3 : 2.3, '#fff4d8')
-    }
-  } else if (props.motif === 'layers') {
-    for (let i = 0; i < 4; i++) {
-      const y = 99 - i * 18 + Math.sin(t + i * .55) * 2.5
-      const sheet: Point[] = [[80,y],[155,y - 28],[230,y],[155,y + 28],[80,y]]
-      line(context, sheet, i === 3 ? light : secondary + 'ad', i === 3 ? 1.5 : 1)
-      context.fillStyle = i === 3 ? light + '16' : secondary + '09'
-      context.fill()
-      dot(context, 80, y, 2, light)
-      dot(context, 230, y, 2, secondary)
-      dot(context, 155, y + 28, 2, '#e2f7ff')
-    }
-  } else {
-    line(context, shield, light, 1.4)
-    line(context, shield.map(([x,y]): Point => [154 + (x - 154) * .82,74 + (y - 74) * .82]), secondary + '87')
-    const tick = .5 + .5 * Math.cos(t * .8)
-    line(context, [[139,75],[150,85],[172,62]], '#d7ffe6', 2)
-    shield.slice(0,-1).forEach(([x,y]) => dot(context,x,y,1.8,light))
-    context.save()
-    context.beginPath()
-    shield.forEach(([x,y],i) => { if (!i) context.moveTo(x,y); else context.lineTo(x,y) })
-    context.clip()
-    const y = 30 + tick * 90
-    const glow = context.createLinearGradient(0, y - 12, 0, y)
-    glow.addColorStop(0, '#a2eed000')
-    glow.addColorStop(1, '#a2eed033')
-    context.fillStyle = glow
-    context.fillRect(100, y - 12, 110, 12)
-    line(context, [[100,y],[208,y]], light + '60')
-    context.restore()
-  }
+  line(context, shield, light, 1.4)
+  line(context, shield.map(([x,y]): Point => [154 + (x - 154) * .82,74 + (y - 74) * .82]), secondary + '87')
+  const tick = .5 + .5 * Math.cos(t * .8)
+  line(context, [[139,75],[150,85],[172,62]], '#d7ffe6', 2)
+  shield.slice(0,-1).forEach(([x,y]) => dot(context,x,y,1.8,light))
+  context.save()
+  context.beginPath()
+  shield.forEach(([x,y],i) => { if (!i) context.moveTo(x,y); else context.lineTo(x,y) })
+  context.clip()
+  const y = 30 + tick * 90
+  const glow = context.createLinearGradient(0, y - 12, 0, y)
+  glow.addColorStop(0, '#a2eed000')
+  glow.addColorStop(1, '#a2eed033')
+  context.fillStyle = glow
+  context.fillRect(100, y - 12, 110, 12)
+  line(context, [[100,y],[208,y]], light + '60')
+  context.restore()
 }
 
 function tick(now: number) {
@@ -142,28 +78,28 @@ function tick(now: number) {
   frame = requestAnimationFrame(tick)
 }
 function synchronize() {
+  visible.value = intersects && !document.hidden
   if (frame) cancelAnimationFrame(frame)
   frame = 0
   previous = 0
-  if (!ctx || !visible || document.hidden) return
+  if (!ctx || !visible.value) return
   draw()
   if (!preference?.matches) frame = requestAnimationFrame(tick)
 }
 onMounted(() => {
-  if (!art.value || typeof CanvasRenderingContext2D === 'undefined') return
-  ctx = art.value.getContext('2d')
-  if (!ctx) return
-  ctx.scale(2, 2)
-  preference = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-  preference?.addEventListener('change', synchronize)
+  if (art.value && typeof CanvasRenderingContext2D !== 'undefined') {
+    ctx = art.value.getContext('2d')
+    ctx?.scale(2, 2)
+    preference = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    preference?.addEventListener('change', synchronize)
+  }
   document.addEventListener('visibilitychange', synchronize)
-  if (typeof IntersectionObserver !== 'undefined') {
-    observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; synchronize() })
-    observer.observe(art.value)
+  if (heading.value && typeof IntersectionObserver !== 'undefined') {
+    observer = new IntersectionObserver(([entry]) => { intersects = entry.isIntersecting; synchronize() })
+    observer.observe(heading.value)
   }
   synchronize()
 })
-watch(() => props.motif, synchronize)
 onUnmounted(() => {
   if (frame) cancelAnimationFrame(frame)
   observer?.disconnect()
@@ -173,64 +109,89 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header class="public-sky-heading" :data-motif="motif">
+  <header ref="heading" class="public-sky-heading" :data-motif="motif" :data-visible="visible">
+    <div class="heading-panorama" :aria-hidden="motif === 'layers' ? undefined : true">
+      <MirrorScene v-if="motif === 'network'" :active="visible" />
+      <CometScene v-else-if="motif === 'meteors'" :active="visible" />
+      <DishScene v-else-if="motif === 'circuit'" />
+      <ArchiveScene v-else-if="motif === 'layers'" :active="visible" />
+    </div>
     <div class="heading-inner">
       <div class="heading-copy">
         <h1>{{ title }}</h1>
         <p>{{ description }}</p>
         <slot />
       </div>
-      <div class="heading-art" aria-hidden="true">
+      <div v-if="motif === 'shield'" class="heading-art" aria-hidden="true">
         <canvas ref="art" width="600" height="300"></canvas>
       </div>
     </div>
   </header>
+  <PublicSpaceBackdrop class="atlas-backdrop" :class="{ 'atlas-from-heading': motif === 'network' }" />
 </template>
 
 <style scoped>
 .public-sky-heading {
   --glow: #72d0c0;
-  --scene: url('/brand/csa-signal-array.webp');
+  --heading-ink: #fbf7eb;
+  --heading-copy: #d9e2ee;
+  --heading-note: var(--glow);
   --position: 50% 53%;
   --mobile-position: 79% 44%;
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: #0b1120;
+  background: linear-gradient(to bottom, var(--nav-bg), var(--bg) 28%);
   color-scheme: dark;
 }
-.public-sky-heading::before, .public-sky-heading::after {
-  content: '';
+.heading-panorama {
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: -1;
+  mask-image: linear-gradient(to bottom, transparent 3%, #0003 11%, #000b 23%, #000 35%, #000 57%, #000d 69%, #0006 84%, transparent 97%);
 }
-.public-sky-heading::before {
+.heading-panorama::before, .heading-panorama::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.heading-panorama::before {
   background: var(--scene) var(--position) / cover no-repeat;
+  transform: scale(1.035);
 }
-.public-sky-heading::after {
+.public-sky-heading:is([data-motif='network'], [data-motif='meteors'], [data-motif='circuit'], [data-motif='layers']) .heading-panorama::before { content: none; }
+.heading-panorama::after {
   background:
     linear-gradient(90deg, #060d18df, #070f1cb0 30%, #08102027 58%, transparent 79%),
     linear-gradient(0deg, #08111d75, transparent 32%);
 }
 .public-sky-heading[data-motif='network'] {
-  --scene: url('/brand/csa-mirror-constellation.webp');
   --glow: #eeb3ff;
   --position: 55% 52%;
   --mobile-position: 72% 45%;
+  background: transparent;
+  grid-area: 1 / 1;
+}
+.public-sky-heading[data-motif='network'] .heading-panorama {
+  mask-image:
+    linear-gradient(90deg, transparent 2%, #0003 23%, #000c 48%, #000 67%),
+    linear-gradient(to bottom, transparent, #000a 12%, #000 29%, #000 63%, #000a 78%, transparent 99%);
+  mask-composite: intersect;
 }
 .public-sky-heading[data-motif='meteors'] {
-  --scene: url('/brand/csa-comet-circuit.webp');
   --glow: #ffd0a5;
   --position: 50% 42%;
   --mobile-position: 74% 38%;
 }
 .public-sky-heading[data-motif='layers'] {
-  --scene: url('/brand/csa-optical-archive.webp');
   --glow: #b7caff;
-  --position: 50% 48%;
-  --mobile-position: 77% 45%;
+}
+.public-sky-heading[data-motif='layers'] .heading-panorama {
+  mask-image: linear-gradient(to bottom, #0008, #000 17%, #000 76%, transparent);
+}
+:root[data-theme='light'] .public-sky-heading[data-motif='layers'] .heading-panorama::after {
+  background: linear-gradient(93deg, #eaf0f3f5 5%, #e7eff1e0 31%, #e2eaf369 56%, #dce7f00c 79%);
 }
 .public-sky-heading[data-motif='shield'] {
   --scene: url('/brand/csa-magnetic-veil.webp');
@@ -239,6 +200,7 @@ onUnmounted(() => {
   --mobile-position: 74% 44%;
 }
 .heading-inner {
+  position: relative;
   width: min(var(--atlas-width, 1480px), calc(100% - 2 * var(--atlas-gutter, clamp(1rem,5vw,5rem))));
   margin: auto;
   display: flex;
@@ -246,18 +208,21 @@ onUnmounted(() => {
   justify-content: center;
   align-items: flex-start;
   gap: clamp(.5rem, 1vw, 1rem);
-  min-height: clamp(14.5rem, 23vw, 22rem);
-  padding-block: clamp(1.7rem, 4vw, 3rem);
+  min-height: clamp(16rem, 24vw, 23rem);
+  padding-block: clamp(1.7rem, 4vw, 3rem) clamp(3.7rem, 6vw, 6rem);
 }
 .heading-copy { position: relative; z-index: 1; max-width: 42rem; }
-.heading-copy h1 { color: #fbf7eb; font-size: clamp(2.45rem, 4.5vw, 5rem); letter-spacing: -.048em; line-height: 1.18; }
-.heading-copy p { margin-top: .85rem; max-width: 37em; color: #d9e2ee; font-size: clamp(.95rem, 1.25vw, 1.16rem); }
-.heading-copy :slotted(p) { margin-top: 1rem; font-size: .85rem; color: var(--glow); }
+.heading-copy h1 { color: var(--heading-ink); font-size: clamp(2.45rem, 4.5vw, 5rem); letter-spacing: -.048em; line-height: 1.18; }
+.heading-copy p { margin-top: .85rem; max-width: 37em; color: var(--heading-copy); font-size: clamp(.95rem, 1.25vw, 1.16rem); }
+.heading-copy :slotted(p) { margin-top: 1rem; font-size: .85rem; color: var(--heading-note); }
 .heading-art {
-  position: relative;
-  order: -1;
-  width: clamp(6rem, 9vw, 9rem);
+  position: absolute;
+  top: 18%;
+  right: 1.5%;
+  width: clamp(9rem, 18vw, 19rem);
   aspect-ratio: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 8px #071421b3);
 }
 .heading-art::before {
   content: '';
@@ -269,21 +234,82 @@ onUnmounted(() => {
   pointer-events: none;
 }
 .heading-art canvas { position: relative; width: 100%; height: 100%; display: block; }
+:root[data-theme='light'] .public-sky-heading {
+  --heading-ink: #192f42;
+  --heading-copy: #304b5b;
+  --heading-note: #36576b;
+  color-scheme: light;
+}
+:root[data-theme='light'] .heading-panorama::before {
+  filter: contrast(.72) saturate(.86) brightness(1.46);
+}
+:root[data-theme='light'] .heading-panorama::after {
+  background:
+    linear-gradient(95deg, #ecf2f3fa 2%, #e8f0f2ec 25%, #e9f1f3c4 44%, #d8eaf382 60%, #f9eed533 85%),
+    linear-gradient(170deg, #b7d8e14d, transparent 52%, #f8d8aa59);
+}
+@media (min-width: 621px) {
+  :root[data-theme='light'] .public-sky-heading:is([data-motif='circuit'], [data-motif='meteors'], [data-motif='network']) .heading-panorama::after {
+    background: linear-gradient(94deg, #edf2f4fa 2%, #eaf0f2ee 24%, #e9eff2bb 43%, #d9e7ed57 62%, #f8ead711 84%),
+      linear-gradient(170deg, #c2dce326, transparent 52%, #f8d8aa26);
+  }
+}
+:root[data-theme='light'] .heading-art {
+  filter: saturate(.76) brightness(.51) drop-shadow(0 1px 5px #ffffff9c);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heading-panorama::before { animation: observatory-pan 32s ease-in-out infinite alternate; }
+  .public-sky-heading[data-visible='false'] .heading-panorama::before { animation-play-state: paused; }
+  .heading-copy { animation: heading-arrival .65s ease-out both; }
+}
+@keyframes observatory-pan {
+  from { transform: scale(1.035) translateX(.7%); }
+  to { transform: scale(1.065) translateX(-.7%); }
+}
+@keyframes heading-arrival {
+  from { opacity: .6; transform: translateY(.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @media (max-width: 620px) {
-  .heading-inner { min-height: 15rem; justify-content: end; padding-block: 3rem 1.6rem; }
+  .public-sky-heading[data-motif='layers'] .heading-inner { min-height: 19rem; }
+  .public-sky-heading[data-motif='layers'] .heading-panorama {
+    mask-image: linear-gradient(to bottom, #000b, #000 15%, #000 60%, transparent 99%);
+  }
+  :root[data-theme='light'] .public-sky-heading[data-motif='layers'] .heading-panorama::after {
+    background:
+      radial-gradient(ellipse 95% 80% at 0 100%, #edf3f5 28%, #edf3f5d9 55%, transparent 92%),
+      linear-gradient(to top, #edf3f5 3%, #edf3f585 25%, transparent 52%);
+  }
+  .heading-inner { min-height: 17rem; justify-content: end; padding-block: 4rem 4.1rem; }
+  .heading-art { top: 6%; right: 0; width: clamp(7.4rem, 30vw, 9rem); }
   .heading-copy { max-width: 100%; }
   .heading-copy h1 { font-size: clamp(2rem, 7.6vw, 2.85rem); }
   .heading-copy p { margin-top: .45rem; font-size: .89rem; }
-  .public-sky-heading::before { background-position: var(--mobile-position); }
-  .public-sky-heading::after {
-    background: linear-gradient(0deg, #081020f5 2%, #0810209e 43%, transparent 80%),
-      linear-gradient(90deg, #0810207a, transparent 67%);
+  .heading-panorama::before { background-position: var(--mobile-position); }
+  .heading-panorama::after {
+    background: linear-gradient(0deg, #081020f2 5%, #081020ab 43%, #08102026 68%, transparent 78%);
+  }
+  :root[data-theme='light'] .heading-panorama::after {
+    background:
+      linear-gradient(to top, #eef2f5fa 6%, #e0ebefe8 39%, #d5e6ed35 68%, #fcf2dc22);
   }
 }
 </style>
 
 <style>
+.public-shell main:has(> .atlas-route) { display: grid; }
+.atlas-route {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+  background: var(--bg);
+}
+.atlas-route > .atlas-backdrop, .atlas-route > .atlas-body { grid-area: 2 / 1; }
+.atlas-route > .atlas-from-heading { grid-row: 1 / 3; }
 .atlas-route > .atlas-body {
+  align-self: start;
   width: min(var(--atlas-width, 1480px), calc(100% - 2 * var(--atlas-gutter, clamp(1rem,5vw,5rem))));
   max-width: none;
   margin-inline: auto;

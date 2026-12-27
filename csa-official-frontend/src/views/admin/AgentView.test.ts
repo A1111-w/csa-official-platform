@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import AgentView from './AgentView.vue'
-import { aiService, type EvaluationReport } from '@/services/ai'
+import { aiService, type AgentRun, type EvaluationReport } from '@/services/ai'
 
 const mocks = vi.hoisted(() => ({ user: { username: 'member', roleLevel: 1 }, notify: { error: vi.fn(), success: vi.fn(), info: vi.fn() } }))
 vi.mock('@/store/useAuthStore', () => ({ useAuthStore: () => mocks }))
@@ -45,11 +45,37 @@ describe('Agent 实验室 Vue 迁移', () => {
     await wrapper.get('#agent-question').setValue('  怎么学习 Java？  ')
     await wrapper.get('#panel-ask form').trigger('submit')
     await flushPromises()
-    expect(aiService.run).toHaveBeenCalledWith('怎么学习 Java？')
+    expect(aiService.run).toHaveBeenCalledWith('怎么学习 Java？', undefined)
     expect(wrapper.text()).toContain('先学习基础。')
     expect(wrapper.get('#panel-ask details').text()).toContain('从 Java 基础开始。')
     expect(wrapper.text()).toContain('search_knowledge')
     expect(wrapper.text()).toContain('离线摘录')
+  })
+
+  it('同名资料切换后发送所选 ID，取消限定再发送普通问题', async () => {
+    const other = { ...document, id: 'doc-2', source: '第二资料组' }
+    vi.mocked(aiService.documents).mockResolvedValue([document, other])
+    vi.mocked(aiService.run).mockRejectedValue(new Error('测试重试'))
+    wrapper = mount(AgentView)
+    await flushPromises()
+    await wrapper.get('#agent-question').setValue('已经写好的问题')
+    for (const [index, doc] of [document, other].entries()) {
+      await wrapper.get('#tab-knowledge').trigger('click')
+      await wrapper.get('#panel-knowledge input[type=search]').setValue(doc.source)
+      await wrapper.get('.document-list li button').trigger('click')
+      expect(wrapper.get('.selected-source').text()).toContain(doc.source)
+      await wrapper.get('#panel-ask form').trigger('submit')
+      await flushPromises()
+      expect(aiService.run).toHaveBeenNthCalledWith(index + 1, expect.any(String), doc.id)
+    }
+    await wrapper.get('.ask-examples button').trigger('click')
+    expect(wrapper.get('.selected-source').text()).toContain(other.source)
+    expect((wrapper.get('#agent-question').element as HTMLTextAreaElement).value)
+      .toBe('已经写好的问题\nJava 学习路径有哪些步骤？')
+    await wrapper.get('.selected-source button').trigger('click')
+    await wrapper.get('#panel-ask form').trigger('submit')
+    await flushPromises()
+    expect(aiService.run).toHaveBeenLastCalledWith(expect.any(String), undefined)
   })
 
   it('请求失败展示错误，不留下上一次答案冒充本次结果', async () => {
@@ -61,6 +87,44 @@ describe('Agent 实验室 Vue 迁移', () => {
     await flushPromises()
     expect(wrapper.get('#panel-ask [role="alert"]').text()).toContain('检索服务暂不可用')
     expect(wrapper.find('#panel-ask article').exists()).toBe(false)
+  })
+
+  it('同名资料再次提问失败时，保留并标明上次成功回答的来源', async () => {
+    const other = { ...document, id: 'doc-2', source: '乙组' }
+    vi.mocked(aiService.documents).mockResolvedValue([document, other])
+    const answer: AgentRun = { id: 'r1', answer: '周一开班。', mode: 'offline', model: 'extractive',
+      durationMs: 1, citations: [], steps: [], promptTokens: 0, completionTokens: 0 }
+    let rejectRequest!: (reason: Error) => void
+    vi.mocked(aiService.run)
+      .mockResolvedValueOnce(answer)
+      .mockImplementationOnce(() => new Promise<AgentRun>((_, reject) => { rejectRequest = reject }))
+      .mockResolvedValueOnce({ ...answer, id: 'r3', answer: '请查看活动公告。' })
+    wrapper = mount(AgentView)
+    await flushPromises()
+    for (const source of [document.source, other.source]) {
+      await wrapper.get('#tab-knowledge').trigger('click')
+      await wrapper.get('#panel-knowledge input[type=search]').setValue(source)
+      await wrapper.get('.document-list li button').trigger('click')
+      await wrapper.get('#agent-question').setValue('哪天开班？')
+      await wrapper.get('#panel-ask form').trigger('submit')
+      await flushPromises()
+    }
+    const result = wrapper.get('.result-sheet')
+    expect(result.get('h2').text()).toBe('上次成功的回答')
+    expect(result.get('.answer-scope').text()).toContain(document.source)
+    expect(wrapper.get('.selected-source').text()).toContain(other.source)
+    rejectRequest(new Error('暂时无法检索'))
+    await flushPromises()
+    expect(result.text()).toContain('周一开班。')
+    expect(result.get('.answer-scope').text()).not.toContain(other.source)
+    expect(wrapper.get('#panel-ask [role=alert]').text()).toContain(other.source)
+    await wrapper.get('.selected-source button').trigger('click')
+    expect(wrapper.find('#panel-ask [role=alert]').exists()).toBe(false)
+    await wrapper.get('#panel-ask form').trigger('submit')
+    await flushPromises()
+    expect(result.get('h2').text()).toBe('回答')
+    expect(result.get('.answer-scope').text()).toBe('普通问答')
+    expect(result.text()).toContain('请查看活动公告。')
   })
 
   it('空知识库时不能生成无文档标注的演示评测', async () => {

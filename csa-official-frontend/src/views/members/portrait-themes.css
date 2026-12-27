@@ -1,0 +1,22 @@
+/* Cover colors stay true to the artwork. Journal colors follow the visitor's light/dark setting. */
+[data-portrait="wang-yuwei"] { --paper:#092425; --ink:#fff2cb; --spot:#ffcd78; }
+[data-portrait="lin-zhiyuan"] { --paper:#042136; --ink:#fff7d9; --spot:#ffd375; }
+[data-portrait="chen-yingxue"] { --paper:#eedafa; --ink:#361448; --spot:#763a90; --round:2rem; }
+[data-portrait="zhou-baichuan"] { --paper:#d0e3f0; --ink:#132f48; --spot:#9b3215; --round:.28rem; }
+[data-portrait="xu-peining"] { --paper:#031f20; --ink:#effff6; --spot:#ffb867; --round:.4rem; }
+[data-portrait="he-yishan"] { --paper:#ffe0bf; --ink:#53291f; --spot:#8c3727; --round:1rem; }
+[data-portrait="luo-yuhang"] { --paper:#093469; --ink:#f4faff; --spot:#ffdf78; --round:.25rem; }
+[data-portrait="gu-mingche"] { --paper:#163c45; --ink:#fafff2; --spot:#ffe3a1; }
+[data-portrait="shen-jiahe"] { --paper:#cbe3fc; --ink:#112450; --spot:#183e9a; --round:.75rem; }
+[data-portrait="tang-yuqing"] { --paper:#48152e; --ink:#fff2d2; --spot:#ffc36e; }
+[data-portrait="jiang-shuning"] { --paper:#073d32; --ink:#fff8d9; --spot:#ffde79; --round:.5rem; }
+[data-portrait="cheng-siyuan"] { --paper:#140e32; --ink:#fff7ff; --spot:#fda0d1; --round:.65rem; }
+[data-portrait] {
+  --tint: color-mix(in srgb, var(--spot) 14%, var(--surface));
+  --pen: color-mix(in srgb, var(--spot) 45%, var(--text));
+  --line: color-mix(in srgb, var(--spot) 23%, var(--border));
+}
+:root[data-theme="light"] [data-portrait] { --pen: color-mix(in srgb, var(--paper) 32%, var(--text)); }
+:root[data-theme="light"] [data-portrait]:is([data-portrait="chen-yingxue"],[data-portrait="zhou-baichuan"],[data-portrait="he-yishan"],[data-portrait="shen-jiahe"]) {
+  --pen: var(--spot);
+}

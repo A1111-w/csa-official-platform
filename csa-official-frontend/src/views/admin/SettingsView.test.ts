@@ -20,6 +20,51 @@ beforeEach(() => { vi.clearAllMocks(); vi.mocked(publicService.getAbout).mockRes
 afterEach(() => { wrapper?.unmount(); wrapper = undefined; vi.restoreAllMocks() })
 
 describe('账户与公开设置迁移边界', () => {
+  it('shows the same default introduction in the editor and preview after a blank save', async () => {
+    vi.mocked(publicService.getAbout).mockResolvedValue('<p>&nbsp;</p>')
+    wrapper = mount(SettingsView)
+    await flushPromises()
+    const editor = wrapper.get('textarea')
+    expect(editor.element.value).toContain('CSA（计算机协会）')
+    await editor.setValue('')
+    expect(wrapper.get('.rich-text').text()).toContain('CSA（计算机协会）')
+    await editor.element.form!.requestSubmit()
+    await flushPromises()
+    expect(publicService.updateAbout).toHaveBeenCalledWith('')
+    expect(editor.element.value).toContain('CSA（计算机协会）')
+  })
+
+  it('preserves an image-only source on an untouched save and sends an explicit edit', async () => {
+    const source = '<p><img src="/csa/brand/club.webp" alt="协会合影" /></p>'
+    vi.mocked(publicService.getAbout).mockResolvedValue(source)
+    wrapper = mount(SettingsView)
+    await flushPromises()
+    const editor = wrapper.get('textarea')
+    expect(editor.element.value).toBe(source)
+    expect(wrapper.get('.rich-text img').attributes('src')).toBe('/csa/brand/club.webp')
+    await editor.element.form!.requestSubmit()
+    await flushPromises()
+    expect(publicService.updateAbout).not.toHaveBeenCalled()
+    const edited = source.replace('协会合影', '成立时的合影')
+    await editor.setValue(edited)
+    await editor.element.form!.requestSubmit()
+    await flushPromises()
+    expect(publicService.updateAbout).toHaveBeenCalledExactlyOnceWith(edited)
+    expect(editor.element.value).toBe(edited)
+  })
+
+  it('resolves a legacy path from the public base even when editing under the dashboard', async () => {
+    const original = '<img src="brand/club.webp?size=2" alt="合影">'
+    window.history.replaceState(null, '', '/dashboard/settings')
+    try {
+      vi.mocked(publicService.getAbout).mockResolvedValue(original)
+      wrapper = mount(SettingsView)
+      await flushPromises()
+      expect(wrapper.get('textarea').element.value).toBe(original)
+      expect(wrapper.get('.rich-text img').attributes('src')).toBe('/brand/club.webp?size=2')
+    } finally { window.history.replaceState(null, '', '/') }
+  })
+
   it('公开介绍加载失败时禁用保存，避免空内容覆盖', async () => {
     vi.mocked(publicService.getAbout).mockRejectedValue(new Error('暂时无法加载'))
     wrapper = mount(SettingsView)

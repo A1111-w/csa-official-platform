@@ -1,0 +1,41 @@
+/* Controls shared by the eleven in-page exercises. Keep all styles inside this section. */
+.exercise { --card:var(--surface); --selected:var(--pen); --on-selected:var(--bg); }
+.exercise h2 { color:var(--text); font-size:clamp(1.22rem,1.85cqw,1.5rem); letter-spacing:.01em; line-height:1.44; margin:0; }
+.exercise p { color:var(--muted); font-size:.96rem; line-height:1.78; margin:0; text-wrap:pretty; }
+.exercise h2 + p { margin-top:.55rem; }
+.exercise .options { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; margin:1.15rem 0; }
+.exercise button { min-height:2.75rem; max-width:100%; padding:.52rem .95rem; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:var(--round,1.5rem); transition:background .16s,border-color .16s; }
+.exercise button[aria-pressed=true],.exercise .primary { border-color:transparent; background:var(--selected); color:var(--on-selected); }
+.exercise button:not(:disabled):hover { filter:none; border-color:var(--pen); box-shadow:0 0 0 1px var(--pen); }
+.exercise button:focus-visible { outline:3px solid var(--pen); outline-offset:3px; }
+.exercise .sample { margin-block:1.2rem; padding:1rem; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:.8rem; }
+.exercise :is([role="status"],#practice-hint) { scroll-margin-bottom:.75rem; }
+.exercise .result { color:var(--text); margin-top:1rem; }
+.exercise .result strong { color:var(--pen); }
+.exercise .digits { font-family:'Cascadia Code',Consolas,monospace; font-variant-numeric:tabular-nums; }
+.exercise .cells { display:flex; gap:clamp(.2rem,.56cqw,.45rem); list-style:none; padding:0; margin:1.4rem 0; }
+.exercise .cells li { position:relative; display:grid; place-items:center; flex:1; min-width:0; height:clamp(2.55rem,4.55cqw,3.65rem); background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:.5rem; font:600 1.16rem/1.2 Consolas,monospace; }
+.exercise .cells .chosen { background:var(--selected); border-color:transparent; color:var(--on-selected); }
+.exercise small { color:var(--muted); font-size:.85rem; }
+.exercise .options:last-child { margin-bottom:0; }
+@container(max-width:26rem){
+  .exercise button { padding:.5rem .74rem; }
+  .exercise .options { gap:.52rem; }
+  .exercise .sample { padding:.8rem; }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  .exercise .options { margin-block:.56rem; }
+  .exercise .sample { padding:.7rem 1rem; margin-block:.72rem; }
+  .exercise .cells { margin-block:1rem; }
+  .exercise .result { margin-top:.56rem; }
+  .exercise .map { max-width:22rem; margin-inline:auto; }
+  @container (min-width:31rem) and (max-width:54rem) {
+    .exercise:has(> .map) { display:grid; grid-template-columns:minmax(0,1fr) minmax(15.5rem,1.1fr); column-gap:1rem; }
+    .exercise:has(> .map) > .map { grid-column:2; grid-row:1/5; align-self:center; }
+    .exercise:has(> .map) > :is(h2,p,.options) { grid-column:1; }
+  }
+  @container (min-width:31rem) and (max-width:38rem) {
+    .exercise:has(> .map) p { font-size:.93rem; line-height:1.54; }
+    .exercise:has(> .map) .options { margin-bottom:0; }
+  }
+}

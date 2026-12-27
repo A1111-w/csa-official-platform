@@ -1,0 +1,96 @@
+{
+  "front": {
+    "front-home": {
+      "file": "brand/front-music/home-e0052a670335.mp3",
+      "title": "天文台的早晨",
+      "english": "Dawn Observatory",
+      "seconds": 65.95,
+      "label": "首页"
+    },
+    "front-about": {
+      "file": "brand/front-music/about-18153059391a.mp3",
+      "title": "初见",
+      "english": "Letters",
+      "seconds": 69.6,
+      "label": "关于协会"
+    },
+    "front-competitions": {
+      "file": "brand/front-music/competitions-02cbf091bad8.mp3",
+      "title": "迎风",
+      "english": "Momentum",
+      "seconds": 70.1,
+      "label": "竞赛"
+    },
+    "front-resources": {
+      "file": "brand/front-music/resources-bb69fd111f02.mp3",
+      "title": "窗边自习",
+      "english": "Quiet Hall",
+      "seconds": 52.4,
+      "label": "资源"
+    },
+    "front-contributors": {
+      "file": "brand/front-music/contributors-f97aa37703fb.mp3",
+      "title": "灯火相连",
+      "english": "Lanterns",
+      "seconds": 73.15,
+      "label": "贡献者"
+    },
+    "front-members": {
+      "file": "brand/front-music/members-ff3eb0a1a5b1.mp3",
+      "title": "相聚时分",
+      "english": "Gathering",
+      "seconds": 77.65,
+      "label": "成员主页"
+    }
+  },
+  "portraits": {
+    "chen-yingxue": {
+      "file": "assets/chen-yingxue-U0HXHvnX.mp3",
+      "seconds": 26.3
+    },
+    "cheng-siyuan": {
+      "file": "assets/cheng-siyuan-ByS1onKn.mp3",
+      "seconds": 21.3
+    },
+    "gu-mingche": {
+      "file": "assets/gu-mingche-DBBD3YBE.mp3",
+      "seconds": 19.0
+    },
+    "he-yishan": {
+      "file": "assets/he-yishan-BFCpm2ON.mp3",
+      "seconds": 25.7
+    },
+    "jiang-shuning": {
+      "file": "assets/jiang-shuning-BN5uD3t8.mp3",
+      "seconds": 26.2
+    },
+    "lin-zhiyuan": {
+      "file": "assets/lin-zhiyuan-D_0LhkAK.mp3",
+      "seconds": 25.2
+    },
+    "luo-yuhang": {
+      "file": "assets/luo-yuhang-HjP2hm7I.mp3",
+      "seconds": 21.7
+    },
+    "shen-jiahe": {
+      "file": "assets/shen-jiahe-CophYOrs.mp3",
+      "seconds": 25.3
+    },
+    "tang-yuqing": {
+      "file": "assets/tang-yuqing-FwGzYt8m.mp3",
+      "seconds": 26.4
+    },
+    "wang-yuwei": {
+      "file": "assets/wang-yuwei-CQszbluO.mp3",
+      "seconds": 25.1
+    },
+    "xu-peining": {
+      "file": "assets/xu-peining-C7_HYZl9.mp3",
+      "seconds": 21.2
+    },
+    "zhou-baichuan": {
+      "file": "assets/zhou-baichuan-Bwjxo7gL.mp3",
+      "seconds": 21.1
+    }
+  }
+}

@@ -24,6 +24,7 @@ export interface ContributorVo {
   deptName: string
   title: string
   roleLevel: number
+  office?: string
 }
 
 export interface PrivacyNotice {

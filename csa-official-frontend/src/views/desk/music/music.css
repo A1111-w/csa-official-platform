@@ -1,0 +1,105 @@
+/* The toolbar is owned by the site shell. The player itself is a Vue teleport. */
+#app .desk-bar .desk-tools .score-box {
+  display:inline-flex; flex:0 0 auto; order:-1; align-items:center; min-width:0;
+  margin:0 5px 0 0; border:1px solid var(--op-border); background:var(--op-card); border-radius:9px; color:var(--op-muted);
+}
+#app .desk-bar .desk-tools .score-box button {
+  display:inline-flex; width:auto; height:32px; min-height:0; min-width:0; margin:0; padding:0 10px;
+  align-items:center; justify-content:center; gap:8px; background:transparent; border:none;
+  border-radius:7px; color:inherit; font-size:12px; line-height:1; font-weight:600; box-shadow:none;
+}
+#app .desk-bar .desk-tools .score-box button:is(:hover,[aria-expanded=true]) {
+  background:var(--op-soft); color:var(--op-blue); filter:none; transform:none;
+}
+#app .desk-bar .desk-tools .score-box button:focus-visible, #score-panel :is(button,input):focus-visible { outline:2px solid var(--op-blue); outline-offset:3px; }
+#app .desk-bar .desk-tools .score-box .score-menu { position:relative; padding:0 7px; }
+#app .score-box .score-menu::before { position:absolute; content:''; left:0; top:8px; bottom:8px; width:1px; background:var(--op-border); }
+#app .score-box .score-menu[aria-expanded=true] .score-caret { transform:rotate(180deg); }
+#app .score-menu :is(small,.score-note) { display:none; }
+#app .score-wave { display:flex; width:18px; height:18px; gap:2px; align-items:center; color:var(--op-blue); }
+#app .score-wave i { width:2px; height:7px; border-radius:5px; background:currentColor; }
+#app .score-wave i:nth-child(2){ height:13px; animation-delay:-.53s }
+#app .score-wave i:nth-child(3){ height:17px; animation-delay:-.3s }
+#app .score-wave i:nth-child(4){ height:11px; animation-delay:-.12s }
+#app .score-wave i:nth-child(5){ height:6px; animation-delay:-.41s }
+#app .desk-bar .desk-tools .score-box[data-state=playing] { background:var(--op-blue-bg); color:var(--op-blue); border-color:transparent; }
+#app .desk-bar .desk-tools .score-box:is([data-state=failed],[data-state=blocked]) { color:var(--op-warm); }
+#score-panel {
+  --score-bg:#1b202b; --score-ink:#f3f6ff; --score-muted:#afbdd2; --score-rule:#354155;
+  --score-blue:#7cbaff; --score-soft:#222e42; --score-gold:#eec58e;
+  position:fixed; z-index:150; width:min(330px,calc(100vw - 22px)); max-height:calc(100dvh - 86px);
+  overflow:auto; overscroll-behavior:contain; box-sizing:border-box;
+  border-radius:17px; border:1px solid var(--score-rule); padding:16px;
+  background:var(--score-bg); color:var(--score-ink); text-align:left;
+  box-shadow:0 16px 48px #02061736,0 2px 7px #02061715; font-size:14px; line-height:1.5;
+}
+:root[data-theme=light] #score-panel {
+  --score-bg:#fff; --score-ink:#162438; --score-muted:#52657d; --score-rule:#dce4ef;
+  --score-blue:#2165ce; --score-soft:#edf4ff; --score-gold:#875428;
+}
+#score-panel header,#score-panel .score-volume,#score-panel .score-composition,#score-panel button { display:flex; align-items:center; gap:10px; }
+#score-panel header { font-weight:650; font-size:15px; margin-bottom:12px; }
+#score-panel .score-kicker { font:400 21px/1 'Desk Instrument',Georgia,serif; color:var(--score-muted); }
+#score-panel .score-kicker em { color:var(--score-gold); }
+#score-panel button {
+  background:none; margin:0; padding:0; box-shadow:none; border:0; color:var(--score-ink); font-size:14px;
+  border-radius:8px; min-height:0; min-width:0; font-weight:500; justify-content:center; cursor:pointer;
+}
+#score-panel button:hover { background:var(--score-soft); color:var(--score-blue); filter:none; transform:none; }
+#score-panel header button { margin-left:auto; width:32px; height:32px; color:var(--score-muted); }
+#score-panel .score-composition {
+  background:linear-gradient(108deg,var(--score-soft),color-mix(in srgb,var(--score-blue) 5%,var(--score-bg)));
+  padding:13px; gap:13px; border-radius:12px;
+}
+#score-panel .score-record {
+  position:relative; display:grid; place-items:center; overflow:hidden; border-radius:50%; width:58px; height:58px; flex:none;
+  background:repeating-radial-gradient(circle,transparent 0 1px,#a5d6ff20 2px,transparent 3px),
+    conic-gradient(from 0deg,#0b1b30,#345071,#122540,#071930,#324d6e,#0b1b30);
+  box-shadow:0 3px 9px #0a15352e;
+}
+#score-panel .score-record i { display:block; width:20px; height:20px; border-radius:50%; background:#e8bb7c; border:2px solid #ffe7be; }
+#score-panel .score-record::before { content:''; position:absolute; inset:auto; width:5px; height:5px; background:#193750; border-radius:50%; }
+#score-panel .score-record::after { content:''; position:absolute; top:19%; left:24%; width:4px; height:4px; border-radius:50%; background:#b3e1ff; box-shadow:5px -3px 0 -1px #fff; }
+#score-panel .score-track { display:grid; gap:3px; min-width:0; }
+#score-panel .score-track strong { font-weight:660; font-size:16px; color:var(--score-ink); }
+#score-panel .score-track > span,#score-panel .score-track > small { color:var(--score-muted); font-size:12px; font-weight:450; }
+#score-panel[data-state=playing] .score-track small { color:var(--score-blue); }
+#score-panel .score-composition .score-action { margin-left:auto; border-radius:50%; flex:none; width:41px; height:41px; color:var(--score-bg); background:var(--score-blue); }
+#score-panel .score-composition .score-action:hover { filter:brightness(1.1); }
+#score-panel .score-volume { justify-content:space-between; margin:11px 0 3px; font-weight:500; gap:13px; }
+#score-panel .score-volume label { font-size:13px; white-space:nowrap; }
+#score-panel input[type=range] { flex:1; min-width:0; width:auto; min-height:0; height:34px; padding:0; margin:0; background:transparent; accent-color:var(--score-blue); cursor:pointer; }
+#score-panel .score-volume > span { font-size:13px; width:38px; text-align:right; color:var(--score-muted); font-variant-numeric:tabular-nums; }
+#score-panel button.score-follow { width:100%; justify-content:space-between; min-height:36px; font-size:13px; }
+#score-panel button.score-follow:hover { background:none; }
+#score-panel .score-follow i { width:36px; height:21px; border-radius:20px; background:var(--score-muted); display:flex; align-items:center; padding:3px; }
+#score-panel .score-follow i::after { content:''; width:15px; height:15px; border-radius:50%; background:var(--score-bg); }
+#score-panel .score-follow[aria-checked=true] i { background:var(--score-blue); justify-content:flex-end; }
+#score-panel > p { color:var(--score-muted); font-weight:400; font-size:12px; margin:1px 0 0; }
+@media(prefers-reduced-motion:no-preference) {
+  #app .score-box[data-state=playing] .score-wave i { animation-name:score-bounce; animation-duration:.68s; animation-iteration-count:infinite; animation-direction:alternate; }
+  #score-panel[data-state=playing] .score-record { animation:score-spin 6s linear infinite; }
+  @keyframes score-bounce { from{transform:scaleY(.36)} to{transform:scaleY(1.12)} }
+  @keyframes score-spin { to{transform:rotate(360deg)} }
+}
+@media(max-width:1260px) {
+  #app .desk-bar .desk-tools .score-box { margin:0; }
+  #app .desk-bar .desk-tools .score-box .score-play { padding-inline:8px; gap:6px; }
+  #app .desk-bar .desk-tools .score-box .score-menu { padding-inline:5px; }
+}
+@media(max-width:1100px) {
+  #app .desk-bar .desk-tools .score-box { border:0; background:transparent; align-self:center; }
+  #app .desk-bar .desk-tools .score-box .score-play, #app .desk-bar .score-box .score-caret, #app .score-box .score-menu::before { display:none; }
+  #app .desk-bar .desk-tools .score-box .score-menu { display:flex; flex-direction:column; gap:1px; align-items:center; justify-content:center; width:39px; height:42px; padding:0; }
+  #app .desk-bar .desk-tools .score-box .score-note { display:block; width:18px; height:18px; }
+  #app .desk-bar .desk-tools .score-menu small { display:inline; font:620 9px/1.1 system-ui,sans-serif; color:currentColor; }
+  #app .desk-bar .desk-tools .score-box[data-state=playing] { color:var(--op-blue); background:var(--op-blue-bg); }
+}
+@media(max-width:370px) {
+  #app .desk-bar.desk-compact .desk-tools { gap:0; }
+  #app .desk-bar.desk-compact .desk-tools .score-menu { width:34px; }
+  #app .desk-compact .desk-tools :is(.desk-find,.theme-toggle) { width:36px; }
+  #score-panel { padding:13px; }
+  #score-panel .score-composition { gap:10px; padding:12px; }
+  #score-panel .score-record { width:50px; height:50px; }
+}

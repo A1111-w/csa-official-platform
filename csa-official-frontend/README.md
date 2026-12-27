@@ -1,5 +1,7 @@
 # CSA Vue 3 前端
 
+工作台按成员任务组织 14 个栏目。可从目录回车进入唯一匹配项，直接检索资源、写简历、向 Agent 提问并查看证据。五个常用工作区采用动态背景，背景在离屏或系统要求减少动态时停止运动。逐项行为和验收见[工作台流程优化](../docs/change-records/2026-11-30-workspace-flow.md)，此前的插画及开源设计来源见[成员工作台交付记录](../docs/change-records/2026-11-30-member-workflows.md)。
+
 27 个路由的内容和交互清单见[逐页记录](../docs/change-records/2026-11-20-page-interactions.md)。工作台专项浏览器用例在 `e2e/workspace-interactions.spec.ts`，对应手机和桌面两个视口。
 
 Vue 基线 `codex/vue3-frontend` 和首页改版 `codex/vue3-homepage-redesign` 使用 Vue 3 + Vite + TypeScript + Vue Router + Pinia。React 版保存在 `codex/agent-rag-evaluation`（`bf1415c`）。
@@ -27,9 +29,17 @@ npm run test:e2e
 
 如果本机 npm 旧代理不可达，先核对自己的代理配置。本轮安装使用仅当前命令的 `--proxy=null --https-proxy=null` 直连，没有更改用户或全局 npm 配置。
 
-## 首页改版
+## 昼夜外观与注册欢迎
 
-`/` 的全宽银河首屏随北京时间更新。打开「星空设置」可手动预览一天中的任意分钟、恢复「跟随北京时间」、暂停或重置。拖动星空或聚焦后按方向键可改变视角，点按星空可触发星波。
+页面按北京时间运行。06:00 至 18:59 默认浅色，其余时刻默认深色。导航栏右侧的主题按钮点击一次就切换配色，站内换页保留选择，刷新恢复自动。首页「星空设置」可预览全天或重新跟随北京时间，深浅配色都能看到太阳、夜空与固定视角的星环。
+
+天空以三小时为主要时段，在相邻时段间逐分钟过渡。午夜 23:00 至次日 03:00，每 15 秒桌面 13 颗流星，宽度小于 600 像素的手机 7 颗。22:00–23:00 间额外流星渐亮，03:00–04:00 间渐隐，平时分别为 7 颗与 4 颗。
+
+首页内容区和公开栏目在浅色下显示山湖晨光，在深色下显示银河，雾色随北京时间或首页预览时段变化。贡献者页的九片镜面从左至右依次亮起再熄灭。资源页的光学档案馆全景缓慢平移，上下边缘逐渐淡出。竞赛页的岩块沿五道固定金环飞越约一秒，近侧金属弧挡住岩块时短暂映出暖光，岩块消失后约 320 毫秒的余焰在原处消散，静候约 4.3 秒后再次飞越，关于页的射电天线绕支点俯仰。滚出标题区时这些动画暂停，系统选择「减少动态」时显示静态构图。
+
+注册接口确认成功后，四位角色用一段短动画欢迎新成员，可点「前往登录」或等待约四秒自动继续。验证码错误等失败会留在表单，用户可修正后重试。
+
+登录和注册的四个角色会跟随指针，对账号、密码和密码可见状态作出反应。首页可以暂停星空、聚成 CSA，点按星空或在星空获得焦点时按回车或空格可触发星波。
 
 数据星图使用现有 Vue Router 入口，活动、介绍、排名和成员来自公开 API。项目提供同源 WebP 和 Canvas 动效，系统减少动态效果设置会停止自动播放。见 [公开页说明](../docs/vue-public-auth.md)。
 
@@ -39,11 +49,19 @@ npm run test:e2e -- e2e/vue-home-design.spec.ts
 
 ## 页面与权限
 
-首次访问使用深色主题。页头按钮切换浅色或深色，后续访问沿用保存的选择。工作台在桌面使用角色侧栏，在窄屏使用「工作台导航」选择器。运行 `npm run test:e2e -- e2e/site-wide-layout.spec.ts` 可检查 27 个页面在三种宽度与两种主题下的布局、权限跳转和会话恢复。
+### 成员主页
+
+`/members` 显示公开账号和协会维护的 12 份介绍，可按姓名、部门、开场白和预置兴趣查找。`/members/:slug` 使用稳定的个人地址。`/members/studio` 仍可预览和编辑自己的模板、自写页面或博客入口。
+
+预置文案集中在 `src/views/members/collection.ts`，按名录原有的负数 ID 关联。个人账号使用数值 ID，保留本人发布的内容。插画文件位于 `src/assets/portraits`，目录使用 720 像素宽的预览图，个人页按屏幕加载 720 或 1680 像素宽的封面。王煜炜沿用原来的全屏插画与技术秘籍。
+
+跑 `npm run test:e2e -- e2e/portrait-stories.spec.ts e2e/member-pages.spec.ts` 可检查互动、同名账号、分享入口和编辑流程。详见[成员个人介绍记录](../docs/change-records/2026-12-20-member-portraits.md)。
+
+工作台在桌面使用角色侧栏，在窄屏使用「工作台导航」选择器。运行 `npm run test:e2e -- e2e/site-wide-layout.spec.ts` 可检查 27 个页面在三种宽度与两种主题下的布局、权限跳转和会话恢复。
 
 | 路径 | 最低角色 |
 | --- | --- |
-| /、/about、/contributors、/privacy、/competitions | 公开 |
+| /、/about、/contributors、/privacy、/competitions、/members、/members/:slug | 公开 |
 | /resources | 页面公开，资源内容要求会员 1 |
 | /login、/register、/forgot-password、/reset-password | 公开 |
 | /dashboard、/dashboard/profile、/dashboard/settings | 已登录 0 |
@@ -71,3 +89,7 @@ AI 知识写入和评测另外要求部长 3；公开介绍写入要求会长 4�
 教学先按 [Vue 学习指南](../docs/study-and-demo-guide.md)跑通一个请求，再选择 [Agent 四节核心课](../docs/agent-learning-plan.md)。无需同时掌握两套前端。
 
 若 npm10 修改依赖时报内部 edgesOut 错误，可使用 npm11 生成锁文件；正常使用已提交锁文件执行 npm ci。本轮完整依赖审计无high/critical、保留12项开发工具moderate；生产依赖审计为0。详见集成记录。
+
+## 公开活动与报名
+
+`/competitions` 由 `PublicCompetitionsView.vue` 提供海报、时间表和往期筛选，`?event=<ID>` 打开对应详情。登录跳转沿用站内重定向，报名按钮按服务端状态呈现。工作台比赛管理仍通过 `CompetitionsView.vue`。

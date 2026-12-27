@@ -12,7 +12,7 @@ const state = vi.hoisted(() => ({ user: { username: 'demo', roleLevel: 4 }, path
 const mocks = vi.hoisted(() => ({
   resources: { list: vi.fn(), listCategories: vi.fn(), save: vi.fn(), remove: vi.fn(), trackDownload: vi.fn() },
   competitions: { list: vi.fn(), listPublic: vi.fn(), detail: vi.fn(), detailPublic: vi.fn(), save: vi.fn(), grantEditor: vi.fn() },
-  resumes: { getMyResume: vi.fn(), getGitSyncStatus: vi.fn(), save: vi.fn(), submit: vi.fn(), syncGitRepository: vi.fn(), listReviews: vi.fn(), reviewDetail: vi.fn(), audit: vi.fn() },
+  resumes: { getMyResume: vi.fn(), save: vi.fn(), submit: vi.fn(), syncGitRepository: vi.fn(), listReviews: vi.fn(), reviewDetail: vi.fn(), audit: vi.fn() },
   votes: { list: vi.fn(), create: vi.fn(), submit: vi.fn() },
   depts: { list: vi.fn(), appoint: vi.fn() }, users: { list: vi.fn() }, notify: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))
@@ -36,7 +36,7 @@ beforeEach(() => {
   mocks.resources.list.mockResolvedValue({ records: [], pages: 1, total: 0 }); mocks.resources.listCategories.mockResolvedValue(['教材'])
   mocks.competitions.list.mockResolvedValue({ records: [], pages: 1, total: 0 }); mocks.competitions.listPublic.mockResolvedValue({ records: [], pages: 1, total: 0 })
   mocks.users.list.mockResolvedValue([]); mocks.votes.list.mockResolvedValue([]); mocks.depts.list.mockResolvedValue([])
-  mocks.resumes.getMyResume.mockResolvedValue({ content: '', gitRepoUrl: '', status: 0 }); mocks.resumes.getGitSyncStatus.mockResolvedValue({ configured: true, status: 'NOT_SYNCED' })
+  mocks.resumes.getMyResume.mockResolvedValue({ content: '', gitRepoUrl: '', status: 0 })
   mocks.resumes.listReviews.mockResolvedValue({ records: [], pages: 1, total: 0 })
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
@@ -55,6 +55,27 @@ describe('Vue business migration contracts', () => {
     await wrapper.get('select').setValue('教材'); await flushPromises()
     expect(mocks.resources.list).toHaveBeenLastCalledWith({ page: 1, size: 8, category: '教材' })
     expect(wrapper.find('form').exists()).toBe(false)
+  })
+  it('separates publication from the scheduled state in the agenda and posters', async () => {
+    state.path = '/dashboard/competitions'
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-20T04:00:00Z'))
+    const records = [
+      { id: 1, title: '已过期', status: 1, startTime: '2026-12-20 10:00:00', endTime: '2026-12-20 12:00:00' },
+      { id: 2, title: '正开始', status: '1', startTime: '2026-12-20T04:00:00Z' },
+      { id: 3, title: '即将举办', status: 1, startTime: '2026-12-21T08:00:00+08:00' },
+      { id: 4, title: '暂未定时', status: 1 },
+      { id: 5, title: '草稿', status: 0 },
+      { id: 6, title: '手动结束', status: 2 },
+    ]
+    mocks.competitions.list.mockResolvedValue({ records, pages: 1, total: 6 })
+    const wrapper = render(CompetitionsView); await flushPromises()
+    const labels = ['已发布 · 已结束', '已发布 · 进行中', '已发布 · 未开始', '已发布 · 时间待定', '未发布', '已结束']
+    expect(wrapper.findAll('.agenda-time').map(e => e.text())).toEqual(['10:00', '12:00', '08:00', '待定', '待定', '待定'])
+    expect(wrapper.findAll('.agenda-entry .event-status').map(e => e.text())).toEqual(labels)
+    await button(wrapper, '活动海报').trigger('click')
+    expect(wrapper.findAll('.event .event-status').map(e => e.text())).toEqual(labels)
+    await wrapper.get('form select').setValue('0')
+    expect(button(wrapper, '保存草稿').exists()).toBe(true)
   })
   it('loads complete competition content before editing and preserves unpublished status', async () => {
     state.path = '/dashboard/competitions'
@@ -91,14 +112,16 @@ describe('Vue business migration contracts', () => {
     expect(wrapper.find('textarea').element.value).toBe('')
   })
   it('validates HTTPS for submit as well as draft save and saves before submit', async () => {
+    mocks.resumes.getMyResume.mockResolvedValue(null)
+    mocks.resumes.save.mockResolvedValue({ version: 0 })
     const wrapper = render(ResumeView); await flushPromises()
     await wrapper.get('textarea').setValue('项目经历'); await wrapper.get('input').setValue('http://example.test/repo')
     await button(wrapper, '提交审核').trigger('click'); await flushPromises()
     expect(mocks.resumes.save).not.toHaveBeenCalled()
     await wrapper.get('input').setValue('https://example.test/repo')
     await button(wrapper, '提交审核').trigger('click'); await flushPromises()
-    expect(mocks.resumes.save).toHaveBeenCalledWith({ content: '项目经历', gitRepoUrl: 'https://example.test/repo' })
-    expect(mocks.resumes.submit).toHaveBeenCalledOnce()
+    expect(mocks.resumes.save).toHaveBeenCalledWith({ expectedVersion: -1, content: '项目经历', gitRepoUrl: 'https://example.test/repo' })
+    expect(mocks.resumes.submit).toHaveBeenCalledExactlyOnceWith(0)
     expect(mocks.resumes.save.mock.invocationCallOrder[0]).toBeLessThan(mocks.resumes.submit.mock.invocationCallOrder[0]!)
   })
   it('requires a rejection reason and sends the selected resume ID', async () => {
@@ -110,6 +133,22 @@ describe('Vue business migration contracts', () => {
     await wrapper.get('textarea').setValue('请补充你负责的模块')
     await button(wrapper, '驳回并反馈').trigger('click'); await flushPromises()
     expect(mocks.resumes.audit).toHaveBeenCalledWith({ resumeId: 12, pass: false, reason: '请补充你负责的模块' })
+  })
+  it('closes the ballot at its deadline while the member stays on the page', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    try {
+      vi.setSystemTime(new Date('2026-12-01T12:00:00Z'))
+      mocks.votes.list.mockResolvedValue([{ id: 5, title: '课程安排', type: 'ACTIVITY', status: 0, expireTime: '2026-12-01T12:00:01Z' }])
+      const wrapper = render(VoteView)
+      await flushPromises()
+      expect(button(wrapper, '赞成').exists()).toBe(true)
+      await vi.advanceTimersByTimeAsync(1050)
+      expect(wrapper.findAll('button').some(item => item.text() === '赞成')).toBe(false)
+      expect(mocks.votes.list).toHaveBeenCalledTimes(1)
+      expect(mocks.votes.submit).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
   it('submits a vote once and disables another vote in the mounted session', async () => {
     mocks.votes.list.mockResolvedValue([{ id: 2, title: '活动', reason: '分享会', type: 'ACTIVITY', status: 0, expireTime: null }])

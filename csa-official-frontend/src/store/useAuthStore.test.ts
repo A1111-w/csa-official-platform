@@ -29,6 +29,20 @@ describe('server-backed Pinia session', () => {
     expect(store.user).toBeNull()
     expect(store.profile).toBeNull()
   })
+  it('finishes logout when the browser disallows local storage', async () => {
+    const store = useAuthStore(createPinia())
+    vi.mocked(userService.getInfo).mockResolvedValue(member)
+    await store.refreshSession()
+    const removeItem = vi.fn(() => { throw new DOMException('Storage blocked', 'SecurityError') })
+    vi.stubGlobal('localStorage', { removeItem })
+    try {
+      expect(() => store.logout()).not.toThrow()
+      expect(removeItem).toHaveBeenCalled()
+      expect(store.user).toBeNull()
+      expect(store.profile).toBeNull()
+      expect(store.initialized).toBe(true)
+    } finally { vi.unstubAllGlobals() }
+  })
   it('distinguishes expiration from a network outage', async () => {
     const store = useAuthStore(createPinia())
     store.setLogin(member)

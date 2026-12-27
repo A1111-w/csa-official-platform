@@ -40,8 +40,10 @@ test('member can inspect a grounded answer without management controls; writes c
   await page.getByRole('button', { name: '发送问题' }).click()
   await expect(page.getByText('先学习 Java，再学习 Spring Boot。', { exact: true })).toBeVisible()
   expect(writes).toEqual([{ path: '/api/ai/runs', csrf: 'ui-test-csrf', body: { question: 'Java 怎么学？' } }])
+  await page.locator('#panel-ask summary').filter({hasText: '执行轨迹'}).click()
   await expect(page.getByText('search_knowledge', { exact: true })).toBeVisible()
-  await page.locator('#panel-ask summary').click()
+  await page.locator('#panel-ask summary').filter({hasText: '参考来源'}).click()
+  await page.locator('#panel-ask summary').filter({hasText: '[1] Java 学习路径'}).click()
   await expect(page.getByText('先学 Java，再学 Spring Boot。', { exact: true })).toBeVisible()
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
@@ -51,6 +53,37 @@ test('member can inspect a grounded answer without management controls; writes c
   await expect(page.getByRole('button', { name: '加入知识库' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: '删除 Java 学习路径' })).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('csa-auth-storage'))).toBeNull()
+})
+
+test('本机回答提供站内入口，会员看不到管理操作，问答页与移动悬浮窗互不遮挡', async ({context,page}) => {
+  await page.setViewportSize({width:390,height:844})
+  await prepare(context,page,1)
+  const model='Qwen2.5-1.5B · CSA 本机'
+  await page.route('**/api/ai/status', route=>route.fulfill({json:{code:200,data:{mode:'live',model,embeddingMode:'bm25'}}}))
+  await page.route('**/api/ai/runs', route=>route.fulfill({json:{code:200,data:{
+    id:'example',answer:'从成员主页寻找伙伴。',model,mode:'live',citations:[],durationMs:8540,promptTokens:18,completionTokens:6,
+    steps:['search_competitions','workspace_guide','model'].map(name=>({name,status:'success',durationMs:10,detail:'已完成'})),
+  }}}))
+  await page.goto('/dashboard/ai')
+  await expect(page.locator('.assistant-mode')).toContainText(model)
+  await page.evaluate(()=>{
+    const guide=document.createElement('div')
+    guide.className='stack-guide'
+    guide.innerHTML='<button aria-controls="stack-chat" aria-expanded="false">打开</button>'
+    document.body.append(guide)
+  })
+  await expect(page.locator('.stack-guide')).toBeHidden()
+  await page.locator('#agent-question').fill('如何找比赛和队友，在哪里审核简历和投票？')
+  await page.locator('.ask-submit button').click()
+  await expect(page.locator('.assistant-links a')).toHaveCount(2)
+  await expect(page.locator('.assistant-links a').first()).toHaveAttribute('href','/competitions')
+  await expect(page.locator('.assistant-links a').last()).toHaveAttribute('href','/members')
+  await expect(page.locator('.result-notes')).not.toContainText('参考来源（0）')
+  await page.locator('#agent-question').fill('怎么搭建个人主页？')
+  await page.locator('.ask-submit button').click()
+  await expect(page.locator('.assistant-links a').last()).toHaveAttribute('href','/members/studio')
+  await page.locator('.assistant-links a').first().click()
+  await expect(page.locator('.stack-guide')).toBeVisible()
 })
 
 test('minister validates JSON, evaluates a real document annotation, and downloads the N/A report', async ({ context, page }) => {

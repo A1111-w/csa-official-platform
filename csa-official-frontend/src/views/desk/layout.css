@@ -1,0 +1,245 @@
+/* Display subsets are served by CSA. Both OFL notices live in brand/font-licenses. */
+@font-face {
+  font-family: 'Desk Instrument';
+  src: url('/brand/desk-type/display-regular-1bc093c2c5.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Desk Instrument';
+  src: url('/brand/desk-type/display-italic-e2787041d4.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Desk Noto SC';
+  src: url('/brand/desk-type/display-chinese-1760c8a58e.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+.workspace-shell {
+  --desk-serif: 'Desk Instrument', Georgia, serif;
+  --desk-heading: 'Desk Noto SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --desk-script: #aacfd8;
+  --desk-foil: #eec58e;
+}
+:root[data-theme=light] .workspace-shell { --desk-script:#2d5157; --desk-foil:#875428; }
+.workspace-shell #main .desk-mark {
+  font: normal 400 clamp(25px,1.9vw,34px)/1.18 var(--desk-serif);
+  font-synthesis: none;
+  color: var(--desk-script);
+  letter-spacing: .008em;
+  white-space: nowrap;
+  text-transform: none;
+}
+.workspace-shell #main .desk-mark em { color: var(--desk-foil); font: inherit; font-style: italic; }
+.workspace-shell #main .folio-title, .workspace-shell #main .studio-page .studio-title {
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+}
+#main .folio-title .desk-mark::before, #main .studio-title .desk-mark::before {
+  content: ''; display: inline-block; height: 1px; width: clamp(18px,2vw,34px);
+  background: currentColor; opacity: .58; vertical-align: .28em; margin-inline: 3px 15px;
+}
+.workspace-shell #main .page :is(.folio-title,.studio-title) h1 {
+  font: 700 clamp(26px,2vw,32px)/1.35 var(--desk-heading);
+  letter-spacing: .035em;
+  color: var(--op-text);
+  margin: 0;
+}
+#main .studio-page .studio-title .studio-state { order: 1; }
+#main .studio-page .studio-title .desk-mark { order: 2; }
+
+.workspace-shell #main > .page.folio {
+  --desk-inset: clamp(18px, 1.55vw, 26px);
+  --space: clamp(15px, 1.26vw, 22px);
+  --field-tone: #131924;
+  --field-line: #364358;
+  --field-low: #8d9eb7;
+  --action: #7ab8ff;
+  --action-text: #0c2340;
+  --soft-blue: color-mix(in srgb, var(--op-blue) 9%,var(--op-card));
+  --card-edge: 15px;
+  --btn-height: 39px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content:flex-start;
+  width: 100%;
+  max-width: 1584px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 0 clamp(18px, 1.8vw, 30px) 30px;
+  gap: var(--space);
+  color: var(--op-text);
+  font-size:14px;
+  line-height:1.6;
+}
+:root[data-theme=light] .workspace-shell #main > .page.folio {
+  --field-tone:#fafcff;
+  --field-line:#d3ddeb;
+  --field-low:#647389;
+  --action:#2165ce;
+  --action-text:white;
+  --soft-blue:#eff5ff;
+}
+.workspace-shell #main:has(.folio) { background-color:var(--op-bg); }
+:where(.workspace-shell) #main:has(.folio) .admin-orbit { right:18%; width:min(42vw,510px); opacity:.74; }
+.workspace-shell #main:has(.folio) .workspace-atmosphere {
+  --scene-height:138px; opacity:.62; mask-image:linear-gradient(90deg,transparent 16%,black 60%,transparent 93%);
+}
+:root[data-theme=light] .workspace-shell #main:has(.folio) .workspace-atmosphere { opacity:.3; }
+.workspace-shell #main .folio > .folio-heading {
+  display:flex;
+  min-height:0;
+  justify-content:space-between;
+  align-items:center;
+  flex-direction:row;
+  flex-wrap:wrap;
+  gap:12px 16px;
+  padding:clamp(20px,2.8vh,28px) 0 clamp(18px,2.55vh,26px);
+  margin:0 0 calc(-1 * var(--space));
+  border:0;
+  background:none;
+}
+:where(.workspace-shell) #main .folio .folio-identity { min-width:0; }
+:where(.workspace-shell) #main .folio .folio-heading p { margin:6px 0 0; font-size:14px; font-weight:400; color:var(--op-muted); line-height:1.55; max-width:none; }
+:where(.workspace-shell) #main .folio .folio-heading .folio-actions {
+  display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap;
+  gap:10px; margin-left:auto;
+}
+:where(.workspace-shell) #main .folio .folio-heading .folio-actions:empty { display:none; }
+:where(.workspace-shell) #main .folio :is(.studio-icon,.folio-actions svg) { width:17px; height:17px; display:inline-block; flex:none; vertical-align:middle; }
+:where(.workspace-shell) #main .folio .folio-heading .studio-help {
+  background:none; color:var(--op-blue); padding-inline:10px; box-shadow:none; border-color:transparent;
+}
+:where(.workspace-shell) #main .folio .folio-heading .studio-help:hover:not(:disabled) { background:var(--op-blue-bg); }
+:root:has(:where(.workspace-shell) #main .folio .studio-help) .stack-guide .stack-pet { visibility:hidden; pointer-events:none; }
+:where(.workspace-shell) #main .folio :is(.panel,.workspace-composer,.department-list,.member-details,.member-id,.portfolio-leaf,.directory-grid .overview-group) {
+  background:var(--op-card); color:var(--op-text); border:1px solid var(--op-border);
+  border-radius:var(--card-edge); padding:var(--desk-inset); min-width:0; margin:0;
+  box-shadow:0 3px 12px #03091605;
+}
+:where(.workspace-shell) #main .folio :is(.panel,fieldset,.grid,article,section,form,div,details) { min-width:0; }
+:where(.workspace-shell) #main .folio :is(p,h2,h3,li,dd,strong,small,td,th) { overflow-wrap:anywhere; }
+:where(.workspace-shell) #main .folio :is(h2,h3) { color:var(--op-text); margin:0; line-height:1.5; letter-spacing:.01em; }
+:where(.workspace-shell) #main .folio h2 { font-size:17px; font-weight:660; }
+:where(.workspace-shell) #main .folio h3 { font-size:15px; font-weight:620; }
+:where(.workspace-shell) #main .folio .stack, :where(.workspace-shell) #main .folio .grid { gap:var(--space); }
+:where(.workspace-shell) #main .folio .panel.stack { gap:16px; }
+:where(.workspace-shell) #main .folio .muted, :where(.workspace-shell) #main .folio .toolbar > small { color:var(--op-muted); font-size:13px; }
+:where(.workspace-shell) #main .folio .panel > :is(p,.toolbar) { margin-block:0; }
+:where(.workspace-shell) #main .folio :is(.actions,.toolbar,.folio-actions) { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+:where(.workspace-shell) #main .folio .toolbar { justify-content:space-between; }
+:where(.workspace-shell) #main .folio :is(button,a.button) {
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:7px; border-radius:8px; padding:0 15px; min-height:var(--btn-height);
+  font-size:14px; line-height:1.45; font-weight:560; letter-spacing:0;
+  color:var(--action-text); background:var(--action);
+  border:1px solid transparent; box-shadow:none; text-decoration:none;
+  transition:background-color .15s,color .15s,border-color .15s;
+}
+:where(.workspace-shell) #main .folio :is(button,a.button):hover:not(:disabled) { filter:none; background:color-mix(in srgb,var(--action) 90%,var(--action-text)); transform:none; }
+:where(.workspace-shell) #main .folio :is(button.secondary,a.secondary) {
+  background:var(--op-card); border-color:var(--field-line); color:var(--op-text);
+}
+:where(.workspace-shell) #main .folio :is(button.secondary,a.secondary):hover:not(:disabled) { color:var(--op-blue); background:var(--soft-blue); border-color:var(--op-blue); }
+:where(.workspace-shell) #main .folio :is(button[aria-pressed=true],button[aria-selected=true]) {
+  background:var(--op-blue-bg); color:var(--op-blue); border-color:transparent;
+}
+:where(.workspace-shell) #main .folio button.button-link { background:none; color:var(--op-blue); border-color:transparent; padding:0 6px; font-size:13px; min-height:30px; }
+:where(.workspace-shell) #main .folio button.button-link:hover:not(:disabled) { background:var(--soft-blue); }
+:where(.workspace-shell) #main .folio button.danger { border-color:color-mix(in srgb,var(--danger) 45%,transparent); background:transparent; color:var(--danger); }
+:where(.workspace-shell) #main .folio button.danger:hover:not(:disabled) { border-color:var(--danger); background:color-mix(in srgb,var(--danger) 10%,transparent); }
+:where(.workspace-shell) #main .folio button:disabled { cursor:not-allowed; opacity:.56; }
+:where(.workspace-shell) #main .folio :is(a,button,input,textarea,select,summary):focus-visible {
+  outline:2px solid var(--op-blue); outline-offset:3px;
+}
+:where(.workspace-shell) #main .folio .field {
+  display:grid; gap:7px; align-content:start; min-width:0;
+  margin:0; color:var(--op-text); font-size:14px; line-height:1.5; font-weight:550;
+}
+:where(.workspace-shell) #main .folio :is(.field,.shelf-search,.directory-search) :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+  min-width:0; max-width:100%; width:100%; margin:0;
+  background:var(--field-tone); color:var(--op-text); border:1px solid var(--field-line); border-radius:8px;
+  padding:8px 12px; min-height:var(--btn-height); font-size:14px; font-weight:420; line-height:1.5;
+}
+:where(.workspace-shell) #main .folio .field :is(input,select,textarea):focus { border-color:var(--op-blue); box-shadow:0 0 0 3px color-mix(in srgb,var(--op-blue) 18%,transparent); outline:0; }
+:where(.workspace-shell) #main .folio .field [aria-invalid=true] { border-color:var(--danger); }
+:where(.workspace-shell) #main .folio :is(input,textarea)::placeholder { color:var(--field-low); opacity:1; }
+:where(.workspace-shell) #main .folio textarea { resize:vertical; }
+:where(.workspace-shell) #main .folio input[type=checkbox] { accent-color:var(--op-blue); }
+:where(.workspace-shell) #main .folio .form-grid { gap:14px; }
+:where(.workspace-shell) #main .folio .panel.empty { font-size:14px; color:var(--op-muted); line-height:1.7; }
+:where(.workspace-shell) #main .folio .badge { border-radius:7px; font-weight:550; padding:4px 9px; }
+:where(.workspace-shell) #main .folio .table-wrap { overflow-x:auto; text-align:left; }
+:where(.workspace-shell) #main .folio .table-wrap table { border-collapse:separate; border-spacing:0; font-size:14px; width:100%; }
+:where(.workspace-shell) #main .folio .table-wrap th { background:var(--field-tone); color:var(--op-muted); font-weight:550; font-size:13px; }
+:where(.workspace-shell) #main .folio .table-wrap :is(td,th) { border-color:var(--op-border); vertical-align:middle; padding:13px 15px; }
+:where(.workspace-shell) #main .folio .table-wrap td small { display:block; font-size:12px; color:var(--op-muted); margin-top:2px; }
+:where(.workspace-shell) #main .folio .table-wrap tr:last-child td { border-bottom:0; }
+:where(.workspace-shell) #main .folio .table-wrap tbody tr:hover { background:color-mix(in srgb,var(--op-blue) 4%,transparent); }
+:where(.workspace-shell) #main .folio .table-wrap th:first-child { border-radius:8px 0 0 8px; }
+:where(.workspace-shell) #main .folio .table-wrap th:last-child { border-radius:0 8px 8px 0; }
+:where(.workspace-shell) #main .folio .workspace-composer { padding:0; }
+:where(.workspace-shell) #main .folio .workspace-composer > summary {
+  display:flex; gap:10px; align-items:center; justify-content:space-between;
+  padding:15px var(--desk-inset); font-size:15px; font-weight:600; color:var(--op-blue);
+}
+:where(.workspace-shell) #main .folio .workspace-composer > summary > span { display:flex; align-items:center; gap:9px; }
+:where(.workspace-shell) #main .folio .workspace-composer > summary > span::before {
+  content:""; width:17px; height:17px; background:linear-gradient(currentColor,currentColor) center/14px 1.6px no-repeat,linear-gradient(currentColor,currentColor) center/1.6px 14px no-repeat;
+}
+:where(.workspace-shell) #main .folio .workspace-composer[open] > summary > span::before { background-size:14px 1.6px,0 0; }
+:where(.workspace-shell) #main .folio .workspace-composer > :is(form,.award-composer) { padding:6px var(--desk-inset) var(--desk-inset); }
+:where(.workspace-shell) #main .folio .workspace-composer > .award-composer .panel { background:var(--field-tone); }
+:where(.workspace-shell) #main .folio .workspace-composer :is(form,.panel) > button { justify-self:start; }
+:where(.workspace-shell) #main .folio .workspace-composer:not([open]) { align-self:stretch; }
+:where(.workspace-shell) #main .folio :is(.toolbar, .actions) > .secondary { min-height:36px; font-size:13px; }
+@media(max-height:810px) and (min-width:801px), (min-width:901px) and (max-width:1200px) {
+  .workspace-shell #main > .page.folio { --desk-inset:18px; --space:15px; --btn-height:38px; }
+  .workspace-shell #main .folio > .folio-heading { padding-block:16px; }
+  .workspace-shell #main .page :is(.folio-title,.studio-title) h1 { font-size:25px; }
+}
+
+/* Keep the native disclosure in the tab order and align it with the page actions. */
+:where(.workspace-shell) #main .folio .workspace-composer > summary::before { content:none; }
+:where(.workspace-shell) #main .folio .workspace-composer:not([open]) {
+  position:static; inset:auto; display:block;
+  align-self:stretch; width:auto; min-width:0;
+  background:var(--action); color:var(--action-text); border-radius:8px;
+  border:0; filter:none; box-shadow:none;
+}
+:where(.workspace-shell) #main .folio .workspace-composer:not([open]) > summary {
+  color:inherit; background:none; border:0; margin:0;
+  padding:0 16px; min-height:var(--btn-height); justify-content:center;
+  font-size:14px; font-weight:630; border-radius:8px; white-space:nowrap;
+}
+:where(.workspace-shell) #main .folio .workspace-composer:not([open]):hover {
+  background:color-mix(in srgb,var(--action) 90%,var(--action-text));
+}
+:where(.workspace-shell) #main .folio .workspace-composer[open] { align-self:stretch; width:100%; }
+:where(.workspace-shell) #main .folio .workspace-composer[open] > summary { margin-bottom:11px; background:var(--soft-blue); border-radius:var(--card-edge) var(--card-edge) 0 0; }
+@media (min-width:801px) {
+  .workspace-shell #main > .page.folio:has(.workspace-composer:not([open])) {
+    display:grid; align-content:start; grid-template-columns:minmax(0,1fr) auto;
+  }
+  :where(.workspace-shell) #main .folio:has(.workspace-composer:not([open])) > .folio-heading { grid-area:1/1; }
+  :where(.workspace-shell) #main .folio:has(.workspace-composer:not([open])) > :is(.workspace-flow,.vote-board) { display:contents; }
+  :where(.workspace-shell) #main .folio:has(.workspace-composer:not([open])) > :not(.folio-heading,.workspace-composer),
+  :where(.workspace-shell) #main .folio:has(.workspace-composer:not([open])) > :is(.workspace-flow,.vote-board) > :not(.workspace-composer) {
+    grid-column:1/-1;
+  }
+  :where(.workspace-shell) #main .folio .workspace-composer:not([open]) { grid-area:1/2; width:fit-content; align-self:center; margin:0 0 calc(-1 * var(--space)); }
+}
+:where(.workspace-shell) #main .folio :is(.shelf-search,.directory-search) button.search-reset {
+  min-height:0; width:34px; height:33px; padding:0;
+  background:transparent; border:none; border-radius:6px; box-shadow:none;
+  font-size:21px; color:var(--op-muted); right:4px; top:50%; transform:translateY(-50%);
+}
+:where(.workspace-shell) #main .folio :is(.shelf-search,.directory-search) button.search-reset:hover:not(:disabled) { background:var(--op-soft); transform:translateY(-50%); color:var(--op-text); }
+:where(.workspace-shell) #main .folio :is(.shelf-search,.directory-search):has(button.search-reset) input[type=search] { padding-right:42px; }
+:where(.workspace-shell) #main .folio .folio-actions > .studio-help:hover:not(:disabled) { background:var(--op-blue-bg); }
+:where(.workspace-shell) #main .folio .review-filters select, :where(.workspace-shell) #main .folio .field select { height:40px; }

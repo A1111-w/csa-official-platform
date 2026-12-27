@@ -4,7 +4,7 @@ import { fixtures } from './route-fixtures'
 
 test.describe.configure({ mode: 'parallel' })
 
-const publicPaths = ['/', '/about', '/competitions', '/resources', '/contributors', '/privacy']
+const publicPaths = ['/', '/about', '/competitions', '/resources', '/contributors', '/members', '/members/wang-yuwei', '/members/studio', '/privacy']
 const authPaths = ['/login', '/register', '/forgot-password', '/reset-password']
 const statusPaths = ['/forbidden', '/session-error', '/unknown-layout-check']
 const paths = [...publicPaths, ...authPaths, ...dashboardMenu.map(item => item.href), ...statusPaths]
@@ -33,7 +33,8 @@ for (const screen of screens) {
       test.setTimeout(120_000)
       await page.setViewportSize(screen)
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.addInitScript(value => localStorage.setItem('csa-theme', value), theme)
+      const beijingTime = theme === 'light' ? '2026-11-22T12:00:00+08:00' : '2026-11-22T00:00:00+08:00'
+      await page.clock.setFixedTime(new Date(beijingTime))
       const unhandled = await fixtures(page, filled)
       const errors: string[] = []
       page.on('pageerror', error => errors.push(error.message))

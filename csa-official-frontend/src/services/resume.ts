@@ -3,6 +3,7 @@ import type { PageResult } from "@/types/api"
 
 export interface ResumeData {
   id?: number
+  version: number
   content: string
   gitRepoUrl: string
   gitSyncStatus?: ResumeGitSyncStatus
@@ -99,22 +100,22 @@ export function isPendingResumeReview(status: number | null | undefined) {
 
 export const resumeService = {
   getMyResume: () => {
-    return api.get<ResumeData, ResumeData>("/api/resume/my")
+    return api.get<ResumeData | null, ResumeData | null>("/api/resume/my")
   },
 
-  save: (data: { content: string; gitRepoUrl: string }) => {
-    return api.post<string, string>("/api/resume/save", data)
+  save: (data: { content: string; gitRepoUrl: string; expectedVersion: number }) => {
+    return api.post<{ version: number }, { version: number }>("/api/resume/save", data, { params: { returnVersion: true } })
   },
 
-  submit: () => {
-    return api.post<string, string>("/api/resume/submit")
+  submit: (expectedVersion: number) => {
+    return api.post<string, string>("/api/resume/submit", { expectedVersion })
   },
 
   getGitSyncStatus: () =>
     api.get<ResumeGitSyncData, ResumeGitSyncData>("/api/resume/git-sync"),
 
-  syncGitRepository: () =>
-    api.post<ResumeGitSyncData, ResumeGitSyncData>("/api/resume/git-sync"),
+  syncGitRepository: (expectedGitRepoUrl: string) =>
+    api.post<ResumeGitSyncData, ResumeGitSyncData>("/api/resume/git-sync", { expectedGitRepoUrl }),
 
   listReviews: (params: ResumeReviewListParams = {}) =>
     api.get<PageResult<ResumeReviewListItem>, PageResult<ResumeReviewListItem>>(

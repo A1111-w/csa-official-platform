@@ -151,7 +151,7 @@ function handleUnauthorized() {
     return
   }
 
-  const pathname = window.location.pathname
+  const pathname = window.location.pathname.slice(import.meta.env.BASE_URL.length - 1) || "/"
   if (pathname.startsWith("/login") || pathname.startsWith("/register")) {
     return
   }
@@ -159,7 +159,7 @@ function handleUnauthorized() {
   clearCsrfToken()
   useAuthStore(pinia).logout()
   const redirect = getSafeRedirect(`${pathname}${window.location.search}`, "/dashboard")
-  window.location.href = `/login?redirect=${encodeURIComponent(redirect)}`
+  window.location.href = `${import.meta.env.BASE_URL}login?redirect=${encodeURIComponent(redirect)}`
 }
 
 function shouldHandleUnauthorized(config?: AxiosRequestConfig | InternalAxiosRequestConfig) {

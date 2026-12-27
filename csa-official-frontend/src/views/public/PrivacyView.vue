@@ -7,11 +7,11 @@ const notice = ref<PrivacyNotice | null>(null)
 const loading = ref(true)
 const error = ref('')
 let alive = true
-const fields: Record<string, string> = { username: '登录账号', realName: '真实姓名', email: '邮箱', studentId: '学号', college: '学院', className: '班级', phone: '手机号', contact: '其他联系方式', avatar: '头像', resume: '简历内容和仓库地址', uploadedFiles: '上传文件元数据', securityEvents: '安全与管理事件' }
+const fields: Record<string, string> = { username: '登录账号', realName: '真实姓名', email: '邮箱', studentId: '学号', college: '学院', className: '班级', phone: '手机号', contact: '其他联系方式', avatar: '头像', resume: '简历内容和仓库地址', memberHomepage: '个人主页草稿和发布内容', uploadedFiles: '上传文件元数据', securityEvents: '安全与管理事件' }
 const rights: Record<string, string> = { access: '查阅个人信息', export: '导出个人数据', correction: '申请更正信息', sessionRevocation: '吊销全部会话', deactivation: '停用账号', deletionRequest: '提交删除申请' }
 const rightActions: Record<string, { detail: string; to: string; label: string }> = {
   access: { detail: '个人资料页列出了账号当前保存的基本信息。', to: '/dashboard/profile', label: '查看个人资料' },
-  correction: { detail: '先核对个人资料，再向本政策列出的联系邮箱说明需要更正的字段。', to: '/dashboard/profile', label: '核对个人资料' },
+  correction: { detail: '核对个人资料中的字段，向协会管理员说明需要更正的内容。', to: '/dashboard/profile', label: '核对个人资料' },
   export: { detail: '登录后可从账户设置发起个人数据导出。', to: '/dashboard/settings', label: '前往导出设置' },
   sessionRevocation: { detail: '账户设置中的会话管理可用于吊销已登录会话。', to: '/dashboard/settings', label: '前往会话管理' },
   deactivation: { detail: '进入账户设置查看停用说明与确认步骤。', to: '/dashboard/settings', label: '查看停用选项' },
@@ -51,11 +51,13 @@ onUnmounted(() => { alive = false })
           <template v-if="notice.userRights.length"><div class="rights-picker" role="group" aria-label="选择隐私权利">
             <button v-for="right in notice.userRights" :key="right" class="secondary" :aria-pressed="activeRight === right" @click="selectedRight = right">{{ rights[right] || right }}</button>
           </div><div class="right-action" aria-live="polite">
-            <p>{{ action?.detail || '可通过本政策列出的联系方式询问具体办理方式。' }}</p>
+            <p>{{ action?.detail || '可在下方查看可办理的账户操作。' }}</p>
             <RouterLink v-if="action" :to="action.to">{{ action.label }} ↗</RouterLink><a v-else href="#policy-contact">查看联系方式 ↓</a>
           </div></template><p v-else>当前政策未列出具体权利项。</p>
         </section>
-        <section id="policy-contact"><h2>联系与操作</h2><p>隐私相关问题请联系：{{ notice.contactEmail }}。登录后可以在账户设置中导出数据、吊销会话、停用账号或提交删除申请。</p><RouterLink class="button secondary" to="/dashboard/settings">打开账户设置</RouterLink></section>
+        <section><h2>个人主页的公开范围</h2><p>在役成员有独立的公开主页。未发布个人内容时，仅显示成员称呼、部门和身份。普通会员可自行填写公开名称，未填写时使用成员编号。核心成员及以上沿用公开名录的姓名。</p>
+          <p>发布后，所选形式的介绍、作品、页面代码或博客链接可供任何人查看。草稿和内部简历不会随主页公开。可在<RouterLink to="/members/studio">主页编辑器</RouterLink>撤下发布内容，恢复基本主页。停用或申请删除账号后，主页停止对外展示。</p></section>
+        <section id="policy-contact"><h2>联系与操作</h2><p>登录后可以在账户设置中导出数据、吊销会话、停用账号或提交删除申请。</p><p v-if="notice.contactEmail">隐私联系邮箱 <a :href="'mailto:' + notice.contactEmail">{{ notice.contactEmail }}</a></p><RouterLink class="button secondary" to="/dashboard/settings">打开账户设置</RouterLink></section>
       </div>
     </div>
   </div>

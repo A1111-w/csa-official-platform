@@ -3,8 +3,9 @@ export const notifications = ref<Array<{ id: number; kind: string; message: stri
 let nextId = 0
 function show(kind: string, message: string) {
   const id = ++nextId
-  notifications.value = [...notifications.value.slice(-3), { id, kind, message }]
-  setTimeout(() => dismissNotice(id), 6500)
+  const retained = notifications.value.filter(item => item.message !== message && !(kind === 'success' && item.kind === kind))
+  notifications.value = [...retained.slice(-3), { id, kind, message }]
+  setTimeout(() => dismissNotice(id), kind === 'success' ? 3500 : 6500)
 }
 export function dismissNotice(id: number) {
   notifications.value = notifications.value.filter(item => item.id !== id)

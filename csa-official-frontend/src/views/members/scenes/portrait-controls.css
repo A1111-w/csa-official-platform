@@ -1,0 +1,289 @@
+/* The illustration and overlay use the same coordinates. Give the controls
+   a surface without moving the scene-art SVG into a new containing block. */
+.profile:not([data-portrait="cheng-siyuan"]) #play-space:has(.instruments) {
+  --play-accent:var(--spot);
+  --play-corner:18px;
+  --play-key:12px;
+  --play-paper:color-mix(in srgb,var(--paper) 91%,white);
+  --play-bottom:color-mix(in srgb,var(--paper) 96%,black);
+  --play-base:color-mix(in srgb,var(--paper) 90%,#050919);
+  --play-line:color-mix(in srgb,var(--ink) 19%,transparent);
+  --play-shadow:#0a071938;
+  --play-pad:clamp(18px,2cqw,31px);
+  --play-font:var(--signature);
+  padding:var(--play-pad);
+  border-radius:var(--play-corner);
+  background:linear-gradient(130deg,var(--play-paper),var(--play-bottom) 82%) padding-box,
+    linear-gradient(135deg,color-mix(in srgb,var(--play-accent) 64%,var(--paper)),var(--play-line) 36%,var(--play-line) 76%,color-mix(in srgb,var(--play-accent) 50%,var(--paper))) border-box;
+  border:1px solid transparent;
+  box-shadow:inset 0 1px 0 #fff1,0 8px 28px -12px var(--play-shadow),0 28px 52px -32px var(--play-shadow);
+  color:var(--ink); scroll-margin-top:0;
+}
+.profile:is([data-portrait="chen-yingxue"],[data-portrait="he-yishan"],[data-portrait="shen-jiahe"],[data-portrait="zhou-baichuan"]) #play-space:has(.instruments) {
+  --play-paper:color-mix(in srgb,var(--paper) 15%,white);
+  --play-bottom:color-mix(in srgb,var(--paper) 44%,white);
+  --play-base:color-mix(in srgb,var(--paper) 74%,white);
+  --play-shadow:color-mix(in srgb,var(--ink) 28%,transparent);
+}
+#play-space:has(.instruments:not(.bm-panel)) .play-title {
+  display:flex; align-items:center; gap:clamp(10px,1.2cqw,18px);
+  border-bottom:1px solid var(--play-line); margin-bottom:clamp(16px,1.35cqw,23px);
+  padding-bottom:clamp(15px,1.5cqw,21px);
+}
+#play-space .player-emblem {
+  order:-1; flex:none; width:clamp(50px,4.6cqw,68px); height:auto;
+  filter:drop-shadow(0 3px 2px #16082325);
+}
+#play-space:has(.instruments:not(.bm-panel)) .play-title > div { flex:1; min-width:0; }
+#play-space:has(.instruments:not(.bm-panel)) .play-title span {
+  display:flex; align-items:center; gap:10px; letter-spacing:.14em;
+  font:650 13px/1.3 system-ui,sans-serif; color:var(--play-accent);
+}
+#play-space:has(.instruments:not(.bm-panel)) .play-title span::after {
+  content:""; height:1px; width:30px; opacity:.65; background:currentColor;
+}
+#play-space:has(.instruments:not(.bm-panel)) .play-title h2 {
+  font:var(--weight,400) clamp(29px,2.6cqw,39px)/1.2 var(--play-font);
+  margin:.12em 0 0; color:var(--ink); letter-spacing:.035em; text-wrap:balance;
+}
+#play-space:has(.instruments:not(.bm-panel)) .fold {
+  background:color-mix(in srgb,var(--paper) 38%,transparent); border-color:var(--play-line);
+  color:var(--ink); align-self:center; width:44px; height:44px;
+}
+#play-space:has(.instruments:not(.bm-panel)) .fold:hover { border-color:var(--play-accent); }
+#play-space .instruments:not(.bm-panel) {
+  color:var(--ink); font-size:clamp(15px,1.15cqw,17px); line-height:1.62;
+  display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(14px,1.34cqw,20px);
+  font-variant-numeric:tabular-nums; container:play / inline-size;
+}
+#play-space .instruments:not(.bm-panel) > p { text-wrap:pretty; font-size:inherit; line-height:1.65; }
+#play-space .instruments:not(.bm-panel) :is(.choices,.pack,.keyboard,.adjust) { gap:clamp(8px,2.3cqw,13px); }
+#play-space .instruments:not(.bm-panel) .feedback {
+  padding:13px 16px; border-radius:var(--play-key); border:1px solid transparent;
+  box-shadow:inset 0 1px 3px #0e102214;
+  background:var(--play-base); color:var(--ink); font-size:clamp(14px,3.7cqw,16px);
+  letter-spacing:.012em; text-wrap:pretty;
+}
+#play-space .instruments:not(.bm-panel) button {
+  border-radius:var(--play-key); min-height:46px; font-size:clamp(14px,3.8cqw,16px);
+  font-weight:650; line-height:1.44; padding:10px 12px; cursor:pointer;
+  transition:background-color .16s,border-color .16s,box-shadow .16s,translate .16s,filter .16s;
+}
+#play-space .instruments:not(.bm-panel) :is(.choices,.pack,.adjust) button:not(.go,[aria-pressed=true]) {
+  border:1px solid color-mix(in srgb,var(--ink) 29%,transparent); color:var(--ink);
+  background:color-mix(in srgb,var(--ink) 4%,transparent); box-shadow:0 2px 1px #01051610;
+}
+#play-space .instruments:not(.bm-panel) button[aria-pressed=true]:not(.go) {
+  color:var(--play-accent); background:color-mix(in srgb,var(--play-accent) 11%,var(--play-bottom));
+  border-color:var(--play-accent); box-shadow:0 0 0 1px var(--play-accent) inset;
+}
+#play-space .instruments:not(.bm-panel) button.go {
+  border:1px solid transparent; min-height:48px; color:var(--paper); font-weight:700;
+  background:var(--play-accent); box-shadow:inset 0 1px 0 #fff4,0 3px 0 color-mix(in srgb,var(--play-accent) 62%,#181125);
+}
+#play-space .instruments:not(.bm-panel) button:disabled { opacity:.5; box-shadow:none; cursor:not-allowed; }
+@media (hover:hover) {
+  #play-space .instruments:not(.bm-panel) button:enabled:hover {
+    border-color:var(--play-accent); filter:brightness(1.06); translate:0 -2px;
+  }
+}
+#play-space .instruments:not(.bm-panel) button:enabled:active { translate:0 1px; box-shadow:none; }
+#play-space .instruments:not(.bm-panel) .adjust {
+  background:var(--play-base); padding:9px 15px; border-radius:var(--play-key);
+  font-size:clamp(15px,4cqw,18px);
+}
+#play-space .instruments .adjust input[type=range] {
+  --track:color-mix(in srgb,var(--play-accent) 35%,var(--play-base));
+  -webkit-appearance:none; appearance:none; min-height:44px; height:44px; flex:1; min-width:0;
+}
+#play-space .adjust input[type=range]::-webkit-slider-runnable-track {
+  height:6px; background:var(--track); border:0; border-radius:6px;
+}
+#play-space .adjust input[type=range]::-moz-range-track { height:6px; background:var(--track); border-radius:6px; }
+#play-space .adjust input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none; width:22px; height:22px; border-radius:50%;
+  background:var(--play-accent); border:3px solid var(--play-base); margin-top:-8px;
+  box-shadow:0 0 0 2px var(--play-accent),0 3px 11px var(--play-shadow);
+}
+#play-space .adjust input[type=range]::-moz-range-thumb {
+  width:16px; height:16px; border-radius:50%; background:var(--play-accent);
+  border:3px solid var(--play-base); box-shadow:0 0 0 2px var(--play-accent),0 3px 11px var(--play-shadow);
+}
+#play-space .instruments:not(.bm-panel) .adjust .readout { min-width:3ch; color:var(--play-accent); text-align:right; }
+#play-space .instruments:not(.bm-panel) .adjust button { width:44px; padding:0; font-size:22px; }
+#play-space .instruments .choices button:only-child + span { padding-inline:.4em; white-space:nowrap; }
+#play-space .instruments .choices button:first-child + span { font-size:.94em; font-weight:620; }
+#play-space .instruments:not(.bm-panel) .choices:has(> button[aria-pressed]) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+#play-space .instruments:not(.bm-panel) .choices button[aria-pressed=true]::before {
+  content:""; flex:none; display:inline-block; width:9px; height:6px; border:solid; border-width:0 0 2px 2px;
+  margin-right:.4em; vertical-align:.23em; transform:rotate(-45deg);
+}
+#play-space .instruments:not(.bm-panel) .choices:has(button[aria-pressed]) button { padding-inline:3px; }
+#play-space .instruments form.choices input[type=text] { min-height:48px; flex:1 1 10em; }
+#play-space .instruments form.choices .go { min-width:5em; }
+#play-space .instruments:not(.bm-panel) > small { font-size:14px; color:color-mix(in srgb,var(--ink) 81%,transparent); }
+
+/* Individual themes inherit their scene's paper, ink and display type. */
+.profile[data-portrait="lin-zhiyuan"] #play-space:has(.instruments) { --play-key:24px; --play-corner:22px; }
+.profile[data-portrait="lin-zhiyuan"] #play-space .choices span {
+  white-space:nowrap; min-width:6em; text-align:center; color:var(--play-accent);
+}
+.profile[data-portrait="lin-zhiyuan"] #play-space .adjust { background:none; padding:0 3px; }
+.profile[data-portrait="lin-zhiyuan"] #play-space .instruments .feedback { border-radius:12px; }
+
+.profile[data-portrait="chen-yingxue"] #play-space:has(.instruments) {
+  --play-corner:26px; --play-key:17px; --play-accent:#8d2c77;
+}
+.profile[data-portrait="chen-yingxue"] #play-space .instruments .choices {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.profile[data-portrait="chen-yingxue"] #play-space .choices + .choices { grid-template-columns:1fr 1fr; }
+.profile[data-portrait="chen-yingxue"] #play-space .instruments p + .choices button {
+  display:grid; justify-items:center; gap:8px; background:#fff9fc; color:#4e255a; border-color:#cfb5dc; padding:13px 0;
+}
+.profile[data-portrait="chen-yingxue"] #play-space p + .choices button::before {
+  content:''; display:block; width:37px; height:36px;
+  background:center / contain no-repeat var(--sticker); filter:drop-shadow(0 2px 2px #68205129);
+}
+.profile[data-portrait="chen-yingxue"] #play-space p + .choices :nth-child(1) {
+  --sticker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23ee779d' stroke='%23ad3967' stroke-width='1.5' transform='rotate(-13 20 20)'%3E%3Cellipse cx='7' cy='17' rx='4' ry='5'/%3E%3Cellipse cx='15' cy='10' rx='4' ry='5'/%3E%3Cellipse cx='25' cy='10' rx='4' ry='5'/%3E%3Cellipse cx='33' cy='17' rx='4' ry='5'/%3E%3Cpath d='M10 25Q20 9 30 25C36 32 31 38 23 35Q20 34 17 35C9 38 4 32 10 25Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.profile[data-portrait="chen-yingxue"] #play-space p + .choices :nth-child(2) {
+  --sticker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ffa8ca' stroke='%23dc5595' stroke-width='1.5' d='M12 14Q12 1 20 6Q29 1 28 14Q42 14 36 22Q37 30 26 28Q23 42 19 36Q11 39 13 28Q0 28 5 21Q1 13 12 14Z'/%3E%3Ccircle cx='20' cy='21' r='5' fill='%23ffdf77' stroke='%23f18455'/%3E%3C/svg%3E");
+}
+.profile[data-portrait="chen-yingxue"] #play-space p + .choices :nth-child(3) {
+  --sticker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ffdb57' stroke='%23c9792c' stroke-linejoin='round' stroke-width='2' d='M26 3 7 23H18L14 38 34 15H22Z'/%3E%3C/svg%3E");
+}
+
+.profile[data-portrait="zhou-baichuan"] #play-space:has(.instruments) { --play-corner:13px; --play-key:9px; }
+.profile[data-portrait="zhou-baichuan"] #play-space .instruments .pack button {
+  gap:3px; justify-items:start; text-align:left; padding:13px clamp(10px,3cqw,18px); position:relative;
+}
+.profile[data-portrait="zhou-baichuan"] #play-space .pack button::after {
+  content:""; position:absolute; top:12px; right:12px; border-radius:50%; width:14px; height:14px;
+  border:1px solid var(--play-line);
+}
+.profile[data-portrait="zhou-baichuan"] #play-space .pack button[aria-pressed=true]::after {
+  background:var(--play-accent); box-shadow:inset 0 0 0 3px #fff4e6; border-color:var(--play-accent);
+}
+.profile[data-portrait="zhou-baichuan"] #play-space .pack small { font-size:13px; }
+
+.profile[data-portrait="xu-peining"] #play-space:has(.instruments) {
+  --play-corner:17px; --play-key:9px; --play-base:#081817;
+}
+.profile[data-portrait="xu-peining"] #play-space .instruments > .readout {
+  background:repeating-linear-gradient(90deg,#94d6846e 0 1px,transparent 1px 10px) 50% calc(100% - 10px) / 93% 6px no-repeat,
+    radial-gradient(ellipse,#173a29,#081e1a);
+  color:#adffad; border:1px solid #517654; border-radius:10px; padding:11px 12px 23px;
+  text-shadow:0 0 10px #a2f78766; text-align:center; font-size:clamp(17px,5cqw,23px);
+}
+.profile[data-portrait="xu-peining"] #play-space .instruments .adjust { padding:0; background:transparent; }
+.profile[data-portrait="xu-peining"] #play-space .adjust button { color:var(--play-accent); border-radius:50%; }
+
+.profile[data-portrait="he-yishan"] #play-space:has(.instruments) {
+  --play-key:10px; --play-corner:18px 18px 36px 18px; --play-base:#ffe9cc;
+}
+.profile[data-portrait="he-yishan"] #play-space input[type=text] {
+  border:1px solid #b5754d; border-radius:10px; background:#fffdf2;
+}
+.profile[data-portrait="luo-yuhang"] #play-space:has(.instruments) {
+  --play-key:10px; --play-paper:#123e72; --play-bottom:#092758; --play-base:#051b4380;
+}
+.profile[data-portrait="gu-mingche"] #play-space:has(.instruments) {
+  --play-corner:24px; --play-key:15px; --play-base:#0a3038;
+}
+.profile[data-portrait="gu-mingche"] #play-space .instruments button.go {
+  display:flex; align-items:center; justify-content:center; gap:9px;
+}
+.profile[data-portrait="gu-mingche"] #play-space .instruments .choices button {
+  display:block; padding-block:15px;
+}
+.profile[data-portrait="gu-mingche"] #play-space .instruments .choices button::before {
+  content:""; display:block; width:7px; height:13px; margin:0 auto 10px; transform:skewX(-14deg);
+  border-radius:12px; background:currentColor; border:0;
+}
+.profile[data-portrait="gu-mingche"] #play-space .choices button:nth-child(2)::before { box-shadow:-10px -3px 0 -1px currentColor,10px 1px 0 -1px currentColor; }
+.profile[data-portrait="gu-mingche"] #play-space .choices button:nth-child(3)::before { box-shadow:-18px -2px 0 -1px currentColor,-9px 3px 0 -1px currentColor,9px -3px 0 -1px currentColor,18px 2px 0 -1px currentColor; }
+
+.profile[data-portrait="shen-jiahe"] #play-space .instruments .keyboard button {
+  padding:14px 0; font:700 21px/1.35 Arial,sans-serif; min-height:72px;
+}
+.profile[data-portrait="shen-jiahe"] #play-space .keyboard button.lit {
+  color:#422816; box-shadow:0 2px 0 #de9c2f,0 0 19px #ffc738a1;
+}
+.profile[data-portrait="shen-jiahe"] #play-space .keyboard small { font-size:13px; }
+.profile[data-portrait="shen-jiahe"] #play-space .instruments .readout {
+  background:#122c60; color:#fbf7d9; border-radius:10px; font-size:clamp(14px,4cqw,18px);
+  padding:.68em .45em; text-align:center; line-height:1.5;
+}
+.profile[data-portrait="tang-yuqing"] #play-space:has(.instruments) {
+  --play-corner:18px; --play-key:12px; --play-base:#390d24;
+}
+.profile[data-portrait="tang-yuqing"] #play-space .instruments .stopwatch { font-size:18px; min-height:58px; }
+.profile[data-portrait="tang-yuqing"] #play-space .instruments .feedback {
+  min-height:0; display:grid; place-items:center; padding:23px 15px; color:var(--ink); font-size:clamp(16px,4cqw,18px);
+}
+.profile[data-portrait="tang-yuqing"] #play-space .instruments > p:last-child { text-align:center; font-size:14px; }
+.profile[data-portrait="jiang-shuning"] #play-space:has(.instruments) { --play-key:10px; --play-corner:19px; }
+.profile[data-portrait="jiang-shuning"] #play-space .instruments .choices[role=group] {
+  align-items:center; grid-template-columns:auto repeat(3,minmax(0,1fr));
+}
+.profile[data-portrait="jiang-shuning"] #play-space .choices[role=group]::before {
+  content:attr(aria-label); font-size:14px; color:#fff4c2; align-self:center;
+}
+
+/* The sword forge has a native dialog and its own light source. */
+.folio.forge .smith .forge-inner { padding:clamp(18px,3vw,30px); }
+.folio.forge .smith .pick button {
+  display:flex; align-items:center; justify-content:center; gap:7px; min-height:48px;
+  box-shadow:inset 0 1px 1px #ffefa814;
+}
+.folio.forge .smith .pick button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--fire) 21%,#190f17);
+  border-color:var(--fire); box-shadow:inset 0 0 0 1px var(--fire);
+}
+.folio.forge .smith .forge-inner p {
+  margin:16px 0; padding:13px 15px; border-radius:8px; background:#0d060880; min-height:5.4em;
+}
+.folio.forge .smith .forge-inner button.cast { box-shadow:inset 0 1px #ffce7d,0 3px #550f09; }
+.folio.forge .smith button:enabled:active { translate:0 1px; }
+
+@container (max-width:64rem) {
+  .profile:not([data-portrait="cheng-siyuan"]) #play-space:has(.instruments) { --play-pad:16px; }
+}
+@container (max-width:49rem) {
+  .profile:not([data-portrait="cheng-siyuan"]) .portrait.playing .byline {
+    max-width:39rem; margin-inline:auto; padding-inline:clamp(10px,3.6cqw,20px);
+  }
+  #play-space:has(.instruments:not(.bm-panel)) .play-title { gap:10px; padding-bottom:13px; margin-bottom:14px; }
+  #play-space:has(.instruments:not(.bm-panel)) .play-title h2 { font-size:clamp(23px,6.4cqw,30px); }
+  #play-space .player-emblem { width:clamp(40px,12.5cqw,54px); }
+  #play-space .instruments:not(.bm-panel) { gap:13px; }
+}
+@container play (max-width:330px) {
+  #play-space .instruments:not(.bm-panel) button { padding:9px 6px; }
+  #play-space .instruments:not(.bm-panel) .adjust,
+  #play-space .instruments:not(.bm-panel) .feedback { padding:10px; }
+  #play-space .instruments:not(.bm-panel) .choices [aria-pressed=true]::before { margin-right:.22em; }
+  .profile[data-portrait="shen-jiahe"] #play-space .instruments .keyboard { gap:6px; }
+}
+@media (max-width:68rem), (max-height:37rem) {
+  body:has(.player-emblem.in-frame) .stack-guide .stack-pet { visibility:hidden; pointer-events:none; }
+}
+@media (max-width:49rem) {
+  body:has(.player-emblem.in-frame) .listening-dock[data-portrait] {
+    position:absolute; inset:calc(4.25rem + 25vw - 23px) auto auto 4vw;
+  }
+}
+@media (max-height:510px) and (orientation:landscape) {
+  .profile:not([data-portrait="cheng-siyuan"]) #play-space:has(.instruments) { --play-pad:12px; }
+  #play-space:has(.instruments:not(.bm-panel)) .play-title { padding-bottom:7px; margin-bottom:9px; gap:8px; }
+  #play-space:has(.instruments:not(.bm-panel)) .play-title h2 { font-size:24px; margin:0; }
+  #play-space:has(.instruments:not(.bm-panel)) .play-title span { display:none; }
+  #play-space .player-emblem { width:40px; }
+  #play-space .instruments:not(.bm-panel) { gap:9px; }
+  #play-space .instruments:not(.bm-panel) .feedback { padding:7px 10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #play-space .instruments button, .folio.forge .smith button { transition:none; }
+}

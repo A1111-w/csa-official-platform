@@ -9,7 +9,7 @@ test('all migrated routes render without JavaScript errors or unhandled API requ
     '/about': 'circuit', '/contributors': 'network', '/privacy': 'shield',
     '/resources': 'layers', '/competitions': 'meteors',
   }
-  const paths = ['/', '/about', '/contributors', '/privacy', '/resources', '/competitions', '/login', '/register', '/forgot-password', '/reset-password', '/dashboard', '/dashboard/profile', '/dashboard/resources', '/dashboard/ai', '/dashboard/resume', '/dashboard/resume-reviews', '/dashboard/competitions', '/dashboard/vote', '/dashboard/departments', '/dashboard/audit', '/dashboard/contributions', '/dashboard/member-export', '/dashboard/carousels', '/dashboard/settings']
+  const paths = ['/', '/about', '/contributors', '/members', '/members/wang-yuwei', '/members/studio', '/privacy', '/resources', '/competitions', '/login', '/register', '/forgot-password', '/reset-password', '/dashboard', '/dashboard/profile', '/dashboard/resources', '/dashboard/ai', '/dashboard/resume', '/dashboard/resume-reviews', '/dashboard/collaborations', '/dashboard/competitions', '/dashboard/vote', '/dashboard/departments', '/dashboard/audit', '/dashboard/contributions', '/dashboard/member-export', '/dashboard/carousels', '/dashboard/settings']
   for (const path of paths) {
     await page.goto(path)
     await expect(page.locator('main h1').first()).toBeVisible()
@@ -23,20 +23,21 @@ test('all migrated routes render without JavaScript errors or unhandled API requ
 
 test('public and AI layouts remain usable at mobile widths and in the dark theme', async ({ page }) => {
   await fixtures(page)
+  await page.clock.setFixedTime(new Date('2026-11-22T00:00:00+08:00'))
   await page.goto('/')
   await expect(page.locator('.hero h1')).toBeVisible()
   await page.screenshot({ path: test.info().outputPath('vue-home-desktop.png'), fullPage: true, animations: 'disabled' })
   await page.setViewportSize({ width: 390, height: 844 })
-  await expect(page.getByRole('button', { name: '导航', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: '导航', exact: true }).click()
+  await expect(page.getByRole('button', { name: '导航', exact: true })).toHaveCount(0)
   await expect(page.locator('#site-nav')).toBeVisible()
+  await expect(page.locator('#site-nav a')).toHaveCount(6)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await page.screenshot({ path: test.info().outputPath('vue-home-mobile.png'), fullPage: true, animations: 'disabled' })
   await page.goto('/dashboard/ai')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await page.getByRole('button', { name: '切换浅色模式' }).click()
+  await page.getByRole('button', { name: '切换到浅色模式' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await page.getByRole('button', { name: '切换深色模式' }).click()
+  await page.getByRole('button', { name: '切换到深色模式' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.getByRole('tab', { name: '评测', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)

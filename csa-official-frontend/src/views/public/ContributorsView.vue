@@ -4,22 +4,32 @@ import { RouterLink } from 'vue-router'
 import { getRoleLabel } from '@/lib/access'
 import { publicService, type ContributorVo, type ContributionRankItem } from '@/services/public'
 import MemberCards from './MemberCards.vue'
+import { demoContributionNotes, publicDirectory, publicOffice, demoRanking, demoShare } from './public-demo'
 import PublicSkyHeading from './PublicSkyHeading.vue'
 
 const members = ref<ContributorVo[]>([])
 const ranking = ref<ContributionRankItem[]>([])
-const contributionByMember = computed(() => new Map(ranking.value.map((entry, index) => [
-  entry.userId, `公开榜第 ${index + 1} 名，累计 ${entry.score} 分，已记录 ${entry.contributionCount} 次贡献。`,
-])))
 const loading = ref(true)
 const rankLoading = ref(true)
 const error = ref('')
 const rankError = ref('')
+const rankIsDemo = computed(() => !rankLoading.value && !rankError.value && !ranking.value.length)
+const displayedRanking = computed(() => rankIsDemo.value ? demoRanking : ranking.value)
+const directory = computed(() => publicDirectory(members.value))
+const contributionByMember = computed(() => rankIsDemo.value ? demoContributionNotes : new Map(ranking.value.map((entry, index) => [
+  entry.userId, `公开榜第 ${index + 1} 名，累计 ${entry.score} 分，已记录 ${entry.contributionCount} 次贡献。`,
+])))
 const search = ref('')
 const department = ref('')
+const role = ref('')
+function memberRole(member: ContributorVo) {
+  return publicOffice(member) || getRoleLabel(member.roleLevel)
+}
+const levels = computed(() => [...new Set([...directory.value]
+  .sort((a, b) => b.roleLevel - a.roleLevel).map(memberRole))])
 const groups = computed(() => {
   const counts = new Map<string, number>()
-  for (const member of members.value) {
+  for (const member of directory.value) {
     const name = member.deptName?.trim()
     if (name) counts.set(name, (counts.get(name) || 0) + 1)
   }
@@ -27,12 +37,14 @@ const groups = computed(() => {
 })
 const filtered = computed(() => {
   const text = search.value.trim().toLocaleLowerCase()
-  return members.value.filter(member => (!department.value || member.deptName?.trim() === department.value)
-    && [member.realName, member.title, member.deptName, getRoleLabel(member.roleLevel)].some(value => value?.toLocaleLowerCase().includes(text)))
+  return directory.value.filter(member => (!department.value || member.deptName?.trim() === department.value)
+    && (!role.value || role.value === memberRole(member))
+    && [member.realName, member.title, member.deptName, memberRole(member)].some(value => value?.toLocaleLowerCase().includes(text)))
 })
 function clearFilters() {
   search.value = ''
   department.value = ''
+  role.value = ''
 }
 async function loadMembers() {
   loading.value = true
@@ -56,17 +68,22 @@ onMounted(() => { void loadMembers(); void loadRanking() })
     <PublicSkyHeading motif="network" title="成员与贡献者" description="从部门与分工找到协作伙伴，查看协会已记录的贡献。" />
     <div class="page atlas-body people-spread">
       <section aria-labelledby="directory-title">
-        <header class="section-rule"><h2 id="directory-title">成员名录</h2><span v-if="!error && !loading">共 {{ members.length }} 位公开成员</span></header>
+        <header class="section-rule"><h2 id="directory-title">成员名录</h2><RouterLink to="/members" class="all-pages">所有成员主页 ↗</RouterLink><span v-if="!error && !loading">共 {{ directory.length }} 位公开成员</span></header>
         <div v-if="error" class="error toolbar" role="alert">{{ error }}<button class="secondary" @click="loadMembers">重新加载成员</button></div>
         <p v-else-if="loading" role="status">正在加载成员信息…</p>
-        <template v-else-if="members.length">
+        <template v-else-if="directory.length">
           <label class="member-search">查找成员<input v-model="search" type="search" placeholder="输入姓名、分工或部门" /></label>
           <fieldset v-if="groups.length" class="department-filter">
             <legend>按部门浏览</legend>
-            <button type="button" :aria-pressed="!department" @click="department = ''">全部 <small>{{ members.length }}</small></button>
+            <button type="button" :aria-pressed="!department" @click="department = ''">全部 <small>{{ directory.length }}</small></button>
             <button v-for="[name, count] in groups" :key="name" type="button" :aria-pressed="department === name" @click="department = name">{{ name }} <small>{{ count }}</small></button>
           </fieldset>
-          <p v-if="search || department" class="result-count" role="status">找到 {{ filtered.length }} 位成员 <button class="button-link" @click="clearFilters">清除筛选</button></p>
+          <fieldset v-if="levels.length > 1" class="department-filter role-filter">
+            <legend>按成员级别浏览</legend>
+            <button type="button" :aria-pressed="!role" @click="role = ''">全部级别</button>
+            <button v-for="level in levels" :key="level" type="button" :aria-pressed="role === level" @click="role = level">{{ level }}</button>
+          </fieldset>
+          <p v-if="search || department || role" class="result-count" role="status">找到 {{ filtered.length }} 位成员 <button class="button-link" @click="clearFilters">清除筛选</button></p>
           <MemberCards v-if="filtered.length" :members="filtered">
             <template #contribution="{ member }">
               <details v-if="!rankError && contributionByMember.has(member.id)" class="member-contribution">
@@ -81,15 +98,15 @@ onMounted(() => { void loadMembers(); void loadRanking() })
       </section>
 
       <section class="leaderboard" aria-labelledby="rank-heading">
-        <header class="section-rule"><h2 id="rank-heading">贡献积分榜</h2><span>积分前十</span></header>
-        <p class="rank-intro">按已记录的贡献积分排名，旁列个人贡献次数。</p>
+        <header class="section-rule"><h2 id="rank-heading">贡献积分榜</h2><span>{{ rankIsDemo ? '贡献占比' : '积分前十' }}</span></header>
+        <p class="rank-intro">{{ rankIsDemo ? '按榜单内成员的贡献占比排列，旁列个人贡献次数。' : '按已记录的贡献积分排名，旁列个人贡献次数。' }}</p>
         <p v-if="rankLoading" role="status">正在加载贡献积分…</p>
         <div v-else-if="rankError" class="error toolbar" role="alert">{{ rankError }}<button class="secondary" @click="loadRanking">重新加载积分榜</button></div>
-        <ol v-else-if="ranking.length">
-          <li v-for="(entry, i) in ranking" :key="entry.userId">
+        <ol v-else-if="displayedRanking.length">
+          <li v-for="(entry, i) in displayedRanking" :key="entry.userId">
             <span class="place" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
             <div><strong>{{ entry.realName || entry.username || '未公开姓名' }}</strong><p>{{ entry.deptName || '部门未公开' }} · {{ entry.contributionCount }} 次贡献</p></div>
-            <div class="points">{{ entry.score }} <small>分</small></div>
+            <div class="points">{{ rankIsDemo ? demoShare(entry.score) : entry.score }} <small v-if="!rankIsDemo">分</small></div>
           </li>
         </ol>
         <p v-else class="empty">暂时还没有可展示的贡献记录。</p>
@@ -106,12 +123,15 @@ onMounted(() => { void loadMembers(); void loadRanking() })
 </template>
 
 <style scoped>
+.all-pages { font-weight:600; margin-inline-end:auto; font-size:.94rem; }
+.section-rule:has(.all-pages) { flex-wrap:wrap; gap:.65rem 1rem; }
 .people-spread { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(18rem, .82fr); align-items: start; gap: clamp(2rem, 4vw, 4rem); }
 .people-spread section { min-width: 0; }
 .section-rule span, .department-filter legend, .result-count { font-size: .84rem; color: var(--muted); }
 .member-search { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1rem; margin: 1.25rem 0 1rem; }
 .member-search input { margin: 0; }
 .department-filter { display: flex; flex-wrap: wrap; gap: .45rem; }
+.role-filter { margin-top: .85rem; }
 .department-filter legend { margin-bottom: .4rem; }
 .department-filter button { color: var(--text); background: transparent; border: 1px solid var(--border); border-radius: 2rem; min-height: 2.55rem; padding: .35rem .85rem; }
 .department-filter small { color: inherit; opacity: .86; font-variant-numeric: tabular-nums; }

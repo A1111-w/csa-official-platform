@@ -1,0 +1,150 @@
+/* Overview. The full English wordmark uses the same two faces as the public landing page. */
+.workspace-shell #main .ops-hero .desk-mark {
+  display:block;
+  font-size:clamp(29px,2.45vw,43px);
+  line-height:1.1; letter-spacing:0; color:#d1edf1; margin:0 0 9px;
+}
+.workspace-shell #main .ops-hero .desk-mark em { color:#ffdaaa; }
+#main .ops .ops-hero h1 { margin:0 0 7px; letter-spacing:0; font-size:clamp(26px,2.08vw,34px); }
+#main .ops .ops-hero .ops-intro { padding-bottom:1px; }
+#main .ops .ops-summary .ops-date { margin-left:8px; font-size:13px; color:var(--op-muted); }
+#main .ops .ops-date i { background:var(--op-mint); width:6px; height:6px; }
+#main .ops .ops-summary .ops-heading .ops-date + button { margin-left:auto; }
+#main .ops .ops-summary .ops-heading h2, #main .ops .ops-reminders .ops-heading h2 {
+  font:700 20px/1.45 var(--desk-heading); letter-spacing:.035em;
+}
+#main .ops-counter .ops-metric strong:not(.word) { font:400 38px/1 var(--desk-serif); letter-spacing:.012em; font-variant-numeric:lining-nums; }
+#main .ops-counter .ops-metric strong:not(.word) small { font-family:system-ui,sans-serif; font-weight:450; }
+:root:has(.workspace-shell #main .ops .ops-ask) .stack-guide .stack-pet { visibility:hidden; pointer-events:none; }
+
+/* Function directory. */
+#main .apps-page .directory-bar { padding:0; background:none; border:0; }
+#main .apps-page .directory-search { max-width:560px; width:100%; padding:0; border:0; background:none; }
+#main .apps-page .directory-search > label { position:absolute; left:12px; top:50%; transform:translateY(-50%); z-index:1; }
+#main .apps-page .directory-bar .directory-search input { padding-left:40px; background:var(--op-card); min-height:43px; }
+#main .apps-page .directory-search input:focus { border-color:var(--op-blue); }
+#main .apps-page .directory-grid { gap:var(--space); align-items:start; }
+#main .apps-page .directory-grid .overview-group { padding:20px; }
+#main .apps-page .directory-cover { padding:0 0 14px; }
+#main .apps-page .directory-cover h2 { font:700 19px/1.5 var(--desk-heading); letter-spacing:.04em; }
+#main .apps-page .directory-list .quick-link { padding-inline:5px; min-height:69px; }
+#main .apps-page .directory-list .quick-link:hover { background:var(--soft-blue); border-radius:8px; }
+#main .apps-page .quick-link .link-copy strong { font-size:14px; }
+#main .apps-page .quick-link .link-copy small { color:var(--op-muted); font-size:12px; }
+#main .apps-page .recent-zone .recent-links { display:flex; flex-wrap:wrap; gap:10px; }
+#main .apps-page .recent-zone a { border-radius:9px; }
+#main .apps-page button.search-reset { padding:0; }
+
+/* Profile and settings. */
+:where(.workspace-shell) #main .folio .member-layout { gap:var(--space); grid-template-columns:minmax(260px,28%) minmax(0,1fr); }
+:where(.workspace-shell) #main .folio .member-content { gap:var(--space); }
+:where(.workspace-shell) #main .folio .member-content .record-group { margin:0; padding-inline:0; }
+:where(.workspace-shell) #main .folio .member-content .record-group h3 { color:var(--op-blue); margin-bottom:6px; }
+:where(.workspace-shell) #main .folio .member-layout .member-id { background:var(--op-card); }
+:where(.workspace-shell) #main .folio .member-id h2 { font-size:23px; margin-top:7px; }
+:where(.workspace-shell) #main .folio .member-id .member-handle { font-family:system-ui,sans-serif; font-size:13px; letter-spacing:.015em; color:var(--op-muted); }
+:where(.workspace-shell) #main .folio .member-empty { color:var(--op-muted); }
+:where(.workspace-shell) #main .folio .member-details .member-section-heading { min-height:36px; }
+:where(.workspace-shell) #main .folio .member-details .member-section-heading h2, :where(.workspace-shell) #main .folio .portfolio-leaf .leaf-copy h2 {
+  font-size:19px; letter-spacing:.02em;
+}
+:where(.workspace-shell) #main .folio .settings-nav, :where(.workspace-shell) #main .agent-lab.folio .tabs {
+  display:flex; align-items:stretch; gap:3px; justify-self:start; align-self:start; padding:4px;
+  width:fit-content; max-width:100%; margin:0; background:var(--op-card); border:1px solid var(--op-border);
+  border-radius:11px; flex-wrap:wrap;
+}
+:where(.workspace-shell) #main .folio .settings-nav button, #main .agent-lab .tabs button[role=tab] {
+  background:transparent; color:var(--op-muted); border:0; border-radius:7px;
+  min-height:35px; padding:0 17px; font-size:14px; font-weight:550;
+}
+:where(.workspace-shell) #main .folio .settings-nav button[aria-pressed=true], #main .agent-lab .tabs button[aria-selected=true],
+:where(.workspace-shell) #main .folio .settings-nav button:hover:not(:disabled),#main .agent-lab .tabs button:hover:not(:disabled) { color:var(--op-blue); background:var(--op-blue-bg); }
+:where(.workspace-shell) #main .folio .security-controls > form > button { justify-self:start; }
+:where(.workspace-shell) #main .folio .security-controls .session-panel svg { box-sizing:content-box; width:44px; height:40px; padding:14px; margin-bottom:15px; background:var(--soft-blue); border-radius:14px; color:var(--op-blue); }
+:where(.workspace-shell) #main .folio .session-panel p, :where(.workspace-shell) #main .folio .data-controls p { color:var(--op-muted); font-size:14px; margin:8px 0 18px; }
+:where(.workspace-shell) #main .folio .password-checks { border:1px solid var(--op-border); border-radius:9px; color:var(--op-muted); background:var(--field-tone); }
+:where(.workspace-shell) #main .folio .password-checks .met { color:var(--op-mint); }
+:where(.workspace-shell) #main .folio .account-danger { border-color:color-mix(in srgb,var(--danger) 32%,var(--op-border)); }
+:where(.workspace-shell) #main .folio .public-editor .field textarea { height:clamp(220px,35vh,440px); }
+:where(.workspace-shell) #main .folio .public-editor .rich-text { overflow-wrap:anywhere; }
+
+/* Resource search, browsing, and the existing learning guides. */
+.workspace-shell #main .folio .resource-filter {
+  display:grid; grid-template-columns:minmax(190px,1fr) minmax(210px,.68fr) auto auto;
+  grid-template-areas:"search category qty refresh"; align-items:center; padding:16px var(--desk-inset);
+  gap:16px; border:1px solid var(--op-border); background:var(--op-card); border-radius:13px; margin:0;
+}
+:where(.workspace-shell) #main .folio .resource-filter .shelf-search { grid-area:search; }
+:where(.workspace-shell) #main .folio .resource-filter .resource-category { grid-area:category; display:flex; align-items:center; gap:10px; }
+:where(.workspace-shell) #main .folio .resource-filter .count { grid-area:qty; margin:0; white-space:normal; }
+:where(.workspace-shell) #main .folio .resource-filter > button { grid-area:refresh; }
+:where(.workspace-shell) #main .folio .resource-category span { font-size:13px; font-weight:530; white-space:nowrap; }
+:where(.workspace-shell) #main .folio .resource-category select {
+  background:var(--field-tone); color:var(--op-text); border:1px solid var(--field-line); border-radius:8px;
+  font-size:14px; line-height:1.5; font-weight:420; padding:8px 12px; width:100%; height:40px;
+}
+:where(.workspace-shell) #main .folio .resource-grid {
+  display:grid; grid-template-columns: minmax(0,1fr); gap:0; padding:0 var(--desk-inset);
+  background:var(--op-card); border:1px solid var(--op-border); border-radius:var(--card-edge);
+}
+:where(.workspace-shell) #main .folio .resource-grid .resource-item {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:15px;
+  padding:17px 0; align-items:center; border-radius:0; border:0; border-bottom:1px solid var(--op-border);
+}
+:where(.workspace-shell) #main .folio .resource-grid .resource-item:last-child { border-bottom:0; }
+:where(.workspace-shell) #main .folio .resource-copy h2 { margin-top:5px; font-size:16px; font-weight:610; }
+:where(.workspace-shell) #main .folio .resource-copy p { font-size:13px; color:var(--op-muted); line-height:1.65; margin:4px 0 0; }
+:where(.workspace-shell) #main .folio .resource-copy .badge { background:var(--op-blue-bg); color:var(--op-blue); font-size:12px; padding:2px 9px; }
+:where(.workspace-shell) #main .folio .resource-meta .actions { display:flex; gap:8px; margin-top:8px; justify-content:end; }
+:where(.workspace-shell) #main .folio .resource-meta .actions > :is(button,.button) { padding-inline:13px; min-height:35px; font-size:13px; }
+:where(.workspace-shell) #main .folio .resource-meta > span { font-size:12px; color:var(--op-muted); }
+:where(.workspace-shell) #main .folio .resource-grid .file-mark { width:46px; height:46px; border-radius:12px; color:var(--op-blue); background:var(--op-blue-bg); }
+:where(.workspace-shell) #main .folio .resource-item:nth-child(3n+2) .file-mark { color:var(--op-mint); background:color-mix(in srgb,var(--op-mint) 13%,var(--op-card)); }
+:where(.workspace-shell) #main .folio .resource-item:nth-child(3n+3) .file-mark { color:var(--op-lilac); background:color-mix(in srgb,var(--op-lilac) 13%,var(--op-card)); }
+:where(.workspace-shell) #main .folio .public-guide { background:var(--op-card); border:1px solid var(--op-border); padding:0 var(--desk-inset); border-radius:13px; }
+:where(.workspace-shell) #main .folio .public-guide > summary { color:var(--op-blue); font-size:14px; padding:14px 0; }
+:where(.workspace-shell) #main .folio .public-guide .public-shelves { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr); gap:var(--space); padding-bottom:18px; }
+:where(.workspace-shell) #main .folio .public-guide .public-shelves p { color:var(--op-muted); font-size:14px; margin-top:8px; }
+:where(.workspace-shell) #main .folio .public-guide .shelf-picker { display:flex; flex-wrap:wrap; gap:8px; }
+:where(.workspace-shell) #main .folio .public-guide .shelf-guide { padding:16px; background:var(--field-tone); border:1px solid var(--op-border); border-radius:10px; }
+:where(.workspace-shell) #main .folio .public-guide .shelf-guide ol { font-size:14px; padding-left:18px; }
+
+/* The lab preserves one primary action per pane. */
+#main .agent-lab .ask-workbench { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(315px,1fr); gap:var(--space); align-items:stretch; }
+#main .agent-lab :is(.question-desk,.ask-examples,.lab-readout) { background:var(--op-card); border:1px solid var(--op-border); border-radius:var(--card-edge); }
+#main .agent-lab .ask-workbench form { display:flex; flex-direction:column; gap:17px; padding:var(--desk-inset); margin:0; }
+#main .agent-lab .ask-workbench .assistant-title label { font-size:19px; font-weight:640; margin:0; }
+#main .agent-lab .ask-workbench #agent-question {
+  min-height:185px; flex:1; background:var(--field-tone); border:1px solid var(--field-line); padding:15px;
+  color:var(--op-text); font-size:15px; line-height:1.75; border-radius:10px; resize:vertical;
+}
+#main .agent-lab .ask-workbench #agent-question:focus { border-color:var(--op-blue); outline:none; box-shadow:0 0 0 3px color-mix(in srgb,var(--op-blue) 20%,transparent); }
+#main .agent-lab .ask-examples { display:grid; gap:9px; padding:var(--desk-inset); }
+#main .agent-lab .ask-examples h2 { margin-bottom:4px; }
+#main .agent-lab .ask-examples button {
+  white-space:normal; text-align:left; display:flex; gap:9px; align-items:center; justify-content:space-between;
+  border-radius:10px; padding:12px 14px; background:var(--field-tone); border:1px solid var(--op-border);
+  color:var(--op-text); font-size:14px; font-weight:510; min-height:49px;
+}
+#main .agent-lab .ask-examples button > span:last-child { color:var(--op-blue); }
+#main .agent-lab .ask-examples button:hover:not(:disabled) { background:var(--soft-blue); border-color:var(--op-blue); }
+#main .agent-lab .lab-readout { padding:0 var(--desk-inset); }
+#main .agent-lab .lab-readout > summary { font-size:14px; padding:14px 0; color:var(--op-blue); }
+#main .agent-lab .answer { color:var(--op-text); line-height:1.85; }
+#main .agent-lab #panel-knowledge .panel { height:fit-content; }
+#main .agent-lab #panel-knowledge .panel > button, #main .agent-lab #panel-evaluation form > button { justify-self:start; }
+#main .agent-lab .metrics strong { font-family:var(--desk-serif); font-size:28px; font-weight:400; }
+#main .agent-lab .assistant-mode { font-size:12px; }
+#main .apps-page .directory-search:focus-within { outline:2px solid var(--op-blue); outline-offset:2px; border-radius:8px; }
+#main .apps-page .directory-search input:focus-visible { outline:none; box-shadow:none; }
+
+#main .ops .ops-hero .ops-intro .ops-next {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  white-space:normal; overflow:hidden; text-overflow:ellipsis; overflow-wrap:anywhere;
+}
+#main .ops .ops-hero .ops-intro h1 {
+  display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+@media(max-width:380px) {
+  #main .ops .ops-hero .ops-intro h1 { font-size:clamp(20px,6.2vw,23px); max-width:70%; }
+}

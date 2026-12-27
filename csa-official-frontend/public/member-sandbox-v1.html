@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; form-action 'none'; object-src 'none'; worker-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>成员主页交互区</title>
+  <style>html, body, iframe { width:100%; height:100%; margin:0; border:0; display:block; overflow:hidden }</style>
+</head>
+<body>
+  <!-- Only a sandboxed srcdoc may load here. frame-src on this *parent* also
+       blocks a script from navigating its own frame to a network address. -->
+  <iframe title="自写页面内容" referrerpolicy="no-referrer" sandbox="allow-scripts"></iframe>
+  <script>
+    (() => {
+      if (self === parent || self.origin !== 'null') return
+      const frame = document.querySelector('iframe')
+      let port, ready = false, failed = false
+      addEventListener('message', event => {
+        if (!port && event.source === parent && event.origin === location.origin &&
+            event.ports.length === 1 && typeof event.data === 'string') {
+          port = event.ports[0]
+          frame.srcdoc = event.data
+          return
+        }
+        if (!port || failed || event.source !== frame.contentWindow || event.origin !== 'null') return
+        if (event.data?.type === 'ready' && !ready) {
+          ready = true
+          port.postMessage('')
+        } else if (event.data?.type === 'error' && typeof event.data.message === 'string') {
+          failed = true
+          port.postMessage(event.data.message.slice(0, 180) || '脚本运行出错')
+        }
+      })
+    })()
+  </script>
+</body>
+</html>

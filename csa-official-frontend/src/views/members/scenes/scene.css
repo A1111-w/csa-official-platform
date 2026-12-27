@@ -1,0 +1,53 @@
+/* Artwork and vector paths share a 720 × 360 coordinate system. Keep the
+   background's object-position in sync with xMaxYMid on each scene's SVG. */
+.profile .portrait {
+  --veil:color-mix(in srgb,var(--paper) 80%,transparent);
+  --faint:color-mix(in srgb,var(--ink) 22%,transparent);
+}
+.profile .scene-art {
+  position:absolute; inset:0; width:100%; height:100%; overflow:hidden; pointer-events:none; z-index:-1;
+}
+.profile .motion,.profile .fold {
+  display:grid; place-items:center; border-radius:50%; width:44px; height:44px; flex:none; padding:0;
+  background:var(--veil); border:1px solid var(--faint); color:var(--ink); touch-action:manipulation;
+}
+.profile .motion:focus-visible,.profile .fold:focus-visible,.profile .instruments :focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+.profile .play-space { outline:0; scroll-margin-top:calc(var(--site-header-height,4.5rem) + 1rem); }
+.profile .play-title { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+.profile .play-title h2 { font:700 clamp(1.5rem,2.85cqw,2.3rem)/1.32 var(--serif); color:inherit; letter-spacing:.045em; margin:.12em 0 0; }
+.profile .play-title span { font-size:.86rem; letter-spacing:.14em; font-weight:650; }
+.profile .instruments { display:grid; gap:.95rem; color:inherit; font-size:clamp(.95rem,1.4cqw,1.08rem); }
+.profile .instruments p { font-size:inherit; line-height:1.7; color:inherit; margin:0; text-wrap:pretty; }
+.profile .instruments button {
+  border:1px solid color-mix(in srgb,var(--ink) 42%,transparent); color:var(--ink); padding:.55rem .95rem; min-height:44px;
+  background:var(--veil); border-radius:var(--round,1.55rem); line-height:1.5; font-size:.92rem; font-weight:600;
+  touch-action:manipulation;
+}
+.profile .instruments button:not(:disabled):hover { border-color:var(--spot); }
+.profile .instruments button:is(.go,[aria-pressed=true]) { background:var(--spot); border-color:var(--spot); color:var(--paper); }
+.profile .instruments button:disabled { opacity:.62; }
+.profile .instruments .choices { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; }
+.profile .instruments .choices button { flex:1 1 auto; }
+.profile .instruments .readout { font:650 1.12em/1.45 ui-monospace,Consolas,monospace; letter-spacing:.015em; font-variant-numeric:tabular-nums; }
+.profile .instruments .feedback { padding:.78rem .88rem; background:var(--veil); border-inline-start:3px solid var(--spot); border-radius:0 .55rem .55rem 0; font-size:.94rem; }
+.profile .instruments input[type=range] { width:100%; accent-color:var(--spot); cursor:ew-resize; background:none; margin:0; padding:0; border:none; min-height:40px; }
+.profile .instruments input[type=range]::-webkit-slider-runnable-track { border:1px solid var(--faint); border-radius:2rem; }
+.profile .instruments .adjust { display:flex; align-items:center; gap:1rem; font-weight:600; }
+.profile .instruments .adjust input { min-width:0; flex:1; }
+.profile .instruments .adjust button { width:44px; padding:0; font-size:1.25rem; flex:none; }
+.profile .instruments .adjust span { flex:none; }
+.profile .twinkle { transform-box:fill-box; transform-origin:center; animation:light-breath 2.8s ease-in-out infinite alternate; }
+@keyframes light-breath { from { opacity:.35; } to { opacity:1; } }
+.profile .portrait.still *,.profile .portrait.still *::after,.profile .portrait.still *::before {
+  animation-play-state:paused !important; transition:none !important;
+}
+.profile .portrait.still :is(.launch,.order,.print,.confetti,.sung) { animation:none !important; }
+@container (max-width:60rem) {
+  .profile .instruments { gap:.73rem; }
+  .profile .play-title { margin-bottom:.75rem; }
+  .profile .instruments button { padding-inline:.76rem; }
+  .profile .instruments .choices { gap:.48rem; }
+}
+@container (max-width:22rem) {
+  .profile .instruments button { font-size:.87rem; padding-inline:.55rem; }
+}

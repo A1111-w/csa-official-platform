@@ -1,0 +1,150 @@
+#main .studio-page.cv-page .resume-intro { flex-wrap: wrap; gap: 6px 14px; }
+#main .studio-page.cv-page .resume-intro span { gap: 5px; }
+#main .cv-page .resume-intro span .studio-icon { width: 15px; height: 15px; }
+#main .cv-page .resume-studio {
+  --editor-height: clamp(270px, calc(100svh - 445px), 440px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(350px, 29vw, 452px);
+  align-items: stretch;
+  gap: var(--studio-gap);
+  min-width: 0;
+  margin: 0;
+}
+#main .cv-page .resume-editor, #main .cv-page .cv-side {
+  display: flex; flex-direction: column; min-width: 0; gap: var(--studio-gap);
+}
+#main .cv-page .resume-editor { gap: clamp(14px, 1.2vw, 20px); }
+#main .cv-page .resume-editor :is(.cv-compose,.resume-paper) {
+  display: flex; flex: 1; flex-direction: column; margin: 0; padding: 0;
+  background: var(--field-bg); color: var(--op-text); border: 1px solid var(--field-rule);
+  border-radius: 11px; min-width: 0; overflow: hidden;
+}
+#main .cv-page .cv-compose:has(textarea:focus) { border-color: var(--op-blue); box-shadow: 0 0 0 3px var(--focus); }
+#main .cv-page .cv-compose:has(textarea[aria-invalid=true]) { border-color: var(--danger); }
+#main .cv-page .cv-format {
+  display: flex; align-items: center; gap: 5px; padding: 6px 11px;
+  background: color-mix(in srgb, var(--op-soft) 56%, var(--op-card));
+  border-bottom: 1px solid var(--op-border);
+}
+#main .cv-page .cv-format button { width: 34px; height: 32px; border-radius: 6px; }
+#main .cv-page .cv-format button span { font-weight: 670; font-size: 16px; }
+#main .cv-page .cv-format .studio-icon { width: 18px; height: 18px; }
+#main .cv-page .cv-format button:hover:not(:disabled) { color: var(--op-blue); background: var(--op-blue-bg); }
+#main .cv-page .cv-format-label { margin: 0 6px 0 auto; font-size: 12px; font-weight: 500; color: var(--op-muted); }
+#main .cv-page .cv-compose textarea {
+  display: block; flex: 1 1 auto; width: 100%; min-width: 0; height: var(--editor-height);
+  margin: 0; padding: clamp(15px, 1.3vw, 24px); border-radius: 0; min-height: 240px;
+  line-height: 1.85; font-family: 'Cascadia Code', Consolas, 'Microsoft YaHei UI', 'PingFang SC', system-ui, monospace;
+  font-size: 15px; font-weight: 400; color: var(--op-text); background: transparent; resize: vertical;
+  border: 0; outline: 0; box-shadow: none; tab-size: 2; caret-color: var(--op-blue);
+}
+#main .cv-page .cv-compose textarea:disabled { opacity: 1; color: var(--op-muted); }
+#main .cv-page .resume-editor .resume-paper {
+  flex: 1 1 auto; height: calc(var(--editor-height) + 47px); min-height: 280px;
+  overflow: auto; padding: clamp(18px,2vw,32px); gap: 14px; overflow-wrap: anywhere;
+  color: var(--op-text); font-size: 15px; line-height: 1.8;
+}
+#main .cv-page .resume-paper .paper-owner { color: var(--op-text); font-weight: 680; font-size: 24px; margin: 0; }
+#main .cv-page .cv-no-content { color: var(--op-muted); }
+#main .cv-page .resume-reading { color: var(--op-text); display: grid; gap: 12px; }
+#main .cv-page .resume-reading :is(h3,h4,ul,ol,p,pre) { margin: 0; }
+#main .cv-page .resume-reading h3 { font-size: 18px; padding-top: 10px; border-top: 1px solid var(--op-border); }
+#main .cv-page .resume-paper .resume-reading h3:first-child { padding-top: 0; border-top: 0; }
+#main .cv-page .resume-reading p { font-size: 15px; line-height: 1.8; white-space: pre-wrap; }
+#main .cv-page .resume-reading :is(ol,ul) { padding-left: 22px; }
+#main .cv-page .resume-reading ul { list-style: disc; }
+#main .cv-page .resume-reading ol { list-style: decimal; }
+#main .cv-page .resume-reading pre { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; background: var(--op-soft); padding: 12px; border-radius: 6px; }
+#main .cv-page .cv-foot, #main .cv-page .cv-foot .draft-status {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; min-height: auto;
+  color: var(--op-muted); font-size: 13px; font-weight: 430; line-height: 1.5; font-variant-numeric: tabular-nums;
+  border: 0; background: transparent; padding: 0; box-shadow: none;
+}
+#main .cv-page .cv-foot { justify-content: space-between; }
+#main .cv-page .cv-foot .draft-status { flex-wrap: nowrap; }
+#main .cv-page .cv-foot .draft-status.dirty { color: var(--op-warm); }
+#main .cv-page .cv-foot .draft-status .studio-icon { width: 16px; height: 16px; }
+#main .cv-page .cv-side .repo-sync {
+  display: flex; flex-direction: column; align-items: stretch; gap: 17px;
+}
+#main .cv-page .repo-sync .studio-card-head { margin-bottom: 3px; }
+#main .cv-page .repo-sync :is(p,.saved-repo) { margin: 0; overflow-wrap: anywhere; }
+#main .cv-page :is(#repo-tip,.saved-repo,.repo-completed) { font-size: 13px; color: var(--op-muted); }
+#main .cv-page #repo-tip { margin-top: -7px; }
+#main .cv-page .studio-actions.repo-actions {
+  display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px;
+}
+#main .cv-page .repo-actions button.studio-btn { font-size: 13px; padding-inline: 7px; }
+#main .cv-page .cv-revision {
+  display: grid; margin: 0; gap: 8px; padding-top: 12px; border-top: 1px solid var(--op-border);
+  font-size: 13px; line-height: 1.6;
+}
+#main .cv-page .cv-revision > div { display: grid; grid-template-columns: 68px minmax(0,1fr); align-items: start; }
+#main .cv-page .cv-revision dt { color: var(--op-muted); }
+#main .cv-page .cv-revision dd { margin: 0; overflow-wrap: anywhere; }
+#main .cv-page .cv-revision .commit { font-family: 'Cascadia Code', Consolas, monospace; user-select: all; }
+#main .cv-page .cv-revision details, #main .cv-page .cv-revision summary {
+  padding: 0; margin: 0; min-height: 0; line-height: inherit; background: transparent; border: 0; box-shadow: none;
+}
+#main .cv-page .cv-revision summary { width: fit-content; color: var(--op-blue); cursor: pointer; font-weight: 500; }
+#main .cv-page .cv-revision summary:focus-visible { outline: 2px solid var(--op-blue); outline-offset: 2px; }
+#main .cv-page .cv-revision code { display: block; margin-top: 6px; color: var(--op-text); }
+#main .cv-page .cv-snippets { display: grid; gap: 11px; flex: 1; grid-template-rows: auto repeat(3,minmax(min-content,1fr)); }
+#main .cv-page .cv-snippets .studio-card-head { margin-bottom: 4px; }
+#main .cv-page .cv-snippets .studio-card-head span { font-size: 12px; color: var(--op-muted); }
+#main .cv-page .cv-snippets button.cv-insert {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 13px;
+  padding: 12px 14px; text-align: left; border-color: var(--op-border); border-radius: 10px;
+  white-space: normal; background: color-mix(in srgb,var(--field-bg) 46%,var(--op-card));
+}
+#main .cv-page .cv-snippets button.cv-insert:hover:not(:disabled) { background: var(--lift); border-color: var(--focus); color: var(--op-blue); }
+#main .cv-page .cv-insert .cv-kind {
+  display: grid; place-items: center; width: 38px; height: 38px;
+  color: var(--op-blue); background: color-mix(in srgb,currentColor 13%,transparent); border-radius: 9px;
+}
+#main .cv-page .cv-insert .cv-kind[data-kind=code] { color: var(--op-mint); }
+#main .cv-page .cv-insert .cv-kind[data-kind=trophy] { color: var(--op-lilac); }
+#main .cv-page .cv-insert .cv-kind .studio-icon { width: 21px; height: 21px; }
+#main .cv-page .cv-insert strong { display: block; font-weight: 600; font-size: 14px; color: var(--op-text); }
+#main .cv-page .cv-insert small { display: block; margin-top: 4px; font-size: 12px; line-height: 1.5; font-weight: 430; color: var(--op-muted); }
+#main .cv-page .studio-card.version-conflict {
+  grid-column: 1 / -1; display: grid; justify-items: start; align-items: start; gap: 14px;
+  border-color: color-mix(in srgb, var(--op-warm) 48%, var(--op-border));
+}
+#main .cv-page .version-conflict :is(p,h3) { margin: 0; }
+#main .cv-page .version-conflict :is(p[role=alert],h3) { color: var(--op-warm); font-size: 14px; }
+#main .cv-page .version-conflict .server-draft {
+  width: 100%; max-height: 320px; overflow: auto; overflow-wrap: anywhere;
+  padding: 15px; border-radius: 9px; background: var(--field-bg); line-height: 1.6;
+}
+@media (min-width: 801px) and (max-height: 810px), (min-width: 801px) and (max-width: 1200px) {
+  #main .cv-page .cv-side .repo-sync { gap: 14px; }
+  #main .cv-page .cv-snippets { gap: 8px; }
+  #main .cv-page .cv-snippets button.cv-insert { padding: 9px 12px; gap: 11px; }
+  #main .cv-page .resume-editor { gap: 13px; }
+}
+@media (min-width: 801px) and (max-width: 900px), (min-width: 1061px) {
+  #main .cv-page .cv-side:has(.cv-revision) .cv-snippets button.cv-insert { padding-block: 8px; }
+}
+@media (max-width: 800px), (min-width: 901px) and (max-width: 1060px) {
+  #main .cv-page .resume-studio { grid-template-columns: minmax(0,1fr); --editor-height: clamp(260px,40svh,390px); }
+}
+@media (max-width: 680px) {
+  #main .cv-page .studio-actions.editor-actions { width: 100%; flex-wrap: nowrap; justify-content: end; }
+  #main .cv-page .editor-actions button.studio-btn { flex: 1; }
+  #main .cv-page .editor-actions .studio-help { margin-right: auto; }
+  #main .studio-page.cv-page .resume-intro { gap: 5px 9px; }
+  #main .cv-page .resume-intro a { font-size: 12px; }
+  #main .cv-page .cv-compose textarea { font-size: 16px; line-height: 1.7; padding: 13px; }
+  #main .cv-page .cv-compose textarea::placeholder { font-size: 14px; }
+  #main .cv-page .cv-format { gap: 0; padding: 5px 7px; }
+  #main .cv-page .cv-format-label { font-size: 11px; }
+  #main .cv-page .cv-format button { height: 35px; width: 36px; }
+  #main .cv-page .cv-foot, #main .cv-page .cv-foot .draft-status { font-size: 12px; }
+  #main .cv-page .cv-side .repo-sync { gap: 14px; }
+}
+@media (max-width: 360px) {
+  #main .cv-page .editor-actions button.studio-btn { padding-inline: 8px; }
+  #main .cv-page .repo-actions button.studio-btn { gap: 4px; padding-inline: 4px; font-size: 12px; }
+  #main .cv-page .cv-snippets button.cv-insert { gap: 10px; padding-inline: 10px; }
+}

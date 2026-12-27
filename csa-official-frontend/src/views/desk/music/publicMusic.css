@@ -1,0 +1,100 @@
+/* Match the atlas ink, teal and brass in both lighting modes. */
+#app .atlas-header .header-actions .sky-audio {
+  display:flex; align-items:center; flex:none; color:var(--muted);
+  border:1px solid var(--border); border-radius:999px; min-width:0;
+  background:color-mix(in srgb,var(--nav-bg),transparent 15%);
+}
+#app .atlas-header .header-actions .sky-audio button {
+  display:flex; align-items:center; justify-content:center; gap:7px;
+  min-width:0; min-height:0; width:auto; height:35px; padding:0 9px 0 13px; margin:0;
+  border:none; border-radius:999px; font-size:12px; color:inherit; box-shadow:none;
+  background:transparent; font-weight:620; letter-spacing:.015em; line-height:1.2;
+}
+#app .atlas-header .header-actions .sky-audio .sky-menu { position:relative; padding:0 9px 0 7px; }
+#app .atlas-header .header-actions .sky-audio .sky-menu::before { position:absolute; left:0; top:9px; bottom:9px; width:1px; content:''; background:var(--border); }
+#app .atlas-header .header-actions .sky-audio .sky-menu[aria-expanded=true] .sky-arrow { transform:rotate(180deg); }
+#app .atlas-header .header-actions .sky-audio button:is(:hover,[aria-expanded=true]) {
+  background:color-mix(in srgb,var(--metal) 10%,transparent); color:var(--text); transform:none; filter:none;
+}
+#app .atlas-header .sky-menu :is(.sky-note,small) { display:none; }
+#app .atlas-header .header-actions .sky-audio[data-state=playing] { color:var(--metal); border-color:color-mix(in srgb,var(--metal) 50%,var(--border)); }
+#app .atlas-header .sky-audio .sky-bars { display:inline-flex;align-items:center;width:18px;height:18px;gap:2px;color:var(--metal); }
+#app .sky-bars i { width:2px;height:6px;background:currentColor;border-radius:4px; }
+#app .sky-bars i:nth-child(2) { height:13px; animation-delay:-.4s; }
+#app .sky-bars i:nth-child(3) { height:17px; animation-delay:-.1s; }
+#app .sky-bars i:nth-child(4) { height:10px; animation-delay:-.58s; }
+#app .sky-bars i:nth-child(5) { height:7px; animation-delay:-.3s; }
+#sky-music {
+  --s-bg:#111e2b; --s-fg:#edf5f5; --s-muted:#a4b8ca; --s-gold:#edc696; --s-edge:#384858;
+  --s-soft:#213344; --s-teal:#98d8d0;
+  position:fixed; z-index:170; box-sizing:border-box;
+  padding:16px; width:min(324px,calc(100vw - 20px)); max-height:calc(100dvh - 92px);
+  color:var(--s-fg); background:var(--s-bg); text-align:left;
+  border-radius:17px; border:1px solid var(--s-edge); overflow:auto; overscroll-behavior:contain;
+  box-shadow:0 14px 48px #04142530; font:14px/1.5 system-ui,'Microsoft YaHei',sans-serif;
+}
+:root[data-theme=light] #sky-music {
+  --s-bg:#fbfcfb; --s-fg:#17333b; --s-muted:#526979; --s-gold:#805633; --s-edge:#ccdadc;
+  --s-soft:#eaf2f2; --s-teal:#204e50;
+}
+#sky-music[hidden]{ display:none; }
+#sky-music :is(header,.sky-card,.sky-level,p,button) { display:flex;align-items:center;gap:10px; }
+#sky-music header { font-weight:640; font-size:15px; margin:0 0 11px; line-height:1.2; }
+#sky-music .sky-name { color:var(--s-teal); font:400 23px/1 'Desk Instrument',Georgia,serif; }
+#sky-music .sky-name em { color:var(--s-gold); }
+#sky-music button {
+  margin:0; padding:0; min-width:0; min-height:0; justify-content:center;
+  border:0; background:none; border-radius:9px; color:var(--s-muted); cursor:pointer; box-shadow:none;
+}
+#sky-music .sky-close { margin-left:auto; font:400 21px/1 system-ui; width:32px; height:32px; }
+#sky-music button:hover { background:var(--s-soft); color:var(--s-fg); transform:none; }
+#sky-music .sky-card {
+  position:relative; padding:14px; border-radius:12px; gap:13px;
+  background:linear-gradient(122deg,var(--s-soft),color-mix(in srgb,var(--s-teal) 5%,var(--s-bg)));
+}
+#sky-music .sky-record {
+  display:grid; place-items:center; width:54px; height:54px; flex:none; border-radius:50%; position:relative;
+  background:repeating-radial-gradient(transparent 0 1px,#bafcf922 2px,transparent 3px),conic-gradient(#102b35,#4a8c90,#183945,#112933,#376971,#102b35);
+  box-shadow:0 4px 12px #082a3730;
+}
+#sky-music .sky-record::after { content:''; width:4px;height:4px; position:absolute; top:10px; left:13px; border-radius:50%; background:#b7e2df; }
+#sky-music .sky-record i { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#eec17e; border:2px solid #ffe9bd; }
+#sky-music .sky-record i::before { content:''; width:5px; height:5px; border-radius:50%; background:#224c50; }
+#sky-music .sky-card > div { display:grid; gap:2px; min-width:0; }
+#sky-music .sky-title { font-size:16px; font-weight:680; }
+#sky-music .sky-english { font:italic 19px/1.2 'Desk Instrument',Georgia,serif; color:var(--s-gold); }
+#sky-music .sky-source { margin-top:3px; color:var(--s-muted); font-size:12px; }
+#sky-music .sky-action { flex:none; margin-left:auto; width:42px; height:42px; background:var(--s-teal); color:var(--s-bg); border-radius:50%; }
+#sky-music .sky-action:hover { filter:brightness(1.08); }
+#sky-music .sky-level { gap:12px; font-weight:500; margin-top:12px; color:var(--s-fg); font-size:13px; }
+#sky-music .sky-level input { appearance:auto; flex:1; padding:0; margin:0; min-width:0; width:80px; min-height:0; height:32px; accent-color:var(--s-teal); background:none; border:0; }
+#sky-music output { color:var(--s-muted); width:37px; text-align:right; font-variant-numeric:tabular-nums; }
+#sky-music p { justify-content:space-between; margin:8px 0 0; color:var(--s-muted); font-size:12px; line-height:1.6; }
+#sky-music .sky-status { color:var(--s-teal); }
+#sky-music :is(input,button):focus-visible,#app .atlas-header .sky-audio button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes sky-eq { from { transform:scaleY(.4) } to { transform:scaleY(1) } }
+  @keyframes sky-disc { to { transform:rotate(360deg) } }
+  #app .sky-audio[data-state=playing] .sky-bars i { animation-name:sky-eq; animation-direction:alternate; animation-duration:.65s; animation-iteration-count:infinite; }
+  #sky-music[data-state=playing] .sky-record { animation:sky-disc 7s linear infinite; }
+}
+@media(max-width:1370px) {
+  #app .atlas-header .header-actions .sky-audio { border:none; background:none; }
+  #app .atlas-header .header-actions .sky-audio .sky-toggle,#app .atlas-header .sky-menu .sky-arrow,
+  #app .atlas-header .header-actions .sky-audio .sky-menu::before { display:none; }
+  #app .atlas-header .header-actions .sky-audio .sky-menu { width:40px; height:40px; padding:0; flex-direction:column; gap:2px; }
+  #app .atlas-header .header-actions .sky-audio .sky-note { display:block; width:18px; height:18px; }
+  #app .atlas-header .sky-menu small { display:block; font:600 9px/1 system-ui,sans-serif; letter-spacing:0; }
+}
+@media(max-width:600px) {
+  #app .atlas-header .header-actions { gap:1px; }
+  #app .atlas-header .header-actions .sky-audio .sky-menu { width:35px; }
+  #app .atlas-header .header-actions .sky-audio[data-state=playing] .sky-menu { color:var(--metal); }
+}
+@media(max-width:365px) {
+  #app .atlas-header .header-actions .sky-audio .sky-menu { width:32px; }
+  #app .atlas-header .header-actions .icon-button, #app .atlas-header .header-actions .pointer-settings summary { min-width:33px; width:33px; }
+  #app .atlas-header .header-actions > :is(.button,button:not(.icon-button)) { padding-inline:7px; min-width:0; }
+  #sky-music .sky-card { padding:11px; gap:10px; }
+  #sky-music .sky-record { width:47px; height:47px; }
+}

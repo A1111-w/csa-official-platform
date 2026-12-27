@@ -1,0 +1,199 @@
+/* Responsive layouts reserve the last row for the existing phone navigation. */
+@media (max-width:1060px) {
+  .workspace-shell #main > .page.folio { --desk-inset:16px; --space:14px; padding-inline:16px; }
+  :where(.workspace-shell) #main .folio .folio-actions { gap:6px; }
+  :where(.workspace-shell) #main .folio .folio-heading .studio-help { width:39px; padding-inline:0; }
+  :where(.workspace-shell) #main .folio .folio-heading .studio-help > span { display:none; }
+  :where(.workspace-shell) #main .folio .folio-heading .studio-help .studio-icon { width:20px; height:20px; }
+  :where(.workspace-shell) #main .folio .folio-heading .folio-title { gap:8px; }
+  #main .folio-title .desk-mark::before, #main .studio-title .desk-mark::before { margin-inline:1px 9px; width:17px; }
+}
+@media (max-width:800px) {
+  .workspace-shell #main .folio > .folio-heading { padding-block:15px; }
+  :where(.workspace-shell) #main .folio .workspace-composer:not([open]) { width:100%; }
+  :where(.workspace-shell) #main .folio .workspace-composer:not([open]) > summary { min-height:42px; }
+}
+@media (max-width:680px) {
+  .workspace-shell #main > .page.folio { --desk-inset:15px; --btn-height:42px; padding-inline:12px; --card-edge:13px; }
+  :where(.workspace-shell) #main .folio :is(button,a.button) { font-size:13px; padding-inline:12px; }
+  .workspace-shell #main .folio > .folio-heading,
+  .workspace-shell #main .banners-page > .studio-heading {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+    gap:5px 6px; padding-block:16px;
+  }
+  .workspace-shell #main .folio > .folio-heading :is(.folio-identity,.folio-title),
+  .workspace-shell #main .banners-page > .studio-heading :is(.studio-identity,.studio-title) { display:contents; }
+  .workspace-shell #main .page :is(.folio-title,.studio-title) h1 { font-size:23px; line-height:1.35; letter-spacing:.01em; margin:0; }
+  :where(.workspace-shell) #main .folio .folio-heading h1, #main .studio-page.banners-page .studio-heading h1 { grid-area:1/1; }
+  .workspace-shell #main .folio-heading .desk-mark, .workspace-shell #main .banners-page .studio-heading .desk-mark {
+    grid-area:2/1/3/-1; font-size:23px; line-height:1.15; white-space:normal; margin-top:-3px;
+  }
+  :where(.workspace-shell) #main .folio .folio-heading .desk-mark::before, #main .studio-page.banners-page .desk-mark::before { display:none; }
+  .workspace-shell #main .folio .folio-heading p,
+  .workspace-shell #main .banners-page .studio-heading .studio-identity p {
+    grid-area:3/1/4/-1; margin:0; font-size:12px; line-height:1.65;
+  }
+  :where(.workspace-shell) #main .folio .folio-heading .folio-actions, #main .banners-page .studio-heading .studio-actions {
+    grid-area:1/2; align-self:center; align-items:center; gap:5px; margin:0;
+  }
+  :where(.workspace-shell) #main .folio .folio-actions :is(button,a.button) { min-height:38px; font-size:13px; padding-inline:10px; gap:5px; }
+  :where(.workspace-shell) #main .folio .folio-heading .folio-actions button.studio-help { padding-inline:0; min-width:35px; width:35px; }
+  :where(.workspace-shell) #main .folio h2 { font-size:16px; }
+  :where(.workspace-shell) #main .folio .panel.stack { gap:13px; }
+  :where(.workspace-shell) #main .folio .field { font-size:13px; }
+  :where(.workspace-shell) #main .folio :is(.field,.shelf-search,.directory-search) :is(input:not([type=checkbox],[type=radio]),select,textarea) {
+    min-height:42px; font-size:16px; padding:8px 10px;
+  }
+  :where(.workspace-shell) #main .folio :is(input,textarea)::placeholder { font-size:13px; }
+  :where(.workspace-shell) #main .folio .table-wrap td { padding:9px 12px; font-size:13px; }
+  :where(.workspace-shell) #main .folio :is(.actions,.toolbar) { gap:8px; }
+  :where(.workspace-shell) #main .folio :is(.actions,.toolbar) > .secondary { min-height:40px; }
+  :where(.workspace-shell) #main .folio .workspace-composer > summary { padding:12px 14px; }
+  :where(.workspace-shell) #main .folio .workspace-composer:not([open]) > summary { font-size:14px; }
+  :where(.workspace-shell) #main .folio .workspace-composer[open] > :is(form,.award-composer) { padding:4px 13px 14px; }
+  :where(.workspace-shell) #main .folio .workspace-composer[open] :is(.panel,.form-grid) { gap:12px; }
+  :where(.workspace-shell) #main .folio .workspace-composer :is(form,.panel) > button { justify-self:stretch; }
+  .workspace-shell #main .cv-page .studio-title { gap:9px; }
+  .workspace-shell #main .cv-page .desk-mark { font-size:22px; }
+  #main .studio-page.cv-page .studio-state { padding-inline:8px; }
+  :where(.workspace-shell) #main .folio .review-source { flex-direction:column; align-items:stretch; border:0; gap:8px; padding:0; margin:0; }
+  #main .review-desk .review-source > div { border-bottom:1px solid var(--op-border); gap:19px; }
+  #main .review-desk .review-source button { font-size:14px; gap:5px; min-height:37px; padding:0 0 9px; }
+  #main .review-desk .review-source .review-hint { font-size:12px; margin:0; }
+  #main .review-desk .review-source .review-hint .studio-icon { width:15px; height:15px; }
+  #main .review-desk .review-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:13px; }
+  #main .review-desk .review-filters .review-query { grid-column:1/-1; }
+  #main .review-desk .review-filters .field select { font-size:13px; padding-inline:6px; }
+  #main .review-desk .review-queue .review-filters .actions { grid-column:1/-1; min-height:0; justify-content:space-between; }
+  #main .review-desk .review-inbox .review-row { grid-template-columns:auto minmax(0,1fr) auto; padding:13px; gap:10px; }
+  #main .review-desk .review-inbox .review-row .row-primary { grid-column:2/-1; }
+  #main .review-desk .review-inbox .review-row .review-state { grid-column:2; grid-row:2; }
+  #main .review-desk .review-inbox .review-row .secondary { grid-column:3; grid-row:2; }
+  #main .review-desk .review-detail .detail-columns { grid-template-columns:minmax(0,1fr); }
+  #main .review-desk .review-detail .detail-columns > section { padding:13px; }
+}
+@media(max-width:380px) {
+  .workspace-shell #main > .page.folio { --desk-inset:12px; --space:12px; padding-inline:9px; }
+  .workspace-shell #main .page :is(.folio-title,.studio-title) h1 { font-size:21px; }
+  :where(.workspace-shell) #main .folio .folio-actions :is(a.button,button.secondary) svg { display:none; }
+  :where(.workspace-shell) #main .folio .folio-actions :is(a.button,button.secondary) { padding-inline:8px; font-size:12px; }
+  :where(.workspace-shell) #main .folio .folio-heading .folio-actions button.studio-help { width:31px; min-width:31px; }
+  :where(.workspace-shell) #main .folio .folio-heading .folio-actions { gap:3px; }
+}
+@media(max-width:680px) and (max-height:710px) {
+  .workspace-shell #main .banners-page > .studio-heading { padding-block:8px; gap:4px; }
+  .workspace-shell #main .banners-page .studio-heading .studio-identity p { display:none; }
+}
+@media(max-width:680px) and (max-height:605px) {
+  .workspace-shell #main .banners-page .studio-heading .desk-mark { font-size:20px; }
+  #main #carousel-editor .banner-fields { gap:9px; }
+  #main .banners-page .banner-drop { min-height:62px; padding-block:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  :where(.workspace-shell) #main .folio * { transition:none; }
+}
+
+@media(max-width:1150px) {
+  :where(.workspace-shell) #main .folio .member-layout { grid-template-columns:minmax(220px,30%) minmax(0,1fr); }
+  :where(.workspace-shell) #main .folio .member-id .member-links .button { padding-inline:9px; }
+  :where(.workspace-shell) #main .folio .resource-grid .resource-item { grid-template-columns:auto minmax(0,1fr); gap:10px 14px; }
+  :where(.workspace-shell) #main .folio .resource-grid .resource-meta { grid-column:2; display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; }
+  :where(.workspace-shell) #main .folio .resource-grid .resource-meta .actions { margin-top:0; }
+  :where(.workspace-shell) #main .folio .resource-grid .resource-copy { grid-area:1/2; }
+  :where(.workspace-shell) #main .folio .resource-grid .file-mark { grid-area:1/1; }
+  :where(.workspace-shell) #main .agent-lab.folio .ask-workbench { grid-template-columns:minmax(0,1fr) minmax(270px,.9fr); }
+  #main .apps-page .directory-grid .overview-group { padding:14px; }
+  :where(.workspace-shell) #main .folio .audit-filters, :where(.workspace-shell) #main .folio .contribution-ledger > form.form-grid { gap:10px; }
+  :where(.workspace-shell) #main .folio .dept-stats { gap:6px 17px; }
+}
+@media(max-width:800px), (min-width:901px) and (max-width:1050px) {
+  .workspace-shell #main .folio .resource-filter {
+    grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"search search" "category refresh" "qty qty"; gap:10px;
+  }
+  :where(.workspace-shell) #main .folio .resource-filter .count { font-size:13px; }
+  :where(.workspace-shell) #main .folio .resource-filter .resource-category { width:auto; }
+  :where(.workspace-shell) #main .folio .resource-filter .resource-category select { min-width:0; }
+  :where(.workspace-shell) #main .folio .resource-filter > .secondary { justify-self:end; }
+  :where(.workspace-shell) #main .folio .public-guide .public-shelves { grid-template-columns:minmax(0,1fr); }
+  :where(.workspace-shell) #main .folio .public-guide .shelf-guide { padding:14px; }
+  :where(.workspace-shell) #main .folio .public-guide .shelf-picker button { font-size:13px; }
+  #main .agent-lab .ask-workbench { grid-template-columns:minmax(0,1fr); }
+  #main .agent-lab .ask-workbench #agent-question { min-height:135px; }
+  #main .agent-lab .ask-examples { gap:8px; }
+  #main .agent-lab .ask-examples button { min-height:43px; padding:10px 13px; }
+  #main .agent-lab .ask-submit { gap:8px; }
+  :where(.workspace-shell) #main .folio .member-layout { grid-template-columns:minmax(0,1fr); }
+  :where(.workspace-shell) #main .folio .member-id h2 { font-size:20px; margin:0; }
+  :where(.workspace-shell) #main .folio .member-details .member-section-heading h2 { font-size:17px; }
+  :where(.workspace-shell) #main .folio .member-id :is(.member-description,.member-handle) { margin-top:3px; }
+  :where(.workspace-shell) #main .folio .audit-filters, :where(.workspace-shell) #main .folio .contribution-ledger > form.form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  :where(.workspace-shell) #main .folio .audit-filters .actions,:where(.workspace-shell) #main .folio .contribution-ledger > form .actions { display:flex; flex-wrap:nowrap; }
+  :where(.workspace-shell) #main .folio .audit-filters .actions button,:where(.workspace-shell) #main .folio .contribution-ledger > form .actions button { flex:1; padding-inline:8px; }
+  :where(.workspace-shell) #main .folio .export-summary { grid-template-columns:minmax(0,1fr); }
+  :where(.workspace-shell) #main .folio .export-summary .actions button { flex:1; }
+  :where(.workspace-shell) #main .folio .export-summary .column-preview > small { display:block; margin:4px 0 0; }
+  :where(.workspace-shell) #main .folio .review-detail dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:680px) {
+  #main .apps-page .directory-grid .overview-group { padding:15px 14px; }
+  #main .apps-page .directory-cover { padding-bottom:9px; }
+  #main .apps-page .directory-cover h2 { font-size:16px; }
+  #main .apps-page .directory-list .quick-link { padding:5px 0; min-height:63px; }
+  #main .apps-page .directory-list .quick-link .link-copy strong { font-size:13px; }
+  #main .apps-page .directory-search input { min-height:42px; }
+  #main .apps-page .directory-bar .directory-search input { padding-left:39px; }
+  .workspace-shell #main .ops-hero .desk-mark { font-size:clamp(20px,5.45vw,28px); margin:0 0 7px; }
+  #main .ops .ops-hero h1 { font-size:23px; margin-block:6px; }
+  .workspace-shell #main .ops-hero .ops-illustration { top:16%; height:62%; right:-11%; width:49%; }
+  #main .ops .ops-summary .ops-date { font-size:12px; margin-left:2px; }
+  #main .ops .ops-summary .ops-heading h2,#main .ops .ops-reminders .ops-heading h2 { font-size:17px; }
+  #main .ops .ops-metric strong:not(.word) { font-size:29px; }
+  :where(.workspace-shell) #main .folio .resource-grid { padding-inline:13px; }
+  :where(.workspace-shell) #main .folio .resource-grid .resource-item { padding-block:14px; grid-template-columns:38px minmax(0,1fr); }
+  :where(.workspace-shell) #main .folio .resource-grid .file-mark { width:38px; height:38px; align-self:start; }
+  :where(.workspace-shell) #main .folio .resource-grid .resource-copy h2 { font-size:15px; margin-top:3px; }
+  :where(.workspace-shell) #main .folio .resource-grid .resource-meta { grid-column:1/-1; }
+  :where(.workspace-shell) #main .folio .resource-grid .resource-meta .actions { width:100%; justify-content:start; }
+  :where(.workspace-shell) #main .folio .resource-grid .resource-meta .actions > :is(button,a.button) { padding-inline:10px; min-height:39px; }
+  :where(.workspace-shell) #main .folio .resource-filter .resource-category select { font-size:16px; min-height:42px; }
+  :where(.workspace-shell) #main .folio .public-guide .shelf-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  :where(.workspace-shell) #main .folio .settings-nav,:where(.workspace-shell) #main .agent-lab.folio .tabs { width:100%; flex-wrap:nowrap; gap:2px; }
+  :where(.workspace-shell) #main .folio .settings-nav button, #main .agent-lab .tabs button[role=tab] { flex:1; font-size:13px; padding-inline:5px; min-height:38px; white-space:nowrap; }
+  #main .agent-lab .ask-workbench .question-desk { gap:14px; }
+  #main .agent-lab .ask-workbench .assistant-title label { font-size:17px; }
+  #main .agent-lab .ask-workbench #agent-question { font-size:16px; line-height:1.7; padding:12px; }
+  :where(.workspace-shell) #main .folio .security-controls > form > button { justify-self:stretch; }
+  :where(.workspace-shell) #main .folio .agenda-entry { gap:10px; padding:14px; }
+  :where(.workspace-shell) #main .folio .agenda-entry .agenda-time { font-size:22px; }
+  :where(.workspace-shell) #main .folio .agenda-day > h3 { padding:10px 13px; font-size:13px; }
+  :where(.workspace-shell) #main .folio .agenda-copy h2 { font-size:15px; }
+  :where(.workspace-shell) #main .folio .vote-ledger .proposal-controls { align-items:stretch; flex-direction:column; gap:11px; padding:12px; }
+  :where(.workspace-shell) #main .folio .proposal-controls .view-switch { width:100%; }
+  :where(.workspace-shell) #main .folio .proposal-controls .view-switch button { flex:1; padding-inline:6px; min-height:36px; }
+  :where(.workspace-shell) #main .folio .proposal-controls .field { width:100%; grid-template-columns:auto minmax(0,1fr); align-items:center; }
+  :where(.workspace-shell) #main .folio .proposal-controls .field select { width:100%; }
+  :where(.workspace-shell) #main .folio .department-count { padding:12px; }
+  :where(.workspace-shell) #main .folio .dept-stats { gap:6px 14px; }
+  :where(.workspace-shell) #main .folio .dept-stats > span { font-size:12px; gap:4px; }
+  :where(.workspace-shell) #main .folio .dept-stats b { font-size:22px; }
+  :where(.workspace-shell) #main .folio .department-browser .department-list { padding:13px; }
+  :where(.workspace-shell) #main .folio .department-list button.secondary { padding:8px 10px; }
+  :where(.workspace-shell) #main .folio .department-people .table-wrap td { padding-block:7px; }
+  :where(.workspace-shell) #main .folio .column-preview h2 { display:block; font-size:15px; }
+  :where(.workspace-shell) #main .folio .sheet-scroll :is(td,th) { font-size:12px; padding:9px; }
+  :where(.workspace-shell) #main .folio .export-groups label { min-height:38px; }
+  :where(.workspace-shell) #main .folio .export-groups h2 { font-size:14px; }
+  :where(.workspace-shell) #main .folio .export-filters .form-grid { gap:12px; }
+  :where(.workspace-shell) #main .folio .export-filters input[type=date] { max-width:100%; }
+  :where(.workspace-shell) #main .folio .audit-filters .field:nth-of-type(3),:where(.workspace-shell) #main .folio .contribution-ledger form .field:first-child,
+  :where(.workspace-shell) #main .folio :is(.audit-filters,.contribution-ledger form) .actions { grid-column:1/-1; }
+}
+@media(max-width:385px) {
+  #main .ops-summary .ops-heading > small { font-size:11px; }
+  #main .ops .ops-summary .ops-date { font-size:11px; }
+  #main .ops .ops-summary .ops-heading { gap:6px; }
+  :where(.workspace-shell) #main .folio .settings-nav button, #main .agent-lab .tabs button[role=tab] { font-size:12px; padding-inline:4px; }
+  :where(.workspace-shell) #main .folio .dept-stats { gap:7px; }
+  :where(.workspace-shell) #main .folio .department-count { row-gap:7px; }
+  :where(.workspace-shell) #main .folio .department-count button { width:100%; }
+}

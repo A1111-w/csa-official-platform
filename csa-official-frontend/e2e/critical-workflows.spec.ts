@@ -53,7 +53,7 @@ test('session outage offers a retry instead of showing protected content', async
   await expect(page.getByRole('heading', { name: '暂时无法验证会话' })).toBeVisible()
   await mockSession(page, 1)
   await page.getByRole('link', { name: '重新验证' }).click()
-  await expect(page.getByRole('heading', { name: '控制台概览' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '工作台概览' })).toBeVisible()
 })
 test('president can load a carousel for editing with its original values', async ({ page }) => {
   await mockSession(page, 4)
@@ -64,7 +64,7 @@ test('president can load a carousel for editing with its original values', async
   await page.route('**/fixture.png', route => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="#116477"/></svg>' }))
   await page.goto('/dashboard/carousels')
   await expect(page.getByRole('heading', { name: '首页轮播管理' })).toBeVisible()
-  await page.getByRole('button', { name: '编辑', exact: true }).click()
+  await page.getByRole('button', { name: '编辑 招新开放日', exact: true }).click()
   await expect(page.getByLabel('标题', { exact: true })).toHaveValue('招新开放日')
   await expect(page.getByLabel('跳转地址（选填）')).toHaveValue('/register')
   await expect(page.getByLabel('排序值')).toHaveValue('2')

@@ -1,0 +1,149 @@
+@font-face { font-family:Traveler; src:url('./fonts/mashanzheng.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:Papercut; src:url('./fonts/zcoolkuaile.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:Signal; src:url('./fonts/zcoolqingkehuangyou.woff2') format('woff2'); font-weight:400; font-display:swap; }
+@font-face { font-family:Observatory; src:url('./fonts/notoserifsc.woff2') format('woff2'); font-weight:900; font-display:swap; }
+
+.profile[data-portrait] {
+  --serif:'Songti SC',STSong,'Noto Serif CJK SC',SimSun,serif;
+  --caption:var(--serif);
+  --signature:Traveler,KaiTi,var(--serif);
+  --gutter:max(1.4rem,7.4vw,(100vw - 84rem) / 2);
+  --stone:#103d45;
+  --glint:#fea735;
+  --rim:#edc278;
+  --shadow:#783821;
+  --sign:#fff9db;
+  --glaze:#ffbf57;
+  --stamp:#a7210e;
+  --wrap:#092c34;
+  --legible:0 2px 6px #041326db;
+  --radius:.45rem;
+  --angle:-4deg;
+  --bg:color-mix(in srgb,var(--paper) 66%,#061018);
+  --surface:color-mix(in srgb,var(--bg) 87%,var(--ink));
+  --text:color-mix(in srgb,var(--ink) 72%,white);
+  --muted:color-mix(in srgb,var(--ink) 75%,var(--bg));
+  --border:color-mix(in srgb,var(--ink) 22%,var(--bg));
+  container-type:inline-size; min-width:0; overflow-wrap:anywhere; color:var(--text); background:var(--bg);
+}
+:root[data-theme] .profile[data-portrait] { --pen:color-mix(in srgb,var(--spot) 84%,var(--text)); }
+.profile:is([data-portrait="chen-yingxue"],[data-portrait="he-yishan"],[data-portrait="shen-jiahe"],[data-portrait="zhou-baichuan"]) {
+  --bg:color-mix(in srgb,var(--paper) 51%,white);
+  --surface:color-mix(in srgb,var(--paper) 19%,white);
+  --text:var(--ink);
+  --muted:color-mix(in srgb,var(--ink) 80%,var(--bg));
+  --legible:0 1px 6px #fff8;
+  --sign:var(--spot); --glaze:var(--ink); --shadow:#fff; --wrap:var(--bg); --stamp:var(--spot);
+}
+.profile:is([data-portrait="chen-yingxue"],[data-portrait="shen-jiahe"],[data-portrait="jiang-shuning"]) {
+  --signature:Papercut,system-ui,sans-serif; --radius:2rem; --case:1.15rem; --angle:-3deg;
+  --caption:system-ui,sans-serif; --stroke:1.5px;
+}
+.profile:is([data-portrait="cheng-siyuan"],[data-portrait="xu-peining"],[data-portrait="zhou-baichuan"]) {
+  --signature:Signal,system-ui,sans-serif; --radius:.3rem; --case:.4rem; --angle:0deg;
+  --caption:system-ui,sans-serif; --stroke:2.5px;
+}
+.profile:is([data-portrait="tang-yuqing"],[data-portrait="luo-yuhang"]) {
+  --signature:Observatory,var(--serif); --case:.32rem; --angle:0deg; --weight:900; --stroke:0;
+}
+.profile[data-portrait="chen-yingxue"] { --stone:#703680; --glint:#ff95bd; --rim:#e07ea1; --sign:#ab437b; --glaze:#571778; --stamp:#c12a69; }
+.profile[data-portrait="zhou-baichuan"] { --stone:#1b4264; --glint:#fa7a36; --rim:#ffefcf; --stamp:#cc3c0a; --sign:#224768; }
+.profile[data-portrait="xu-peining"] { --stone:#292728; --glint:#ff752b; --rim:#e3a764; --wrap:#242428; --sign:#fffbdc; --glaze:#ffab54; --shadow:#5e2808; --stamp:#8d3f14; }
+.profile[data-portrait="he-yishan"] { --stone:#924535; --glint:#ffbf4c; --rim:#df925b; --stamp:#bc3c26; --angle:-6deg; }
+.profile[data-portrait="luo-yuhang"] { --stone:#071e52; --glint:#63b8ff; --rim:#f0d28f; --wrap:#0b2452; --sign:#fffde9; --glaze:#bbdeff; --shadow:#12317c; --stamp:#082454; }
+.profile[data-portrait="gu-mingche"] { --stone:#19514c; --glint:#73e1ad; --rim:#f0dd95; --wrap:#0d393c; --glaze:#ffde89; --shadow:#155044; }
+.profile[data-portrait="shen-jiahe"] { --stone:#153395; --glint:#63c6ff; --rim:#fff; --sign:#2656cf; --stamp:#1349b2; }
+.profile[data-portrait="tang-yuqing"] { --stone:#6d273a; --glint:#ff8159; --rim:#ffcf81; --wrap:#501636; --shadow:#903224; --stamp:#79273e; }
+.profile[data-portrait="jiang-shuning"] { --stone:#623b27; --glint:#f5ad61; --rim:#ffefd4; --wrap:#163d36; --shadow:#9c391a; --stamp:#ae3c16; }
+.profile[data-portrait="cheng-siyuan"] { --stone:#321853; --glint:#ff43c0; --rim:#6bf4ff; --sign:#fff; --glaze:#68faff; --wrap:#24103d; --shadow:#bd197c; --stamp:#b70f66; }
+
+.profile .portrait {
+  position:relative; isolation:isolate; display:flex; align-items:center; min-height:clamp(39rem,min(93svh,56vw),70rem);
+  padding-block:clamp(6.6rem,9cqw,12rem) clamp(4.4rem,6.5cqw,8rem);
+  overflow:hidden; color:var(--ink); background:var(--paper); border-bottom:1px solid var(--rim);
+}
+
+.profile .portrait:not(.playing) { min-height:0; display:block; padding:0; }
+.profile .portrait.playing :is(.cover,.pocket) { display:none; }
+.profile .portrait:not(.playing) .scene-art { opacity:0; }
+.profile .backdrop,.profile .portrait::after { position:absolute; inset:0; width:100%; height:100%; }
+.profile .backdrop { object-fit:cover; object-position:right center; z-index:-4; }
+.profile .portrait .scene-art { z-index:-3; }
+.profile .portrait::after { content:''; pointer-events:none; z-index:-2; }
+.profile .portrait :is(a,button):focus-visible { outline:3px solid var(--ink); outline-offset:4px; box-shadow:0 0 0 6px var(--paper); }
+.profile .portrait button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.profile .rail {
+  position:absolute; z-index:5; left:max(4%,50% - 48rem); right:max(4%,50% - 48rem); top:clamp(1rem,2cqw,2.5rem);
+  display:flex; align-items:center; gap:1rem; color:var(--ink);
+}
+.profile .rail :is(a,button) {
+  display:inline-flex; gap:.54rem; align-items:center; min-height:44px; font-size:.92rem; line-height:1.4;
+  color:inherit; font-weight:600; text-decoration:none; white-space:nowrap; border-radius:2rem;
+}
+.profile .rail svg { stroke:currentColor; stroke-linejoin:round; stroke-linecap:round; stroke-width:1.7; fill:none; }
+.profile .rail a { margin-right:auto; text-shadow:var(--legible); }
+.profile .rail a svg { transition:transform .2s; }
+.profile .rail a:hover svg { transform:translateX(-4px); }
+.profile .rail button { border:1px solid var(--faint); justify-content:center; background:var(--veil); backdrop-filter:blur(10px); box-shadow:0 3px 9px #0c112412; }
+.profile .rail .send { padding:.52rem 1.1rem; }
+.profile .rail button:hover { border-color:var(--spot); background:var(--paper); }
+
+.profile .portrait.playing { --scene-width:min(100cqw,140rem,max(96rem,215svh)); padding-top:6.8rem; }
+@container (width > 96rem) {
+  .profile .portrait.playing { min-height:max(45rem,min(93svh,70rem),var(--scene-width)*.47); }
+}
+.profile .portrait.playing .byline { width:47%; padding-left:max(4cqw,var(--gutter) - 2rem); }
+.profile .portrait.playing::after {
+  background:linear-gradient(90deg,var(--paper) 0%,color-mix(in srgb,var(--paper) 94%,transparent) 36%,transparent 65%);
+}
+.profile .portrait.playing :is(.backdrop,.scene-art) {
+  width:var(--scene-width); height:calc(var(--scene-width) * .5);
+  left:calc(50cqw - var(--scene-width) * .5); top:50%; transform:translateY(-50%);
+  mask-image:linear-gradient(0deg,transparent,#000 9%,#000 92%,transparent),
+    linear-gradient(90deg,#000 95%,#000 calc(100% - clamp(0px,100cqw - var(--scene-width),4%)),transparent);
+  mask-composite:intersect;
+}
+.profile .end {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem 1.5rem; font-size:.96rem; font-weight:600;
+  border-top:1px solid var(--line); padding:1.7rem var(--gutter) 2.1rem;
+}
+.profile .end a { display:inline-flex; align-items:center; min-height:44px; color:var(--pen); }
+.profile .end a[download] { color:var(--muted); font-weight:400; font-size:.82rem; margin-right:auto; }
+.profile .journal h2,.profile .journal h3 { color:var(--text); }
+/* The left keys and beads extend beyond the midline. Resize both layers as a unit. */
+@container(width > 49rem) {
+  .profile:is([data-portrait="cheng-siyuan"],[data-portrait="shen-jiahe"]) .portrait.playing :is(.backdrop,.scene-art) {
+    width:calc(var(--scene-width) * .84); height:calc(var(--scene-width) * .42); left:calc(50cqw - var(--scene-width) * .34);
+    mask-image:linear-gradient(90deg,transparent,#000 25%,#000 calc(100% - clamp(0px,100cqw - var(--scene-width),4%)),transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);
+  }
+  .profile:is([data-portrait="cheng-siyuan"],[data-portrait="shen-jiahe"]) .portrait.playing .byline { width:43%; }
+  .profile:is([data-portrait="cheng-siyuan"],[data-portrait="shen-jiahe"]) .portrait.playing::after {
+    background:linear-gradient(90deg,var(--paper) 8%,color-mix(in srgb,var(--paper) 89%,transparent) 33%,transparent 54%);
+  }
+}
+
+@container(max-width:63rem) {
+  .profile .portrait.playing .byline { padding-left:4cqw; }
+}
+@container(max-width:49rem) {
+  .profile .rail { top:.75rem; left:4%; right:4%; gap:.55rem; }
+  .profile .rail :is(a,button) { font-size:.85rem; gap:.35rem; }
+  .profile .rail a { background:var(--veil); padding:.45rem .8rem; }
+  .profile .rail .send { padding:.4rem .78rem; }
+  .profile .portrait.playing { display:block; padding:4.25rem 0 0; min-height:0; }
+  .profile .portrait.playing :is(.backdrop,.scene-art) { top:4.25rem; transform:none; }
+  .profile .portrait.playing::after { background:none; }
+  .profile .portrait.playing .byline { width:auto; padding:calc(50cqw + .65rem) var(--gutter) 1.9rem; }
+}
+@container(max-width:23.5rem) {
+  .profile .rail { gap:.33rem; }
+  .profile .rail :is(a,.send) { padding-inline:.55rem; }
+}
+@media (max-height:510px) and (orientation:landscape) {
+  @container (49rem < width <= 68rem) {
+    .profile .portrait .rail { top:.62rem; }
+    .profile .portrait.playing { min-height:max(22rem,100svh); padding-block:4.6rem 1rem; }
+    .profile .portrait.playing .play-title { margin-bottom:.4rem; }
+    .profile .portrait.playing .instruments { gap:.48rem; }
+  }
+}

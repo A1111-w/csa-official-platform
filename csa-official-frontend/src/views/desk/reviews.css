@@ -1,0 +1,231 @@
+/* A live queue and a separate, read-only set of portfolios. */
+#main .review-desk :where(.review-source,.review-source > div,.review-hint,.review-controls,.stage-pills,.review-line,.sample-repo,.sample-skills) {
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+#main .review-desk .review-source {
+  justify-content:space-between; gap:10px 18px;
+  margin-top: -2px; padding-bottom:0; border-bottom:1px solid var(--op-border);
+}
+#main .review-desk .review-source > div { gap:22px; }
+#main .review-desk .review-source button {
+  min-height:45px; background:none; border:0; padding:0 0 10px; border-radius:0; color:var(--op-muted);
+  font-size:15px; font-weight:560; position:relative;
+}
+#main .review-desk .review-source button:is([aria-pressed=true],:hover) { background:none; color:var(--op-blue); }
+#main .review-desk .review-source button[aria-pressed=true]::after {
+  position:absolute; height:3px; background:var(--op-blue); border-radius:2px; content:''; inset:auto 0 -1px;
+}
+#main .review-desk .review-source button b {
+  border-radius:6px; min-width:24px; padding:1px 6px; background:var(--op-soft); font-size:12px; font-weight:600;
+}
+#main .review-desk .review-source button[aria-pressed=true] b { background:var(--op-blue-bg); }
+#main .review-desk .review-hint { color:var(--op-muted); font-size:13px; margin:0 0 10px; gap:6px; flex-wrap:nowrap; }
+#main .review-desk .review-hint .studio-icon { color:var(--op-blue); }
+#main .review-desk .sample-review { display:grid; gap:var(--space); }
+#main .review-desk .review-controls {
+  display:grid; grid-template-columns:minmax(220px,1fr) auto 165px; gap:var(--space);
+  background:var(--op-card); border:1px solid var(--op-border); border-radius:13px; padding:15px 17px;
+}
+#main .review-desk .review-controls .review-find { position:relative; }
+#main .review-desk .review-find > svg { pointer-events:none; color:var(--op-muted); position:absolute; left:13px; top:50%; transform:translateY(-50%); }
+#main .review-desk .review-controls .review-find input { padding-left:38px; }
+#main .review-desk .review-controls .stage-pills { gap:4px; }
+#main .review-desk .stage-pills button {
+  padding:0 clamp(8px, .95vw, 16px); background:transparent; font-size:13px; color:var(--op-muted);
+  white-space:nowrap; gap:7px; min-height:37px;
+}
+#main .review-desk .stage-pills button b { font-weight:500; font-size:13px; color:inherit; font-variant-numeric:tabular-nums; }
+#main .review-desk .stage-pills button:is([aria-pressed=true],:hover) { color:var(--op-blue); background:var(--op-blue-bg); }
+#main .review-desk .portfolio-browser {
+  display:grid; grid-template-columns:minmax(334px,35%) minmax(0,1fr); gap:var(--space); align-items:start;
+}
+#main .review-desk .panel.portfolio-picks { padding:clamp(13px,1vw,17px); }
+#main .review-desk .review-line { justify-content:space-between; }
+#main .review-desk .portfolio-picks > .review-line { padding:4px 6px 15px; }
+#main .review-desk .review-line h2, #main .review-desk .portfolio-body h3 { display:flex; align-items:center; gap:8px; }
+#main .review-desk .review-line .studio-icon, #main .review-desk .portfolio-body .studio-icon { color:var(--op-blue); width:19px; height:19px; }
+#main .review-desk .review-line small { font-size:13px; color:var(--op-muted); }
+#main .review-desk .portfolio-options { display:grid; gap:6px; }
+#main .review-desk .portfolio-options button {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
+  padding:clamp(12px,.98vw,16px) 12px; gap:13px; background:none; border:1px solid transparent; text-align:left;
+  width:100%; min-width:0; color:var(--op-text); border-radius:11px; font-weight:400;
+}
+#main .review-desk .portfolio-options button:hover:not(:disabled) { color:var(--op-text); background:var(--op-soft); }
+#main .review-desk .portfolio-options button[aria-pressed=true] {
+  border-color:color-mix(in srgb,var(--op-blue) 68%,var(--op-border)); background:var(--soft-blue);
+}
+#main .review-desk [data-tone=blue] { --tone:var(--op-blue); }
+#main .review-desk [data-tone=teal] { --tone:var(--op-mint); }
+#main .review-desk [data-tone=gold] { --tone:var(--op-warm); }
+#main .review-desk [data-tone=violet] { --tone:var(--op-lilac); }
+#main .review-desk [data-tone=rose] { --tone:#ed9dad; }
+:root[data-theme=light] #main .review-desk [data-tone=rose] { --tone:#ba4463; }
+#main .review-desk .letter-tile {
+  display:grid; width:42px; aspect-ratio:1; place-items:center; border-radius:50%; font-size:18px; color:var(--tone);
+  font-weight:570; background:color-mix(in srgb,var(--tone) 16%,var(--op-card));
+}
+#main .review-desk .pick-text, #main .review-desk .pick-end { display:grid; min-width:0; gap:6px; }
+#main .review-desk .pick-text strong { display:flex; align-items:baseline; gap:9px; font-size:15px; font-weight:630; }
+#main .review-desk .pick-text :is(strong,small,span) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#main .review-desk .pick-text strong small,#main .review-desk .pick-end time { color:var(--op-muted); font-size:12px; font-weight:410; }
+#main .review-desk .pick-text > span { color:var(--op-muted); font-size:13px; }
+#main .review-desk .pick-end { justify-items:end; }
+#main .review-desk .review-state {
+  display:inline-flex; flex:none; align-items:center; justify-content:center; width:fit-content; white-space:nowrap;
+  color:var(--op-muted); background:color-mix(in srgb,currentColor 10%,transparent); font-size:12px;
+  font-weight:540; line-height:1.5; gap:6px; border:0; border-radius:20px; padding:3px 9px;
+}
+#main .review-desk .review-state::before { content:''; width:6px; height:6px; background:currentColor; border-radius:50%; }
+#main .review-desk .review-state[data-state="1"] { color:var(--op-warm); }
+#main .review-desk .review-state[data-state="2"] { color:var(--op-mint); }
+#main .review-desk .review-state[data-state="3"] { color:var(--danger); }
+#main .review-desk .panel.portfolio-preview { padding:0; overflow:hidden; scroll-margin-top:calc(var(--site-header-height) + 12px); }
+#main .review-desk .portfolio-mast {
+  display:flex; align-items:center; gap:15px; padding:20px var(--desk-inset); position:relative; isolation:isolate;
+  background:linear-gradient(104deg,color-mix(in srgb,var(--tone) 13%,var(--op-card)),color-mix(in srgb,var(--tone) 3%,var(--op-card)));
+  border-bottom:1px solid var(--op-border); overflow:hidden;
+}
+#main .review-desk .portfolio-mast::before,#main .review-desk .portfolio-mast::after {
+  content:''; position:absolute; z-index:-1; pointer-events:none; width:65%; aspect-ratio:2.6; top:-88%; right:-11%;
+  border:1px solid color-mix(in srgb,var(--tone) 18%,transparent); border-radius:50%; transform:rotate(-22deg);
+}
+#main .review-desk .portfolio-mast::after { transform:rotate(-14deg); width:58%; top:-54%; right:-2%; border-style:dashed; }
+#main .review-desk .portfolio-mast .letter-tile { width:58px; font-size:24px; background:var(--tone); color:var(--op-bg); }
+#main .review-desk .portfolio-mast .review-line { justify-content:flex-start; gap:12px; }
+#main .review-desk .portfolio-mast h2 { font-size:22px; font-weight:680; }
+#main .review-desk .portfolio-mast p { display:flex; align-items:center; margin:3px 0 0; color:var(--op-muted); font-size:13px; gap:9px; }
+#main .review-desk .portfolio-mast p i { background:currentColor; width:3px; height:3px; border-radius:50%; }
+#main .review-desk .sample-stamp { display:grid; justify-items:end; margin-left:auto; gap:3px; }
+#main .review-desk .sample-stamp span { font:400 32px/1 var(--desk-serif); color:var(--desk-script); }
+#main .review-desk .sample-stamp em { color:var(--desk-foil); font-style:italic; }
+#main .review-desk .sample-stamp small { color:var(--op-muted); font-size:12px; letter-spacing:.1em; }
+#main .review-desk .portfolio-body { display:grid; padding:var(--desk-inset); gap:clamp(12px,1.05vw,18px); }
+#main .review-desk .portfolio-body :is(p,ul) { margin:0; color:var(--op-muted); font-size:14px; line-height:1.85; }
+#main .review-desk .sample-skills { gap:8px; }
+#main .review-desk .sample-skills span {
+  font-size:13px; font-weight:540; color:var(--tone);
+  padding:3px 11px; background:color-mix(in srgb,var(--tone) 10%,transparent); border-radius:6px;
+}
+#main .review-desk .sample-project { display:grid; padding-top:15px; gap:8px; border-top:1px solid var(--op-border); }
+#main .review-desk .sample-project h3 { font-size:17px; font-weight:640; }
+#main .review-desk .sample-project ul { list-style:disc; padding-left:19px; }
+#main .review-desk .sample-project li + li { margin-top:4px; }
+#main .review-desk .sample-project li::marker { color:var(--tone); }
+#main .review-desk .sample-role h3 { margin-bottom:5px; font-size:15px; }
+#main .review-desk .sample-repo {
+  padding:10px 13px; border-radius:8px; background:var(--field-tone); border:1px solid var(--op-border);
+  font-size:13px; font-weight:540;
+}
+#main .review-desk .sample-repo small { padding:1px 8px; font-size:12px; background:var(--op-soft); color:var(--op-muted); border-radius:5px; }
+#main .review-desk .sample-repo time { margin-left:auto; font-size:12px; font-weight:400; color:var(--op-muted); }
+#main .review-desk .sample-note {
+  display:flex; align-items:flex-start; gap:10px; padding:13px 15px; border-radius:10px; color:var(--op-blue); background:var(--soft-blue);
+}
+#main .review-desk .sample-note strong { font-size:14px; font-weight:630; }
+#main .review-desk .sample-note p { font-size:13px; line-height:1.6; margin-top:3px; }
+#main .review-desk .portfolio-body .samples-back { display:none; }
+#main .review-desk .review-queue { gap:var(--space); }
+#main .review-desk .review-filters {
+  display:grid; grid-template-columns: minmax(0,1.25fr) repeat(2,minmax(0,1fr)) auto;
+  align-items:end; gap:16px; padding:17px var(--desk-inset);
+}
+#main .review-desk .review-filters .actions { min-height:var(--btn-height); }
+#main .review-desk .review-inbox { display:grid; grid-template-columns:1fr; gap:11px; }
+#main .review-desk .review-row {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:20px; align-items:center;
+  background:var(--op-card); border:1px solid var(--op-border); padding:18px var(--desk-inset); border-radius:13px;
+}
+#main .review-desk .row-primary small { color:var(--op-muted); font-size:13px; }
+#main .review-desk .row-primary p { margin:5px 0 0; }
+#main .review-desk .review-detail .detail-columns { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:var(--space); }
+#main .review-desk .detail-columns > section { border-radius:12px; padding:18px; background:var(--field-tone); }
+#main .review-desk .detail-columns .detail-repository dl { display:grid; grid-template-columns:1fr; gap:10px; }
+#main .review-desk .review-detail dl { margin:0; }
+#main .review-desk .review-detail dd { margin:3px 0; }
+#main .review-desk .review-detail dt { color:var(--op-muted); font-size:13px; }
+#main .review-desk .detail-columns h3 { font-size:16px; margin-bottom:9px; }
+#main .review-desk .detail-columns .resume-reading { overflow-wrap:anywhere; }
+#main .review-desk .detail-columns pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+
+#main .review-desk .review-inbox { border:0; background:transparent; overflow:visible; }
+#main .review-desk .review-inbox .review-row { border:1px solid var(--op-border); border-radius:13px; }
+#main .review-desk .sample-review .review-controls { display:grid; }
+#main .review-desk .review-controls .review-sort select { min-height:40px; }
+#main .review-desk .review-queue .review-filters .actions { justify-content:end; }
+#main .review-desk .review-queue .review-filters .actions .muted { white-space:nowrap; }
+:where(.workspace-shell) #main .folio .review-source button:not(:disabled):hover { color:var(--op-blue); background:transparent; }
+:where(.workspace-shell) #main .folio .stage-pills button:hover:not(:disabled) { color:var(--op-blue); background:var(--op-blue-bg); }
+#main .review-desk .portfolio-options:has(>button:nth-child(6)) { max-height:525px; overflow:auto; padding:3px 5px; scrollbar-width:thin; }
+:where(.workspace-shell) #main .folio .portfolio-options button:focus-visible { outline-offset:-2px; }
+#main .review-desk .sample-review { container: portfolios / inline-size; }
+@container portfolios (max-width:900px) {
+  #main .review-desk .sample-review .review-controls {
+    grid-template-columns:minmax(0,1fr) 142px; gap:10px; padding:13px;
+  }
+  #main .review-desk .sample-review .stage-pills { grid-area:2/1/3/-1; }
+  #main .review-desk .sample-review .portfolio-browser { grid-template-columns: minmax(285px,38%) minmax(0,1fr); }
+  #main .review-desk .portfolio-options button { gap:9px; padding:12px 9px; }
+  #main .review-desk .pick-text strong { gap:6px; }
+  #main .review-desk .letter-tile { width:36px; font-size:16px; }
+  #main .review-desk .portfolio-preview .portfolio-mast { gap:10px; padding:16px; }
+  #main .review-desk .portfolio-mast .letter-tile { width:48px; font-size:20px; }
+  #main .review-desk .sample-repo time { margin-left:0; }
+}
+@container portfolios (max-width:715px) {
+  #main .review-desk .sample-review .portfolio-browser { grid-template-columns:minmax(0,1fr); }
+  #main .review-desk .portfolio-body .samples-back { display:inline-flex; width:100%; }
+  #main .review-desk .panel.portfolio-picks { padding:12px; }
+  #main .review-desk .portfolio-picks > .review-line { padding:2px 4px 9px; }
+  #main .review-desk .portfolio-options, #main .review-desk .portfolio-options:has(>button:nth-child(6)) { gap:3px; max-height:none; padding:0; overflow:visible; }
+  #main .review-desk .portfolio-options button { padding-block:10px; }
+  #main .review-desk .portfolio-body { padding:15px; }
+  #main .review-desk .portfolio-preview:focus-visible { outline:2px solid var(--op-blue); outline-offset:2px; }
+}
+@container portfolios (max-width:490px) {
+  #main .review-desk .sample-review .review-controls { grid-template-columns:minmax(0,1fr) 106px; gap:9px; padding:10px; }
+  #main .review-desk .review-controls .field.review-find input { padding:7px 8px 7px 31px; }
+  #main .review-desk .review-controls .review-find svg { width:15px; left:10px; }
+  #main .review-desk .review-controls .field.review-sort select { padding:5px; font-size:12px; }
+  #main .review-desk .sample-review .stage-pills { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; }
+  #main .review-desk .stage-pills button { font-size:12px; gap:4px; padding-inline:0; min-width:0; min-height:38px; }
+  #main .review-desk .stage-pills button b { font-size:12px; }
+  #main .review-desk .portfolio-preview .portfolio-mast { padding:14px; }
+  #main .review-desk .portfolio-mast .review-line { gap:6px; }
+  #main .review-desk .portfolio-mast h2 { font-size:18px; }
+  #main .review-desk .sample-stamp span { font-size:25px; }
+  #main .review-desk .sample-stamp small { font-size:11px; }
+  #main .review-desk .portfolio-mast p { font-size:12px; }
+  #main .review-desk .sample-project h3 { font-size:16px; }
+  #main .review-desk .sample-repo { gap:7px; padding:9px; }
+  #main .review-desk .sample-repo time { flex-basis:100%; }
+}
+@container portfolios (max-width:340px) {
+  #main .review-desk .sample-review .stage-pills button b { display:none; }
+  #main .review-desk .sample-review .portfolio-options button { padding-inline:6px; gap:7px; }
+  #main .review-desk .pick-text strong { font-size:14px; }
+  #main .review-desk .pick-text > span { font-size:12px; }
+  #main .review-desk .letter-tile { width:33px; }
+  #main .review-desk .sample-stamp span { font-size:22px; }
+  #main .review-desk .portfolio-mast .letter-tile { width:39px; font-size:17px; }
+  #main .review-desk .sample-stamp small { font-size:10px; }
+  #main .review-desk .review-state { padding:2px 7px; font-size:11px; }
+  #main .review-desk .sample-skills span { font-size:12px; padding-inline:8px; }
+}
+@media(min-width:1180px) and (max-height:825px) {
+  #main .review-desk .review-source button { min-height:39px; padding-bottom:9px; }
+  #main .review-desk .sample-review .review-controls { padding:10px 15px; }
+  #main .review-desk .portfolio-options button { padding-block:10px; }
+  #main .review-desk .portfolio-preview .portfolio-mast { padding-block:15px; }
+  #main .review-desk .portfolio-body { padding-block:16px; gap:10px; }
+  #main .review-desk .portfolio-body :is(p,ul) { line-height:1.7; }
+  #main .review-desk .sample-project { padding-top:10px; gap:6px; }
+  #main .review-desk .sample-note { padding:10px 14px; }
+}
+
+@container portfolios (min-width:901px) {
+  #main .review-desk .portfolio-picks:has(.portfolio-options > button:nth-child(5):last-child) {
+    display:flex; flex-direction:column; align-self:stretch;
+  }
+  #main .review-desk .portfolio-options:has(>button:nth-child(5):last-child) { grid-auto-rows:1fr; flex:1; }
+}

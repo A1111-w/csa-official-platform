@@ -1,0 +1,82 @@
+/* Only the five reading and creation routes mount a scene. Art and effects share 3:1 coordinates. */
+.workspace-shell[data-member-scene] main {
+  --scene-height: clamp(8.5rem,12.2vw,12rem);
+  --scene-paper: #141821;
+  --scene-haze: #29314a;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(153deg,var(--scene-haze) -8rem,var(--canvas) 35rem);
+}
+:root[data-theme=light] .workspace-shell[data-member-scene] main { --scene-paper: #f3f5f9; --scene-haze: #dedfea; }
+.workspace-atmosphere { position: absolute; inset: 0 0 auto; height: var(--scene-height); pointer-events: none; }
+.scene-window { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--scene-paper); }
+.scene-plane {
+  position: absolute; left: 77%; top: 50%; width: max(100%,calc(3 * var(--scene-height))); aspect-ratio: 3;
+  transform: translate(-77%,-50%); overflow: hidden; pointer-events: none;
+}
+.scene-plane picture,.scene-plane img { display: block; width: 100%; height: 100%; }
+.scene-plane img { object-fit: cover; }
+.scene-window::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top,var(--canvas),transparent 22%),
+    linear-gradient(90deg,var(--scene-paper) 1%,color-mix(in srgb,var(--scene-paper) 91%,transparent) 27%,color-mix(in srgb,var(--scene-paper) 37%,transparent) 48%,transparent 66%);
+}
+.workspace-shell[data-member-scene] main > .page { position: relative; }
+.workspace-shell[data-member-scene] main .page > header {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  min-height: clamp(4.25rem,5.9vw,6rem); padding: .2rem 0 .6rem; border: 0;
+}
+.workspace-shell[data-member-scene] main .page > header h1 { font-size: clamp(1.85rem,2.65vw,2.65rem); }
+.workspace-shell[data-member-scene] main .page > header p { max-width: min(36rem,47vw); }
+.workspace-shell[data-member-scene] :is(.page-mast .secondary,.lab-header button) { min-height: 2.1rem; font-size: .8rem; padding: .3rem .65rem; }
+.workspace-shell[data-member-scene] .page-mast { gap: .65rem; }
+.scene-effect,.scene-spark { position: absolute; display: block; pointer-events: none; }
+.scene-effect { inset: 0; }
+.workspace-atmosphere[data-paused=true] .scene-spark { animation-play-state: paused; }
+
+/* A veil above the ridge, a moon orbiter, refracted light through archive plates,
+   a drafting arc and a traveling optical pulse. Only the current plate is rendered. */
+[data-member-scene=overview] .scene-spark {
+  left: 48%; top: 12%; width: 54%; height: 40%; border-radius: 50%;
+  background: radial-gradient(ellipse at 54% 58%,#5ce4d280,transparent 43%),radial-gradient(ellipse at 75% 36%,#77f2be76,transparent 34%);
+  mix-blend-mode: screen; filter: blur(5px); animation: member-aurora 10s ease-in-out infinite alternate;
+}
+@keyframes member-aurora { from { transform: translate(-5%,8%) skewX(-16deg) scaleY(.58); opacity: .25; } to { transform: translate(6%,-7%) skewX(7deg) scaleY(1.12); opacity: .8; } }
+[data-member-scene=profile] .scene-effect { inset: 20% 12% 31% 56%; transform: rotate(-14deg); }
+[data-member-scene=profile] .scene-effect::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid transparent; border-bottom-color: #fff1dc52; border-right-color: #fff1dc29;
+}
+[data-member-scene=profile] .scene-spark {
+  width: 5px; height: 5px; border-radius: 50%; background: #fff6df; box-shadow: 0 0 6px 2px #f3bc77ab;
+  offset-path: ellipse(50% 50% at 50% 50%); animation: member-orbiter 17s linear infinite;
+}
+@keyframes member-orbiter { from { offset-distance: 3%; } to { offset-distance: 103%; } }
+[data-member-scene=resources] .scene-effect { inset: 38% 18% 27% 64%; clip-path: polygon(0 15%,37% 0,100% 20%,100% 83%,20% 100%,0 92%); }
+[data-member-scene=resources] .scene-spark {
+  top: -15%; bottom: -15%; width: 22%; transform: skewX(-13deg);
+  background: linear-gradient(90deg,transparent,#a8fff82b,#d7fff6c9 60%,transparent);
+  mix-blend-mode: screen; animation: member-archive-light 5.8s ease-in-out infinite;
+}
+@keyframes member-archive-light { 0%,12% { transform: translateX(-145%) skewX(-13deg); opacity: 0; } 36%,66% { opacity: .85; } 88%,100% { transform: translateX(570%) skewX(-13deg); opacity: 0; } }
+[data-member-scene=resume] .scene-effect { inset: 37% 14% 8% 52%; transform: rotate(-14deg); overflow: hidden; }
+[data-member-scene=resume] .scene-spark {
+  inset: 0; border-radius: 50%; border: 1px solid transparent; border-bottom-color: #ffd8a7bd; border-left-color: #ffd8a740;
+  animation: member-drafting 11s ease-in-out infinite alternate;
+}
+@keyframes member-drafting { from { transform: rotate(-24deg) scale(.94); opacity: .2; } to { transform: rotate(12deg) scale(1.03); opacity: .92; } }
+[data-member-scene=ai] .scene-effect { left: 71%; top: 54%; width: 28%; height: 4px; transform: rotate(-2.5deg); overflow: hidden; }
+[data-member-scene=ai] .scene-spark {
+  inset: 0 auto 0 0; width: 25%; border-radius: 50%; background: linear-gradient(90deg,transparent,#a6ffef 75%,#fff);
+  box-shadow: 0 0 4px #83ffdb; animation: member-signal 4.3s linear infinite;
+}
+@keyframes member-signal { 0%,14% { transform: translateX(400%); opacity: 0; } 22%,65% { opacity: 1; } 78%,100% { transform: translateX(-110%); opacity: 0; } }
+@media (max-width: 760px) {
+  .workspace-shell[data-member-scene] main { --scene-height: 9.75rem; }
+  .workspace-shell[data-member-scene] main .page > header { min-height: 5.4rem; }
+  .workspace-shell[data-member-scene] main .page > header p { max-width: min(62vw,22rem); font-size: .83rem; line-height: 1.55; }
+  .scene-window::after { background: linear-gradient(to top,var(--canvas),transparent 21%),linear-gradient(90deg,var(--scene-paper),color-mix(in srgb,var(--scene-paper) 91%,transparent) 29%,color-mix(in srgb,var(--scene-paper) 24%,transparent) 62%,transparent 79%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-spark { animation: none; display: none; }
+}

@@ -59,10 +59,11 @@ describe("resume review service", () => {
     const post = vi.spyOn(api, "post").mockResolvedValue(status)
 
     await expect(resumeService.getGitSyncStatus()).resolves.toEqual(status)
-    await expect(resumeService.syncGitRepository()).resolves.toEqual(status)
+    const repo = "https://github.com/example/project"
+    await expect(resumeService.syncGitRepository(repo)).resolves.toEqual(status)
 
     expect(get).toHaveBeenCalledWith("/api/resume/git-sync")
-    expect(post).toHaveBeenCalledWith("/api/resume/git-sync")
+    expect(post).toHaveBeenCalledWith("/api/resume/git-sync", { expectedGitRepoUrl: repo })
   })
 
   it("only treats pending resumes as reviewable", () => {

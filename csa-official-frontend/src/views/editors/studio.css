@@ -1,0 +1,185 @@
+@import './resume.css';
+@import './carousels.css';
+
+/* Only the two editing routes use the studio layout. Use the desk palette in both themes. */
+.workspace-shell #main > .page.studio-page {
+  --studio-gap: clamp(15px, 1.25vw, 22px);
+  --pad: clamp(18px, 1.55vw, 26px);
+  --field-bg: #131924;
+  --field-rule: #354155;
+  --field-hint: #8b9ab2;
+  --cta: #7ab8ff;
+  --cta-fg: #0b2240;
+  --focus: color-mix(in srgb, var(--op-blue) 25%, transparent);
+  --lift: color-mix(in srgb, var(--op-blue) 9%, var(--op-card));
+  --control: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 1584px;
+  min-width: 0;
+  padding: 0 clamp(18px, 1.8vw, 30px) 26px;
+  gap: var(--studio-gap);
+  font-size: 14px;
+  color: var(--op-text);
+}
+:root[data-theme=light] .workspace-shell #main > .page.studio-page {
+  --field-bg: #fbfcff;
+  --field-rule: #d4ddeb;
+  --field-hint: #647389;
+  --cta: #2165ce;
+  --cta-fg: white;
+  --lift: #eef5ff;
+}
+.workspace-shell[data-workspace-page=resume] #main:has(.studio-page) { background: var(--op-bg); }
+.workspace-shell[data-workspace-page=resume] #main:has(.studio-page) .workspace-atmosphere {
+  --scene-height: 125px; opacity: .55;
+  mask-image: linear-gradient(90deg,transparent 10%,black 46%,transparent 82%);
+}
+:root[data-theme=light] .workspace-shell[data-workspace-page=resume] #main:has(.studio-page) .workspace-atmosphere { opacity: .29; }
+#main:has(.studio-page) .admin-orbit { right: 20%; width: min(40vw,480px); opacity: .65; }
+#main .studio-page > header.studio-heading {
+  position: sticky;
+  top: var(--site-header-height);
+  z-index: 5;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 calc(-1 * var(--studio-gap));
+  padding: clamp(20px, 2.8vh, 28px) 0 clamp(18px, 2.55vh, 26px);
+  min-height: 0;
+  background-color: var(--op-bg);
+  box-shadow: none;
+  border: none;
+}
+@supports (animation-timeline: scroll()) {
+  @keyframes pin-studio-heading {
+    from { background-color: transparent; box-shadow: none; }
+    to { background-color: var(--op-bg); box-shadow: 0 1px var(--op-border); }
+  }
+  #main .studio-page > header.studio-heading {
+    background-color: transparent;
+    animation: pin-studio-heading linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 5px;
+  }
+}
+#main .studio-heading .studio-title, #main .studio-page .resume-intro, #main .resume-intro span,
+#main .studio-page .studio-actions, #main .studio-page .studio-label-line,
+#main .studio-page .studio-card-head, #main .studio-page h2, #main .studio-page a {
+  display: flex; align-items: center; gap: 9px;
+}
+#main .studio-page > .studio-heading h1 {
+  margin: 0; font-size: clamp(24px,1.72vw,29px); font-weight: 710; line-height: 1.35; letter-spacing: .012em;
+}
+#main .studio-page > .studio-heading p { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--op-muted); max-width: none; }
+#main .studio-page .studio-title { gap: 12px; }
+#main .studio-page .studio-icon { flex: none; width: 17px; height: 17px; display: inline-block; vertical-align: middle; }
+#main .studio-page .studio-actions { flex-wrap: wrap; gap: 10px; margin: 0; }
+#main .studio-page .studio-card-head { justify-content: space-between; flex-wrap: wrap; min-height: 26px; gap: 12px; }
+#main .studio-page h2 { margin: 0; font-size: 17px; font-weight: 660; line-height: 1.5; letter-spacing: .01em; color: var(--op-text); }
+#main .studio-page h2 .studio-icon { color: var(--op-blue); width: 20px; height: 20px; stroke-width: 1.85; }
+#main .studio-page .studio-card {
+  padding: var(--pad); border-radius: 15px; border: 1px solid var(--op-border);
+  background: var(--op-card); color: var(--op-text); min-width: 0; box-shadow: 0 3px 12px #03091605;
+}
+#main .studio-page p { line-height: 1.6; font-size: 13px; }
+#main .studio-page a { display: inline-flex; gap: 3px; color: var(--op-blue); font-size: 13px; font-weight: 530; }
+#main .studio-page a .studio-icon { width: 15px; height: 15px; }
+#main .studio-page a:hover { text-decoration: underline; text-underline-offset: 3px; }
+#main .studio-page button, #main .studio-page a.studio-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0;
+  padding: 0; min-height: 0; font-weight: 550; font-size: 14px; line-height: 1.4;
+  background: transparent; color: var(--op-muted); border: 1px solid transparent;
+  border-radius: 8px; text-decoration: none; white-space: nowrap;
+  box-shadow: none; transition: background-color .15s, border-color .15s, color .15s;
+}
+#main .studio-page :is(button,a.studio-btn):hover:not(:disabled) { filter: none; color: var(--op-text); background: var(--op-soft); }
+#main .studio-page button:disabled { opacity: .56; cursor: not-allowed; }
+#main .studio-page :is(a,button):focus-visible { outline: 2px solid var(--op-blue); outline-offset: 3px; }
+#main .studio-page :is(button.studio-btn,a.studio-btn,button.studio-help) {
+  padding: 0 16px; min-height: var(--control); background: var(--op-card); color: var(--op-text); border-color: var(--field-rule);
+}
+#main .studio-page :is(button.studio-btn,a.studio-btn):hover:not(:disabled) { border-color: var(--op-blue); color: var(--op-blue); background: var(--lift); }
+#main .studio-page button.studio-btn.primary { background: var(--cta); color: var(--cta-fg); border-color: transparent; font-weight: 650; }
+#main .studio-page button.studio-btn.primary:hover:not(:disabled) { background: color-mix(in srgb,var(--cta) 90%,var(--cta-fg)); }
+#main .studio-page button.studio-btn.accent { background: var(--lift); border-color: var(--focus); color: var(--op-blue); }
+#main .studio-page button.studio-btn.accent:hover:not(:disabled) { background: var(--op-blue-bg); border-color: var(--op-blue); }
+#main .studio-page button.studio-help { padding-inline: 11px; border-color: transparent; background: transparent; color: var(--op-blue); }
+#main .studio-page button.studio-help:hover { background: var(--op-blue-bg); }
+/* The inline help button controls the original dialog. Keep the floating trigger on every other route. */
+:root:has(.studio-page .studio-help) .stack-guide .stack-pet { visibility: hidden; pointer-events: none; }
+#main .studio-page .studio-state {
+  display: inline-flex; align-items: center; width: fit-content; flex: none; gap: 6px; white-space: nowrap;
+  font-size: 12px; font-weight: 540; line-height: 1.55; padding: 3px 10px;
+  color: var(--op-muted); background: var(--op-soft); border-radius: 20px;
+}
+#main .studio-page .studio-state::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+#main .studio-page .studio-state:is([data-status="0"],[data-sync="SYNCING"]) { color: var(--op-blue); background: var(--op-blue-bg); }
+#main .studio-page .studio-state[data-status="1"] { color: var(--op-warm); background: color-mix(in srgb,currentColor 11%,transparent); }
+#main .studio-page .studio-state:is([data-status="2"],[data-sync="SUCCEEDED"],.enabled) { color: var(--op-mint); background: color-mix(in srgb,currentColor 11%,transparent); }
+#main .studio-page .studio-state:is([data-status="3"],[data-sync="FAILED"]) { color: var(--danger); background: color-mix(in srgb,currentColor 11%,transparent); }
+#main .studio-page .studio-segments { display: inline-flex; max-width: 100%; padding: 3px; gap: 2px; background: var(--field-bg); border: 1px solid var(--op-border); border-radius: 10px; }
+#main .studio-page .studio-segments button { min-height: 31px; gap: 6px; padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 540; }
+#main .studio-page .studio-segments .studio-icon { width: 16px; height: 16px; }
+#main .studio-page .studio-segments button[aria-pressed=true] { background: var(--op-blue-bg); color: var(--op-blue); font-weight: 620; }
+#main .studio-page .studio-field { display: grid; gap: 8px; min-width: 0; align-content: start; }
+#main .studio-page .studio-label-line { justify-content: space-between; gap: 4px; }
+#main .studio-page .studio-field label { display: inline-block; color: var(--op-text); font-size: 14px; font-weight: 560; line-height: 1.4; }
+#main .studio-page .studio-label-line :is(span,small), #main .studio-page .studio-optional { font-size: 12px; font-weight: 420; color: var(--op-muted); }
+#main .studio-page .studio-input { position: relative; min-width: 0; }
+#main .studio-page .studio-input > .studio-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--op-dim); pointer-events: none; }
+#main .studio-page .studio-field input {
+  display: block; min-width: 0; width: 100%; margin: 0; min-height: var(--control);
+  border-radius: 8px; padding: 8px 12px; border: 1px solid var(--field-rule); font-size: 14px;
+  line-height: 1.45; font-weight: 420; background: var(--field-bg); color: var(--op-text);
+}
+#main .studio-page .studio-input input { padding-left: 38px; }
+#main .studio-page :is(input,textarea)::placeholder { color: var(--field-hint); opacity: 1; }
+#main .studio-page .studio-field input:focus { border-color: var(--op-blue); box-shadow: 0 0 0 3px var(--focus); outline: 0; }
+#main .studio-page .studio-field input[aria-invalid=true] { border-color: var(--danger); }
+#main .studio-page :is(input,textarea,button,a) { scroll-margin-top: calc(var(--site-header-height) + 130px); scroll-margin-bottom: calc(var(--dock-space,0px) + 12px); }
+#main .studio-page .error { color: var(--danger); margin: 0; }
+#main .studio-page .studio-notice { margin: 0; padding: 12px 16px; border-radius: 10px; background: color-mix(in srgb,currentColor 7%,transparent); border: 1px solid color-mix(in srgb,currentColor 18%,transparent); }
+@keyframes spin-editor-icon { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion:no-preference) {
+  #main .studio-page .rotating { animation: spin-editor-icon 1s linear infinite; }
+}
+@media (min-width: 801px) and (max-height: 810px), (min-width: 901px) and (max-width: 1200px) {
+  .workspace-shell #main > .page.studio-page { --pad: 18px; --studio-gap: 15px; --control: 38px; }
+  #main .studio-page > header.studio-heading { padding-block: 16px; }
+  #main .studio-page > .studio-heading h1 { font-size: 24px; }
+  #main .studio-page .studio-actions { gap: 8px; }
+  #main .studio-page .studio-btn { padding-inline: 12px; }
+}
+@media (max-width: 800px), (min-width: 901px) and (max-width: 1040px) {
+  .workspace-shell #main > .page.studio-page { --pad: 16px; --studio-gap: 14px; padding-inline: 15px; }
+  #main .studio-page .studio-actions { gap: 7px; }
+  #main .studio-page > header.studio-heading { padding-block: 16px; }
+  #main .studio-page button.studio-help { min-width: 38px; padding-inline: 8px; }
+  #main .studio-help span { display: none; }
+  #main .studio-page :is(button.studio-btn,a.studio-btn) { padding-inline: 12px; font-size: 13px; }
+}
+@media (max-width: 680px) {
+  .workspace-shell #main > .page.studio-page { padding-inline: 12px; --pad: 15px; --control: 42px; }
+  #main .studio-page > header.studio-heading { align-items: start; gap: 13px; position: relative; top: auto; background: transparent; animation: none; }
+  #main .studio-page > .studio-heading h1 { font-size: 23px; }
+  #main .studio-page > .studio-heading p { font-size: 12px; }
+  #main .studio-page .studio-card { border-radius: 13px; }
+  #main .studio-page .studio-card-head { gap: 7px; }
+  #main .studio-page h2 { gap: 6px; font-size: 16px; }
+  #main .studio-page h2 .studio-icon { width: 18px; height: 18px; }
+  #main .studio-page .studio-segments button { font-size: 12px; padding-inline: 8px; min-height: 33px; gap: 4px; }
+  #main .studio-page .studio-segments .studio-icon { width: 15px; height: 15px; }
+  #main .studio-page .studio-field input { font-size: 16px; }
+  #main .studio-page input::placeholder { font-size: 13px; }
+  #main .studio-page :is(input,textarea,button,a) { scroll-margin-top: calc(var(--site-header-height) + 16px); }
+}
+@media (max-width: 379px) {
+  .workspace-shell #main > .page.studio-page { padding-inline: 9px; --pad: 12px; }
+  #main .studio-page .studio-segments .studio-icon { display: none; }
+}

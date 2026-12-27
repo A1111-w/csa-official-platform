@@ -1,0 +1,179 @@
+#main #carousel-editor.banner-studio {
+  display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr);
+  align-items: stretch; min-width: 0; gap: var(--studio-gap);
+}
+#main .banners-page .banner-form, #main .banners-page .carousel-proof,
+#main #carousel-editor .banner-fields {
+  display: flex; flex-direction: column; align-items: stretch; gap: var(--studio-gap); margin: 0;
+}
+#main #carousel-editor .banner-fields {
+  min-width: 0; padding: 0; border: none; gap: clamp(16px, 1.05vw, 20px);
+}
+#main .banners-page .banner-form .studio-card-head { min-height: 35px; }
+#main .banners-page .banner-meta { display: grid; gap: 16px; grid-template-columns: minmax(0,1fr) minmax(148px,28%); }
+#main .banners-page button.banner-switch { min-height: 32px; gap: 9px; font-size: 13px; }
+#main .banners-page button.banner-switch:hover:not(:disabled) { background: transparent; }
+#main .banners-page .banner-switch span {
+  display: inline-flex; align-items: center; flex: none; width: 37px; height: 22px; padding: 3px;
+  border-radius: 18px; background-color: var(--op-dim); transition: background-color .15s;
+}
+#main .banners-page .banner-switch span::after {
+  content: ''; width: 16px; height: 16px; border-radius: 50%; background: var(--op-card);
+  box-shadow: 0 2px 3px #101a2f20; transition: transform .15s ease;
+}
+#main .banners-page .banner-switch[aria-checked=true] span { background: var(--cta); }
+#main .banners-page .banner-switch[aria-checked=true] span::after { transform: translateX(15px); }
+#main .banners-page .banner-drop {
+  display: flex; min-width: 0; gap: 14px; padding: 17px;
+  position: relative; align-items: center; justify-content: center;
+  min-height: 97px; cursor: pointer; overflow: hidden;
+  border-radius: 11px; border: 1px dashed color-mix(in srgb,var(--op-blue) 60%,var(--op-border));
+  background-color: color-mix(in srgb,var(--op-blue) 5%,var(--op-card)); color: var(--op-muted);
+  font-size: 14px; font-weight: 440; line-height: 1.55;
+}
+#main .banners-page .banner-drop input {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer;
+}
+#main .banners-page .banner-drop input::file-selector-button { cursor: pointer; }
+#main .banners-page .banner-drop:is(.dragging,:hover,:focus-within) { border-color: var(--op-blue); background: var(--lift); }
+#main .banners-page .banner-drop:focus-within { box-shadow: 0 0 0 3px var(--focus); }
+#main .banners-page .banner-drop.uploading input { cursor: progress; }
+#main .banners-page .drop-symbol {
+  display: grid; place-items: center; width: 42px; height: 42px; flex: none;
+  background: var(--op-blue-bg); color: var(--op-blue); border-radius: 12px;
+}
+#main .banners-page .drop-symbol .studio-icon { width: 23px; height: 23px; }
+#main .banners-page .drop-copy { display: grid; min-width: 0; gap: 4px; }
+#main .banners-page .drop-copy strong { color: var(--op-blue); font-weight: 610; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#main .banners-page .drop-copy small { color: var(--op-muted); font-size: 12px; }
+#main .banners-page .banner-fields .banner-actions { margin-top: 4px; gap: 12px; }
+#main .banners-page .banner-actions button.studio-btn { padding-inline: 21px; }
+#main .banners-page .proof-stage {
+  display: flex; align-items: center; justify-content: center;
+  min-height: min-content; flex: 1 0 auto; position: relative; overflow: hidden;
+  border-radius: 11px; border: 1px solid var(--op-border); background-color: var(--field-bg);
+  background-image: radial-gradient(color-mix(in srgb,var(--op-dim) 18%,transparent) .85px,transparent .85px),
+    radial-gradient(ellipse at center, color-mix(in srgb,var(--op-blue) 8%,transparent),transparent 73%);
+  background-size: 16px 16px,100% 100%; background-position: center;
+}
+#main .banners-page .proof-stage .crop-frame {
+  position: relative; width: 100%; height: auto; aspect-ratio: 2.2 / 1;
+  display: grid; place-items: center; margin: 0; border: 0; background: transparent;
+  border-radius: 0; overflow: visible;
+}
+#main .banners-page .proof-stage .crop-frame[data-frame=narrow] { width: min(390px, 88%); aspect-ratio: 1.7 / 1; }
+#main .banners-page .proof-stage .crop-frame .preview-image {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center;
+  display: block; border-radius: 0;
+}
+#main .banners-page .crop-frame[data-frame=narrow] .preview-image {
+  border-radius: 11px; box-shadow: 0 4px 20px #0002,0 0 0 5px var(--op-border);
+}
+#main .banners-page .proof-message {
+  display: grid; justify-items: center; align-content: center; gap: 10px; padding: 14px;
+  text-align: center; color: var(--op-muted);
+}
+#main .banners-page .proof-message .proof-art { width: clamp(145px,13vw,216px); height: auto; max-width: 100%; }
+#main .banners-page .proof-message p { margin: 0; font-size: 14px; }
+#main .banners-page .proof-message > .studio-icon { width: 28px; height: 28px; color: var(--op-warm); }
+#main .banners-page .proof-info { display: grid; gap: 14px; }
+#main .banners-page .proof-note, #main .banners-page .proof-caption {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; font-size: 13px;
+  line-height: 1.6; color: var(--op-muted); font-variant-numeric: tabular-nums;
+}
+#main .banners-page .proof-note .studio-icon { color: var(--op-blue); }
+#main .banners-page .proof-note span + span { display: inline-flex; align-items: center; gap: 12px; }
+#main .banners-page .proof-note span + span::before { content: ''; width: 1px; height: 12px; background-color: var(--field-rule); margin-left: 3px; }
+#main .banners-page .proof-caption { justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--op-border); }
+#main .banners-page .proof-caption h3 { margin: 0; color: var(--op-text); font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+#main .banners-page .banner-shelf { display: grid; gap: 15px; }
+#main .banners-page .banner-shelf .shelf-name, #main .banners-page .banner-shelf .shelf-name span {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+#main .banners-page .banner-shelf .shelf-name span { color: var(--op-muted); font-size: 13px; gap: 8px; font-weight: 420; white-space: nowrap; }
+#main .banners-page .shelf-name i { width: 3px; height: 3px; border-radius: 10px; background-color: var(--op-dim); }
+#main .banners-page .banner-shelf .studio-actions button.studio-btn { min-height: 35px; padding: 0 13px; font-size: 13px; }
+#main .banners-page .banner-shelf p { margin: 0; }
+#main .banners-page .banner-shelf .shelf-empty {
+  display: flex; justify-content: center; gap: 9px; align-items: center;
+  padding: 16px 10px; border-radius: 9px; color: var(--op-muted); font-size: 13px;
+  background: color-mix(in srgb,var(--field-bg) 67%,transparent);
+}
+#main .banners-page .banner-shelf .shelf-empty .studio-icon { width: 19px; height: 19px; }
+#main .banners-page .banner-list { min-width: 0; display: grid; gap: 10px; }
+#main .banners-page .banner-list article {
+  display: grid; grid-template-columns: minmax(180px,1.2fr) minmax(200px,1fr) auto;
+  gap: 12px 20px; min-width: 0; align-items: center; padding: 10px 16px 10px 10px;
+  border-radius: 10px; background: var(--field-bg); border: 1px solid var(--op-border);
+}
+#main .banners-page .banner-list article.chosen { border-color: var(--op-blue); background: var(--lift); }
+#main .banners-page .banner-list button.media-pick {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; text-align: left;
+  gap: 15px; white-space: normal; color: var(--op-text);
+}
+#main .banners-page .media-pick :is(img,.banner-unavailable) {
+  display: grid; place-items: center; width: clamp(88px, 8vw, 124px); aspect-ratio: 2.2 / 1;
+  border-radius: 6px; object-fit: cover; color: var(--op-dim); background: var(--op-soft);
+}
+#main .banners-page .media-pick strong { font-weight: 560; overflow-wrap: anywhere; }
+#main .banners-page .media-pick > .studio-icon { color: var(--op-blue); margin-right: 10px; }
+#main .banners-page .banner-list .media-caption { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; font-size: 13px; color: var(--op-muted); }
+#main .banners-page .banner-list .studio-actions { justify-self: end; }
+#main .banners-page .banner-list button.studio-btn.media-delete { color: var(--danger); }
+#main .banners-page .banner-list button.studio-btn.media-delete:hover:not(:disabled) { border-color: currentColor; background: color-mix(in srgb,currentColor 7%,transparent); }
+@media (min-width: 801px) and (max-height: 810px), (min-width: 801px) and (max-width: 1200px) {
+  #main #carousel-editor .banner-fields { gap: 14px; }
+  #main .banners-page .banner-drop { min-height: 84px; padding: 14px; }
+  #main .banners-page .banner-meta { gap: 12px; grid-template-columns: minmax(0,1fr) 134px; }
+  #main .banners-page .banner-shelf { gap: 10px; }
+  #main .banners-page .banner-shelf .shelf-empty { padding-block: 11px; }
+}
+@media (max-width: 800px), (min-width: 901px) and (max-width: 1060px) {
+  #main #carousel-editor.banner-studio { grid-template-columns: minmax(0,1fr); }
+  #main .banners-page .proof-stage { flex: auto; }
+  #main .banners-page .proof-stage[data-layout=narrow] { padding: 20px 0; }
+  #main .banners-page .banner-list article { grid-template-columns: minmax(0,1fr) auto; gap: 9px; }
+  #main .banners-page .banner-list button.media-pick { grid-column: 1 / -1; }
+  #main .banners-page .banner-list .media-caption { gap: 6px 9px; }
+}
+@media (max-width: 680px) {
+  #main .banners-page .studio-heading .studio-identity { display: contents; }
+  #main .banners-page .studio-heading .studio-identity p { order: 2; flex-basis: 100%; margin-top: -8px; }
+  #main .banners-page .studio-heading .studio-actions { margin-top: -4px; }
+  #main .banners-page .studio-heading .studio-actions a.studio-btn { min-height: 36px; padding-inline: 9px; }
+  #main .banners-page .banner-meta { grid-template-columns: minmax(0,1fr) minmax(92px,30%); gap: 10px; }
+  #main .banners-page .banner-meta #order-help, #main .banners-page .drag-hint { display: none; }
+  #main .banners-page .banner-drop { min-height: 84px; padding: 14px; }
+  #main .banners-page .banner-actions button.studio-btn.primary { flex: 1; }
+  #main .banners-page .proof-message p { font-size: 12px; }
+  #main .banners-page .proof-stage .proof-art { width: 130px; }
+  #main .banners-page .proof-note { gap: 5px 7px; font-size: 12px; }
+  #main .banners-page .proof-note span + span { gap: 8px; }
+  #main .banners-page .banner-shelf .shelf-name { flex-direction: column; align-items: start; gap: 5px; }
+  #main .banners-page .banner-shelf .shelf-name span { font-size: 12px; }
+  #main .banners-page .banner-shelf .studio-card-head .studio-actions button.studio-btn { padding: 0 9px; gap: 4px; min-height: 38px; }
+  #main .banners-page .banner-shelf button[aria-label=刷新列表] span { display: none; }
+  #main .banners-page .banner-shelf .shelf-empty { font-size: 12px; }
+  #main .banners-page .banner-list article { padding: 10px; grid-template-columns: minmax(0,1fr); gap: 12px; }
+  #main .banners-page .banner-list .studio-actions { justify-self: stretch; }
+  #main .banners-page .banner-list .studio-actions button.studio-btn { flex: 1; min-height: 39px; }
+  #main .banners-page .banner-list .media-caption { font-size: 12px; }
+  #main .banners-page .banner-list button.media-pick { gap: 10px; }
+}
+@media (max-width: 450px) {
+  #main .banners-page .carousel-proof .studio-segments .studio-icon { display: none; }
+}
+@media (max-width: 370px) {
+  #main .banners-page .studio-heading .studio-actions .studio-btn .studio-icon { display: none; }
+  #main .banners-page .studio-heading .studio-identity h1 { font-size: 21px; }
+  #main .banners-page .banner-shelf .studio-actions button.accent .studio-icon { display: none; }
+  #main .banners-page .proof-message { padding: 9px 6px; }
+  #main .banners-page .carousel-proof .studio-segments button { padding-inline: 6px; }
+}
+@media (max-width: 680px) and (max-height: 690px) {
+  #main .studio-page.banners-page > header.studio-heading { padding-block: 11px; }
+  #main .banners-page .banner-form, #main #carousel-editor .banner-fields { gap: 10px; }
+  #main .banners-page .banner-fields .studio-field { gap: 5px; }
+  #main .banners-page .banner-drop { min-height: 68px; padding-block: 9px; }
+  #main .banners-page .banner-fields .banner-actions { margin-top: 0; }
+}

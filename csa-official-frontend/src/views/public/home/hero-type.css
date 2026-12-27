@@ -1,0 +1,29 @@
+/* OFL 1.1 licenses for the self-hosted subsets ship in public/brand/font-licenses. */
+@font-face {
+  font-family: 'Noto Serif SC Heading';
+  src: url('../../../assets/hero-type/noto-serif-sc-700.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('../../../assets/hero-type/instrument-serif-regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('../../../assets/hero-type/instrument-serif-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.home-view {
+  --home-display-zh: 'Noto Serif SC Heading', 'Songti SC', 'STSong', 'SimSun', serif;
+  --home-display-en: 'Instrument Serif', Baskervville, Georgia, serif;
+}

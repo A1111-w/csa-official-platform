@@ -1,0 +1,98 @@
+{
+  "overview": {
+    "file": "overview-d5fb2dde3c.mp3",
+    "title": "晨光入轨",
+    "english": "Horizon",
+    "seconds": 30.0
+  },
+  "apps": {
+    "file": "apps-0fa01a7efc.mp3",
+    "title": "星图索引",
+    "english": "Compass",
+    "seconds": 31.3
+  },
+  "profile": {
+    "file": "profile-974023ec29.mp3",
+    "title": "午后剪影",
+    "english": "Portrait",
+    "seconds": 23.7
+  },
+  "resources": {
+    "file": "resources-6faa8f92c5.mp3",
+    "title": "书页微光",
+    "english": "Archive",
+    "seconds": 30.7
+  },
+  "ai": {
+    "file": "ai-f06cd12089.mp3",
+    "title": "棱镜",
+    "english": "Prism",
+    "seconds": 30.6
+  },
+  "resume": {
+    "file": "resume-0f106469dc.mp3",
+    "title": "纸面留白",
+    "english": "Paper",
+    "seconds": 33.0
+  },
+  "resume-reviews": {
+    "file": "resume-reviews-6402f1770d.mp3",
+    "title": "页边笔记",
+    "english": "Margins",
+    "seconds": 32.3
+  },
+  "settings": {
+    "file": "settings-09a5c6fbdc.mp3",
+    "title": "晚霞",
+    "english": "Afterglow",
+    "seconds": 30.9
+  },
+  "collaborations": {
+    "file": "collaborations-de3a7037ac.mp3",
+    "title": "接力信号",
+    "english": "Relay",
+    "seconds": 24.0
+  },
+  "competitions": {
+    "file": "competitions-1071e691cd.mp3",
+    "title": "起跑线",
+    "english": "Starting Line",
+    "seconds": 24.0
+  },
+  "vote": {
+    "file": "vote-32782f04eb.mp3",
+    "title": "圆桌",
+    "english": "Assembly",
+    "seconds": 21.3
+  },
+  "departments": {
+    "file": "departments-85421cd9b7.mp3",
+    "title": "林荫中庭",
+    "english": "Courtyard",
+    "seconds": 24.0
+  },
+  "audit": {
+    "file": "audit-8620c33fda.mp3",
+    "title": "夜间刻度",
+    "english": "Ledger",
+    "seconds": 26.8
+  },
+  "contributions": {
+    "file": "contributions-6fb3897638.mp3",
+    "title": "群星相映",
+    "english": "Constellations",
+    "seconds": 26.9
+  },
+  "member-export": {
+    "file": "member-export-7a620d82d2.mp3",
+    "title": "归档时刻",
+    "english": "Folio",
+    "seconds": 25.5
+  },
+  "carousels": {
+    "file": "carousels-75d7229311.mp3",
+    "title": "光影片段",
+    "english": "Gallery",
+    "seconds": 27.5
+  }
+}

@@ -26,10 +26,12 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
     profile.value = null
     initialized.value = true
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem('token')
-      localStorage.removeItem('csa-auth-storage')
-    }
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem('token')
+        localStorage.removeItem('csa-auth-storage')
+      }
+    } catch { /* Blocked storage must not interrupt logout or the login redirect. */ }
   }
   function refreshSession() {
     if (pending) return pending

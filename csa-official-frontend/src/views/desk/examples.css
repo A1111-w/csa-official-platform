@@ -1,0 +1,46 @@
+:where(.workspace-shell) #main .folio .starter-shelf { display:grid; gap:16px; width:100%; grid-column:1/-1; text-align:left; container:starters / inline-size; }
+:where(.workspace-shell) #main .folio .starter-lead { display:grid; align-content:start; gap:5px; }
+:where(.workspace-shell) #main .folio .starter-lead h2 { font-size:17px; }
+:where(.workspace-shell) #main .folio .starter-lead p { color:var(--op-muted); font-size:13px; line-height:1.6; margin:0; }
+:where(.workspace-shell) #main .folio .starter-items { display:grid; gap:var(--space); grid-template-columns:repeat(3,minmax(0,1fr)); }
+:where(.workspace-shell) #main .folio .starter-item {
+  --starter-tone:var(--op-blue);
+  display:flex; flex-direction:column; gap:10px; align-items:flex-start; justify-content:flex-start;
+  padding:var(--desk-inset); border:1px solid var(--op-border); border-radius:var(--card-edge);
+  background:linear-gradient(136deg,color-mix(in srgb,var(--starter-tone) 6%,var(--op-card)),var(--op-card) 60%);
+}
+:where(.workspace-shell) #main .folio .starter-item:nth-child(2) { --starter-tone:var(--op-mint); }
+:where(.workspace-shell) #main .folio .starter-item:nth-child(3) { --starter-tone:var(--op-lilac); }
+:where(.workspace-shell) #main .folio .starter-top { display:flex; align-items:center; flex-wrap:wrap; gap:10px; color:var(--starter-tone); margin-bottom:4px; }
+:where(.workspace-shell) #main .folio .starter-top > span { display:grid; place-items:center; width:40px; height:40px; border-radius:11px; background:color-mix(in srgb,currentColor 13%,transparent); }
+:where(.workspace-shell) #main .folio .starter-top .studio-icon { width:22px; height:22px; }
+:where(.workspace-shell) #main .folio .starter-top small { font-size:13px; font-weight:570; letter-spacing:.03em; }
+:where(.workspace-shell) #main .folio .starter-item h3 { font-size:17px; font-weight:640; }
+:where(.workspace-shell) #main .folio .starter-item p { font-size:14px; line-height:1.8; color:var(--op-muted); margin:0 0 6px; }
+:where(.workspace-shell) #main .folio .starter-item button.secondary {
+  margin-top:auto; gap:7px; padding:0 12px; min-height:35px; font-size:13px;
+  color:var(--op-blue); border-color:color-mix(in srgb,var(--op-blue) 24%,var(--op-border)); background:var(--soft-blue);
+}
+:where(.workspace-shell) #main .folio .starter-item .secondary .studio-icon { height:15px; width:15px; }
+:where(.workspace-shell) #main .folio .starter-item button.secondary:hover:not(:disabled) { border-color:var(--op-blue); }
+:where(.workspace-shell) #main .folio .starter-item button.secondary:disabled { opacity:.54; }
+:where(.workspace-shell) #main .folio .event-empty { display:grid; gap:var(--space); }
+:where(.workspace-shell) #main .folio .event-empty .no-assignments { width:100%; max-width:none; text-align:center; gap:9px; }
+:where(.workspace-shell) #main .folio .event-empty .no-assignments > svg { color:var(--op-warm); background:color-mix(in srgb,currentColor 11%,transparent); border-radius:14px; }
+:where(.workspace-shell) #main .folio .event-empty .no-assignments p { font-size:14px; }
+:where(.workspace-shell) #main .folio .event-empty .no-assignments :is(a,button) { min-height:38px; font-size:14px; }
+@container starters (max-width:760px) {
+  :where(.workspace-shell) #main .folio .starter-items { grid-template-columns:minmax(0,1fr); gap:12px; }
+  :where(.workspace-shell) #main .folio .starter-item { align-items:start; display:grid; grid-template-columns:1fr auto; gap:7px 12px; padding:15px; }
+  :where(.workspace-shell) #main .folio .starter-top { gap:8px; margin:0; }
+  :where(.workspace-shell) #main .folio .starter-top > span { width:33px; height:33px; border-radius:9px; }
+  :where(.workspace-shell) #main .folio .starter-top .studio-icon { width:18px; height:18px; }
+  :where(.workspace-shell) #main .folio .starter-item h3,:where(.workspace-shell) #main .folio .starter-item p { grid-column:1/-1; }
+  :where(.workspace-shell) #main .folio .starter-item p { font-size:13px; margin-bottom:0; }
+  :where(.workspace-shell) #main .folio .starter-item button.secondary { grid-area:1/2; font-size:12px; padding-inline:10px; min-height:37px; }
+}
+@container starters (max-width:355px) {
+  :where(.workspace-shell) #main .folio .starter-top small { font-size:11px; letter-spacing:0; }
+  :where(.workspace-shell) #main .folio .starter-item { gap:7px; padding:13px; }
+  :where(.workspace-shell) #main .folio .starter-item button.secondary .studio-icon { display:none; }
+}

@@ -125,8 +125,8 @@ export const aiService = {
   addDocument: (data: DocumentInput) =>
     api.post<KnowledgeDocument, KnowledgeDocument>("/api/ai/documents", data, { timeout: 180_000 }),
   removeDocument: (id: string) => api.delete<void, void>(`/api/ai/documents/${encodeURIComponent(id)}`),
-  run: (question: string) =>
-    api.post<AgentRun, AgentRun>("/api/ai/runs", { question }, { timeout: 180_000 }),
+  run: (question: string, documentId?: string) =>
+    api.post<AgentRun, AgentRun>("/api/ai/runs", { question, documentId }, { timeout: 180_000 }),
   getRun: (id: string) => api.get<AgentRun, AgentRun>(`/api/ai/runs/${encodeURIComponent(id)}`),
   evaluate: (cases: EvaluationCase[]) =>
     api.post<EvaluationReport, EvaluationReport>("/api/ai/evaluations", { cases }, { timeout: 600_000 }),

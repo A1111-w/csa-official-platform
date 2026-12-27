@@ -46,6 +46,7 @@ for (const width of [390, 1440]) {
           { id: 1, realName: '新提交', status: 1, updateTime: '2026-11-18T10:00:00' },
           { id: 2, realName: '早提交', status: 1, updateTime: '2026-11-10T10:00:00' },
         ]),
+        '/api/resume/reviews/2': { id: 2, realName: '早提交', status: 1, content: '## 项目实践' },
         '/api/sys/vote/list': [
           { id: 1, type: 'ACTIVITY', title: '开放日', status: 0 },
           { id: 2, type: 'CODE_DEPLOY', title: '发布版本', status: 1 },
@@ -58,7 +59,15 @@ for (const width of [390, 1440]) {
       })
       await page.goto('/dashboard/resume-reviews')
       await page.getByLabel('本页审核顺序').selectOption('oldest')
-      await expect(page.locator('.reviews-grid article h2').first()).toHaveText('早提交')
+      const rows = page.locator('.review-inbox article')
+      await expect(rows.first().locator('h2')).toHaveText('早提交')
+      const positions = await rows.evaluateAll(items => items.map(item => item.getBoundingClientRect().top))
+      expect(positions[1]!).toBeGreaterThan(positions[0]!)
+      const trigger = rows.first().getByRole('button', { name: '查看详情' })
+      await trigger.click()
+      await expect(page.getByRole('heading', { name: '早提交 的简历' })).toBeFocused()
+      await page.getByRole('button', { name: '关闭详情' }).click()
+      await expect(trigger).toBeFocused()
       await page.goto('/dashboard/vote')
       await page.getByLabel('按议题查看').selectOption('CODE_DEPLOY')
       await expect(page.locator('.vote-ledger article')).toHaveCount(1)
@@ -94,7 +103,7 @@ for (const width of [390, 1440]) {
       const unexpected = await fixtures(page)
       await page.goto('/dashboard/member-export')
       await page.getByRole('button', { name: '联络名单' }).click()
-      await expect(page.locator('.column-preview')).toContainText('姓名 / 系统账号 / 手机号 / 其他联系方式')
+      await expect(page.locator('.column-preview th')).toHaveText(['姓名', '系统账号', '手机号', '其他联系方式'])
       await expect(page.getByLabel('学号', { exact: true }).first()).not.toBeChecked()
       await page.goto('/dashboard/carousels')
       await page.getByLabel('图片地址', { exact: true }).fill('/brand/csa-optical-archive.webp')
