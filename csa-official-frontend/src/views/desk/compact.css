@@ -117,7 +117,7 @@
   :where(.workspace-shell) #main .folio .public-guide .public-shelves { grid-template-columns:minmax(0,1fr); }
   :where(.workspace-shell) #main .folio .public-guide .shelf-guide { padding:14px; }
   :where(.workspace-shell) #main .folio .public-guide .shelf-picker button { font-size:13px; }
-  #main .agent-lab .ask-workbench { grid-template-columns:minmax(0,1fr); }
+  :where(.workspace-shell) #main .agent-lab.folio .ask-workbench { grid-template-columns:minmax(0,1fr); }
   #main .agent-lab .ask-workbench #agent-question { min-height:135px; }
   #main .agent-lab .ask-examples { gap:8px; }
   #main .agent-lab .ask-examples button { min-height:43px; padding:10px 13px; }

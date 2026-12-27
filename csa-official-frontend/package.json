@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 3000",
     "build": "vue-tsc --noEmit && vite build",
+    "build:csa": "vue-tsc --noEmit && node tools/build-csa.mjs",
     "start": "vite preview --host 127.0.0.1 --port 3000",
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint .",

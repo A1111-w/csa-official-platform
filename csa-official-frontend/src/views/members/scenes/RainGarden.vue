@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { useGesture, clamp } from './gesture'
 import type { SceneProps } from './index'
 import { useSound, rainBed } from './sound'
 
@@ -32,6 +33,28 @@ async function toggle() {
     muted.value = true
   } finally { pending.value = false }
 }
+const {grab}=useGesture(props)
+const ripples=ref<{x:number,y:number,id:number}[]>([])
+let waveId=0
+function splash(event:PointerEvent){
+  const initial=level.value
+  let prev={x:0,y:0}
+  function ripple({x,y}:{x:number,y:number}){
+    if(Math.hypot(x-prev.x,y-prev.y)<18)return
+    prev={x,y}
+    ripples.value=[...ripples.value.slice(-5),{x,y,id:++waveId}]
+  }
+  grab(event,{
+    horizontal:true,
+    start:ripple,
+    move:(point,origin)=>{
+      ripple(point)
+      level.value=clamp(initial+Math.round((point.x-origin.x)/68),0,2)
+    },
+    tap:()=>{level.value=(level.value+1)%3},
+    cancel:()=>{level.value=initial},
+  })
+}
 </script>
 
 <template>
@@ -44,18 +67,32 @@ async function toggle() {
     <rect width="720" height="360" :fill="level===0?'#ffdd9a':'#0d2140'" :opacity="[.085,0,.25][level]"/>
     <g v-for="i in [29,73,139][level]" :key="i" :transform="'translate('+(80+i*137%718)+' 0)'">
       <path class="rain" :d="'M0-26l-4 '+[10,16,25][level]" stroke="url(#rain-streak)" :stroke-width=".48+i%3*.22"
-        :style="{animationDelay:-i*.173+'s',animationDuration:([1.83,1.15,.77][level]+i%4*.09)+'s'}"/>
+        :style="{animationDelay:-i*.173+'s',animationDuration:([1.83,1.15,.77][level]+i%4*.09)+'s','--rest-y':(i*47%332+24)+'px'}"/>
     </g>
-    <g v-for="i in 12" :key="'drop'+i" :transform="'translate('+(117+i*59%252)+' '+(153+i*37%149)+')'">
+    <g v-for="i in 12" :key="'drop'+i" :transform="'translate('+(357+i*59%210)+' '+(220+i*37%104)+')'">
       <ellipse class="ripple" rx="25" ry="6" stroke="#d2fff5" stroke-width=".88" fill="none"
         :style="{animationDelay:-i*1.63+'s',animationDuration:([4.1,3.2,2.1][level]+i%4*.22)+'s'}"/>
     </g>
     <g class="twinkle" fill="#ffdf94">
       <circle cx="472" cy="215" r="2.6"/><circle cx="446" cy="306" r="3.1"/><circle cx="531" cy="162" r="3.7"/>
     </g>
+
+    <g v-if="active">
+      <g v-for="w in ripples" :key="w.id" :transform="'translate('+w.x+' '+w.y+')'" class="water-mark" :class="{last:w.id===waveId}">
+        <g class="water-touch">
+          <ellipse v-for="r in [19,33,52]" :key="r" :rx="r" :ry="r*.26" stroke="#d5fbff" stroke-width="1.4" fill="none"/>
+        </g>
+      </g>
+      <path class="scene-handle track pond" d="M348 185L411 185Q491 231 706 220Q634 252 577 344H348Z" fill="transparent" @pointerdown="splash"/>
+      <g class="scene-handle bell" @click="toggle">
+        <circle cx="503" cy="74" r="36" fill="transparent"/>
+        <circle cx="503" cy="74" r="18" :stroke="on?'#ffee97':'#ffe6ac85'" stroke-width="2" fill="none"/>
+        <path v-if="on" d="M482 64Q476 74 482 84M524 64Q530 74 524 84M476 59Q467 74 476 89M530 59Q539 74 530 89" fill="none" stroke="#ffdf94" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+    </g>
   </svg>
   <div v-if="active" class="instruments">
-    <p>把窗子推开一点，听听今天的校园。</p>
+    <p>点或横划水面换雨，点钟楼开关雨声。</p>
     <div class="choices">
       <button v-for="(item,i) in rain" :key="item" type="button" :aria-pressed="level===i" @click="level=i">{{ item }}</button>
     </div>
@@ -70,7 +107,12 @@ async function toggle() {
 </template>
 
 <style scoped>
+.water-touch{animation:spread .95s ease-out forwards}
+@keyframes spread{from{transform:scale(.1);opacity:1}to{transform:scale(1.48);opacity:0}}
+.still .water-mark:not(.last){display:none}
+.still .water-touch { animation:none; opacity:.7; }
 .rain { animation:fall linear infinite; }
+.still .rain { animation:none; transform:translateY(var(--rest-y)); opacity:.66; }
 .ripple { opacity:.38; animation:rings ease-out infinite; }
 @keyframes fall { to { transform:translate(-66px,394px); } }
 @keyframes rings { from { transform:scale(.05); opacity:.83; } to { transform:scale(1.3); opacity:0; } }

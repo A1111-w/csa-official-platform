@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import PaintedScene from '@/art/PaintedScene.vue'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
-import { coverImage, memberPages, office, type MemberCard } from '@/services/member-pages'
+import { coverScene, memberPages, office, type MemberCard } from '@/services/member-pages'
 import { directoryCards, memberPath, storyFor } from './collection'
+import StampBook from './keepsakes/StampBook.vue'
+import {records} from './keepsakes'
+import {catalogue} from './keepsakes/catalogue'
 import PortraitMark from './PortraitMark.vue'
 import './portrait-themes.css'
 
-const thumbnails = import.meta.glob<string>('/src/assets/portraits/*-720.webp', { eager: true, import: 'default' })
 
 const rows = ref<MemberCard[]>([])
 // Keep only the search and position in this history entry, never copies of member data.
@@ -36,9 +39,7 @@ const pending = ref(false)
 const failed = ref(false)
 const cards = computed(() => directoryCards(rows.value, search.value).map(member => {
   const story = storyFor(member.id)
-  const key = member.id === -1 ? 'dragon-swordsman' : story?.slug
-  const picture = key && thumbnails['/src/assets/portraits/' + key + '-720.webp']
-  return { member, story, picture: picture || coverImage(member.theme) }
+  return { member, story, picture:story?.slug || coverScene(member.theme) }
 }))
 let sequence = 0
 async function load() {
@@ -100,6 +101,7 @@ function stopRestoring() { restore = undefined }
         <RouterLink to="/contributors">查看贡献榜 <span aria-hidden="true">→</span></RouterLink>
       </div>
     </header>
+    <StampBook/>
     <div class="tools">
       <div class="find">
         <label>
@@ -115,11 +117,11 @@ function stopRestoring() { restore = undefined }
       </span>
     </div>
     <div v-if="cards.length" ref="postcards" class="postcards">
-      <RouterLink v-for="({member, story, picture},i) in cards" :key="member.id" :to="memberPath(member.id)"
+      <RouterLink v-for="{member, story, picture} in cards" :key="member.id" :to="memberPath(member.id)"
         :aria-label="'查看' + member.name + '的个人主页'" class="postcard" tabindex="0" :data-portrait="story?.slug"
         :aria-describedby="story ? 'intro-' + story.slug : undefined">
         <div class="horizon">
-          <img :src="picture" :class="{ founder:member.id === -1 }" :loading="i < 6 ? 'eager' : 'lazy'" :fetchpriority="i === 0 ? 'high' : 'auto'" alt="" />
+          <PaintedScene :name="picture" :class="{founder:member.id===-1}"/>
         </div>
         <div class="identity">
           <div>
@@ -128,8 +130,9 @@ function stopRestoring() { restore = undefined }
           </div>
           <span aria-hidden="true" class="arrow">↗</span>
         </div>
+        <p class="tags" v-if="story">{{records[story.slug].language}} · {{records[story.slug].pastime}} · {{records[story.slug].event}}</p>
         <p v-if="member.headline" :id="story ? 'intro-' + story.slug : undefined" class="motto">{{ member.headline }}</p>
-        <div v-if="story" class="invitation"><PortraitMark :slug="story.slug" />{{ story.play }} <span aria-hidden="true">↗</span></div>
+        <div v-if="story" class="invitation"><PortraitMark :slug="story.slug" />{{ story.play }} · {{catalogue[story.slug].title}} <span aria-hidden="true">↗</span></div>
         <span v-if="member.mode==='blog'" class="kind">个人博客</span>
       </RouterLink>
     </div>
@@ -140,6 +143,7 @@ function stopRestoring() { restore = undefined }
 </template>
 
 <style scoped>
+.postcard .tags { color:var(--muted); font-size:.84rem; margin:.5rem 1.25rem 0; overflow-wrap:anywhere; }
 .gallery { max-width:calc(82rem + 2 * var(--atlas-gutter)); margin:auto; padding:clamp(2.3rem,5.5vw,5.4rem) var(--atlas-gutter) 5rem; }
 .intro,.tools,.identity,.find { display:flex; align-items:center; gap:1rem; }
 .intro,.tools,.identity { justify-content:space-between; }
@@ -167,8 +171,8 @@ function stopRestoring() { restore = undefined }
 .postcard:is(:hover,:focus-visible) { text-decoration:none; border-color:var(--pen,var(--accent)); transform:translateY(-3px); box-shadow:var(--shadow); }
 .horizon { overflow:hidden; aspect-ratio:2.25/1; background:var(--paper,var(--soft)); }
 .horizon .founder { object-position:65% 9%; }
-.horizon img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .65s; }
-.postcard:is(:hover,:focus-visible) img { transform:scale(1.055); }
+.horizon canvas { width:100%; height:100%; object-fit:cover; display:block; transition:transform .65s; }
+.postcard:is(:hover,:focus-visible) canvas { transform:scale(1.055); }
 .identity { padding:1.2rem 1.42rem 0; align-items:flex-start; }
 .identity h2 { font-size:1.35rem; margin:0; line-height:1.35; }
 .duty { font-size:.84rem; margin:.28rem 0 0; color:var(--muted); }
@@ -202,8 +206,8 @@ function stopRestoring() { restore = undefined }
   .find input::placeholder { font-size:.8rem; }
 }
 @media(hover:none){
-  .postcard:hover:not(:active), .postcard:hover:not(:active) img { transform:none; box-shadow:none; }
+  .postcard:hover:not(:active), .postcard:hover:not(:active) canvas { transform:none; box-shadow:none; }
   .postcard:active { transform:scale(.987); transition-duration:.1s; }
 }
-@media(prefers-reduced-motion:reduce){ .postcard:is(:hover,:focus-visible,:active), .postcard:is(:hover,:focus-visible,:active) img, .postcard,.postcard .horizon img { transform:none; transition:none; } }
+@media(prefers-reduced-motion:reduce){ .postcard:is(:hover,:focus-visible,:active), .postcard:is(:hover,:focus-visible,:active) canvas, .postcard,.postcard .horizon canvas { transform:none; transition:none; } }
 </style>

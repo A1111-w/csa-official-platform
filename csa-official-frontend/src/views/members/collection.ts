@@ -1,3 +1,5 @@
+import { catalogue } from './keepsakes/catalogue'
+import { records } from './keepsakes'
 import { demoMembers } from '@/views/public/public-demo'
 import { office, type Cover, type MemberCard, type MemberPage, type Project } from '@/services/member-pages'
 
@@ -287,15 +289,17 @@ export const collection: MemberPage[] = demoMembers.flatMap(m => {
 })
 
 export function directoryCards(rows: MemberCard[], query: string) {
-  const q = query.trim().toLowerCase()
+  const keywords = query.trim().toLowerCase().split(/\s+/)
   const key = (m: MemberCard) => JSON.stringify([m.name.trim(), m.department?.trim(), office(m)])
   const seen = new Set(rows.map(key))
   const extra = collection.flatMap(({ member, content }) => {
     if (seen.has(key(member))) return []
     const story = storyFor(member.id)
-    const terms = [member.name, member.department, office(member), member.headline,
+    const activity=story&&catalogue[story.slug]
+    const interests=story?Object.values(records[story.slug]):[]
+    const terms = [...interests, activity?.title, activity?.terms, activity?.prize,member.name, member.department, office(member), member.headline,
       story?.chapter, story?.invitation, story?.play, ...(content?.skills ?? []), ...(content?.projects?.map(p => p.title) ?? [])]
-    return terms.some(v => v?.toLowerCase().includes(q)) ? [member] : []
+    return keywords.every(q=>terms.some(v => v?.toLowerCase().includes(q))) ? [member] : []
   })
   return [...rows, ...extra]
 }

@@ -1,4 +1,10 @@
 <script setup lang="ts">
+import PortraitPlayer from '../desk/music/PortraitPlayer.vue'
+import Studio from './keepsakes/Studio.vue'
+import StudioJump from './keepsakes/StudioJump.vue'
+import { records } from './keepsakes'
+import { audioBus } from './keepsakes/context'
+import PaintedScene from '@/art/PaintedScene.vue'
 import { defineAsyncComponent, h, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import TokenArt from './theatre/TokenArt.vue'
 import AsideChat from './AsideChat.vue'
@@ -44,14 +50,13 @@ const activities = {
   'gu-mingche': CampusRoute, 'shen-jiahe': FocusWalk, 'tang-yuqing': PracticeTime,
   'jiang-shuning': WorkshopBrief, 'cheng-siyuan': PointerCount,
 }
-const covers = import.meta.glob<string>('/src/assets/portraits/*.webp', { eager: true, import: 'default' })
-const cover = (size: number) => covers['/src/assets/portraits/' + props.story.slug + '-' + size + '.webp']
 const exercise = ref<HTMLElement>()
 const hero = ref<HTMLElement>()
 const opener = ref<HTMLButtonElement>()
 const panel = ref<HTMLElement>()
 const active = ref(false)
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+const keepsake=ref<InstanceType<typeof Studio>>()
 const paused = ref(reduced.matches)
 const visible = ref(!document.hidden)
 let inView = true
@@ -124,6 +129,12 @@ async function reveal(value: boolean, fromActor = false) {
   target?.focus({ preventScroll:true })
   const frame = hero.value
   if (!frame || !target) return
+  // Phones put the drawing above the panel or beside it in landscape.
+  // Anchor the frame so even a tall control panel leaves every key in view.
+  if(value && window.innerWidth<=784) {
+    frame.scrollIntoView({block:'start',behavior:'instant'})
+    return
+  }
   const rect = frame.getBoundingClientRect()
   if (rect.top < 0 || target.getBoundingClientRect().bottom > window.innerHeight - 8) {
     const tallScreen = frame.offsetHeight <= window.innerHeight
@@ -156,22 +167,23 @@ async function showFeedback(event: MouseEvent) {
   <article class="folio profile" :data-portrait="story.slug">
     <header ref="hero" class="portrait" :data-scene-playing="!paused || undefined" :class="{ playing:active, still:paused || !visible }"
       @keydown.esc="reveal(false)" @pointermove.passive="look" @pointerleave="look()">
-      <img class="backdrop" alt="" :src="cover(1680)" :srcset="cover(720) + ' 720w, ' + cover(1680) + ' 1680w'"
-        sizes="(max-width: 784px) 180vw, 100vw" width="1680" height="840" fetchpriority="high" />
+      <PaintedScene class="backdrop" :name="story.slug" :detail="active"/>
       <nav class="rail" aria-label="个人主页操作" data-pointer-effects-ignore>
         <RouterLink to="/members" @click.capture="$emit('return', $event)">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
           成员主页
         </RouterLink>
+        <StudioJump :slug="story.slug" @click="keepsake?.visit()"/>
+        <PortraitPlayer :story="{slug:story.slug,record:records[story.slug]}" :bus="audioBus"/>
         <button class="motion" type="button" :aria-label="paused?'开启动效':'暂停动效'" :title="paused?'开启动效':'暂停动效'" @click="paused=!paused">
           <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
             <path v-if="paused" d="m10 8 6 4-6 4Z" fill="currentColor"/><path v-else d="M10 9v6m4-6v6"/>
           </svg>
         </button>
-        <button type="button" class="send" @click="$emit('share')">
+        <button type="button" class="send" :aria-label="copied?'链接已复制':'分享主页'" @click="$emit('share')">
           <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M21 13v8H3V3h8m0 10L21 3m-6 0h6v6"/></svg>
-          {{ copied ? '链接已复制' : '分享主页' }}
+          <span class="share-title">{{ copied ? '链接已复制' : '分享主页' }}</span>
         </button>
       </nav>
       <component :is="edition" cover>
@@ -212,9 +224,10 @@ async function showFeedback(event: MouseEvent) {
         </div>
       </div>
     </header>
+    <Studio ref="keepsake" :slug="story.slug" :paused="paused"/>
     <component :is="edition">
       <template #bio>
-        <section class="bio" aria-labelledby="chapter">
+        <section id="about-me" tabindex="-1" class="bio" aria-labelledby="chapter">
           <h2 id="chapter">{{ story.chapter }}</h2>
           <div class="prose"><p v-for="line in story.about.split('\n')" :key="line">{{ line }}</p></div>
         </section>

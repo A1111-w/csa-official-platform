@@ -1,6 +1,25 @@
 # CSA Vue 3 前端
 
-工作台按成员任务组织 14 个栏目。可从目录回车进入唯一匹配项，直接检索资源、写简历、向 Agent 提问并查看证据。五个常用工作区采用动态背景，背景在离屏或系统要求减少动态时停止运动。逐项行为和验收见[工作台流程优化](../docs/change-records/2026-11-30-workspace-flow.md)，此前的插画及开源设计来源见[成员工作台交付记录](../docs/change-records/2026-11-30-member-workflows.md)。
+## 绘制版
+
+从仓库根目录进入此目录。Node 22.23.5 与 npm 锁文件可用于完整构建。
+
+```sh
+npm ci
+npm run lint
+npm test
+npm run build
+npm run build:csa
+npm run test:e2e
+```
+
+`build:csa` 执行类型检查、为 `/csa/` 设置路由与 API 前缀、构建、检查入口资源和 34 个曲目文件。它还会在发布目录混入内置位图时停止。普通构建和子目录构建都会写入 `dist`，发布时使用最后执行的构建。运行项目根站用例需要同级的 `orbit-home`。浏览器用例默认使用隔离数据。登录及真实写入用例只在单独配置测试账号和隔离服务后运行。
+
+`src/art/` 绘制 12 位成员、工作台、公共栏目和封面。`src/views/members/scenes/` 负责直接操作，游戏渲染与事件使用相同坐标系。`src/views/members/keepsakes/` 保存第二组互动、印章和浏览器内导出。系统减少动画或主动暂停时保留结果显示。手机上的音乐播放条在第二组互动开启时迁移到独立区域。
+
+[绘制与维护说明](../docs/change-records/2026-12-28-drawn-scenes.md) · [手势验收](../docs/change-records/2026-12-28-gesture-qa.md) · [助手](../docs/change-records/2026-12-28-stack-guide.md)
+
+工作台按成员任务组织 14 个栏目。可从目录回车进入唯一匹配项，直接检索资源、写简历、向 Agent 提问并查看证据。五个常用工作区采用动态背景，背景在离屏或系统要求减少动态时停止运动。逐项行为和验收见[当前交付记录](../docs/change-records/2026-12-28-drawn-scenes.md)。
 
 27 个路由的内容和交互清单见[逐页记录](../docs/change-records/2026-11-20-page-interactions.md)。工作台专项浏览器用例在 `e2e/workspace-interactions.spec.ts`，对应手机和桌面两个视口。
 
@@ -55,7 +74,7 @@ npm run test:e2e -- e2e/vue-home-design.spec.ts
 
 预置文案集中在 `src/views/members/collection.ts`，按名录原有的负数 ID 关联。个人账号使用数值 ID，保留本人发布的内容。插画文件位于 `src/assets/portraits`，目录使用 720 像素宽的预览图，个人页按屏幕加载 720 或 1680 像素宽的封面。王煜炜沿用原来的全屏插画与技术秘籍。
 
-跑 `npm run test:e2e -- e2e/portrait-stories.spec.ts e2e/member-pages.spec.ts` 可检查互动、同名账号、分享入口和编辑流程。详见[成员个人介绍记录](../docs/change-records/2026-12-20-member-portraits.md)。
+跑 `npm run test:e2e -- e2e/portrait-stories.spec.ts e2e/member-pages.spec.ts` 可检查互动、同名账号、分享入口和编辑流程。详见[成员物件操作说明](../docs/change-records/2026-12-28-gesture-qa.md)。
 
 工作台在桌面使用角色侧栏，在窄屏使用「工作台导航」选择器。运行 `npm run test:e2e -- e2e/site-wide-layout.spec.ts` 可检查 27 个页面在三种宽度与两种主题下的布局、权限跳转和会话恢复。
 

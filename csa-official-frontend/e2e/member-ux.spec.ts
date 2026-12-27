@@ -219,6 +219,45 @@ test('publishing highlights and focuses the matching field in all three modes', 
   expect(state.published).toMatchObject({ mode: 'custom', html: '<h1>星河</h1>' })
 })
 
+for (const resizing of [false, true]) {
+  test('holding publish during ' + (resizing ? 'keyboard resize' : 'pending focus adjustment') + ' submits once', async ({ page }) => {
+    const start = new Date('2026-12-20T10:00:00Z')
+    await page.clock.install({ time: start })
+    const state = await fixtures(page)
+    await page.goto('members/studio')
+    const editor = page.locator('.editor')
+    await editor.getByRole('button', { name: '自写页面' }).tap()
+    const html = editor.getByLabel('HTML', { exact: true })
+    const publish = editor.getByRole('button', { name: '发布主页' })
+    await html.fill('<h1>星河</h1>')
+    await html.blur()
+    await page.clock.pauseAt(new Date(start.getTime() + 60000))
+    await html.focus()
+    const contact = await publish.evaluate(el => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const box = el.getBoundingClientRect()
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    })
+    const touch = await page.context().newCDPSession(page)
+    try {
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [contact] })
+      if (resizing) {
+        await page.clock.runFor(30)
+        await page.evaluate(() => window.visualViewport?.dispatchEvent(new Event('resize')))
+      }
+      await page.clock.runFor(130)
+      const held = await publish.evaluate((el, { x, y }) => el.contains(document.elementFromPoint(x, y)), contact)
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      expect(held).toBe(true)
+    } finally {
+      await touch.detach()
+    }
+    await expect(editor.getByRole('status')).toBeInViewport()
+    expect(state.version).toBe(1)
+    expect(state.published).toMatchObject({ mode: 'custom', html: '<h1>星河</h1>' })
+  })
+}
+
 test('all mobile cover choices work even when the full preview is unavailable', async ({ page }) => {
   await fixtures(page)
   const originals: string[] = []
@@ -228,20 +267,20 @@ test('all mobile cover choices work even when the full preview is unavailable', 
   })
   await page.goto('members/studio')
   const choices = page.getByRole('group', { name: '挑选封面' })
-  const images = choices.locator('img')
-  await expect(images).toHaveCount(12)
-  await images.evaluateAll(nodes => Promise.all(nodes.map(node => (node as HTMLImageElement).decode())))
-  expect(await images.evaluateAll(nodes => nodes.every(node => (node as HTMLImageElement).naturalHeight === 120))).toBe(true)
-  await expect.poll(() => originals.slice()).toEqual(['csa-ring-horizon-midnight.webp'])
+  const previews=choices.locator('canvas[data-scene]')
+  await expect(previews).toHaveCount(12)
+  expect(await previews.evaluateAll(list=>new Set(list.map(c=>c.getAttribute('data-scene'))).size)).toBe(12)
+  await expect(page.locator('.preview canvas.backdrop')).toHaveAttribute('data-scene','ring-horizon-midnight')
   const last = choices.getByRole('button', { name: '光廊' })
   await last.tap()
   await expect(last).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('.choose summary')).toContainText('光廊')
-  await expect.poll(() => originals.slice()).toEqual(['csa-ring-horizon-midnight.webp', 'csa-optical-archive.webp'])
-  const selected = await last.locator('img').evaluate(el => (el as HTMLImageElement).src)
-  const portrait = page.locator('.preview .portrait')
-  expect(await portrait.evaluate((el, url) => getComputedStyle(el).backgroundImage.includes(url), selected)).toBe(true)
-  await expect(page.locator('.preview .backdrop')).toHaveCSS('opacity', '0')
+  await expect(last.locator('canvas')).toHaveAttribute('data-drawn','optical-archive')
+  const panel = page.locator('.preview canvas.backdrop')
+  await panel.scrollIntoViewIfNeeded()
+  await expect(panel).toHaveAttribute('data-drawn','optical-archive')
+  await expect(panel).toHaveCSS('opacity','1')
+  expect(originals).toEqual([])
 })
 
 test('the editor stays usable as the onscreen keyboard reduces the viewport', async ({ page }) => {

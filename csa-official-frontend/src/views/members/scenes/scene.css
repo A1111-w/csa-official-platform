@@ -42,6 +42,8 @@
   animation-play-state:paused !important; transition:none !important;
 }
 .profile .portrait.still :is(.launch,.order,.print,.confetti,.sung) { animation:none !important; }
+.profile .portrait.still .melody-key.lit { transform:none; }
+.profile .portrait.still .melody-rise { animation:none !important; }
 @container (max-width:60rem) {
   .profile .instruments { gap:.73rem; }
   .profile .play-title { margin-bottom:.75rem; }
@@ -51,3 +53,109 @@
 @container (max-width:22rem) {
   .profile .instruments button { font-size:.87rem; padding-inline:.55rem; }
 }
+/* The artwork sits behind the controls. The byline's transparent mobile
+   padding must pass through to the drawing, while its panel still takes taps. */
+.profile[data-portrait] .portrait.playing .scene-art { z-index:-1; }
+/* Chromium applies touch-action at the outer SVG viewport. The SVG itself
+   ignores hits, so open sky still pans. useGesture only locks an active drag. */
+.profile .portrait.playing .scene-art:has(.track,.melody-key,.bm-remote) { touch-action:pan-y pinch-zoom; }
+.profile .portrait.playing .byline { pointer-events:none; }
+.profile .portrait.playing #play-space { pointer-events:auto; }
+.profile .portrait:not(.playing) .scene-art * { pointer-events:none !important; }
+@container (max-width:49rem) {
+  /* Zoom into the illustrated half on phones. Keep Canvas and SVG aligned. */
+  .profile[data-portrait] .portrait.playing {
+    --art-width:clamp(100cqw,34rem,138cqw);
+  }
+  .profile[data-portrait] .portrait.playing :is(.backdrop,.scene-art) {
+    max-width:none; width:var(--art-width); height:calc(var(--art-width) * .5);
+    left:calc(100cqw - var(--art-width));
+  }
+  .profile[data-portrait] .portrait.playing .byline {
+    padding-top:calc(var(--art-width) * .5 + .65rem);
+  }
+}
+/* Below two-column width, leave the panel in normal reading order. */
+@media (width < 35rem) and (orientation:landscape) {
+  .profile[data-portrait] .portrait.playing {
+    --art-width:min(138cqw,34rem,calc(200svh - 9rem));
+  }
+}
+/* A short landscape phone has space beside the artwork, but not below it.
+   Anchor both drawing layers to the first screen even if the panel grows. */
+@media (35rem <= width <= 49rem) and (max-height:510px) {
+  .profile[data-portrait] .portrait.playing {
+    --art-width:min(100cqw,186svh); min-height:100svh; display:flex;
+  }
+  .profile:is([data-portrait="shen-jiahe"],[data-portrait="cheng-siyuan"]) .portrait.playing {
+    --art-width:min(81cqw,178svh);
+  }
+  .profile[data-portrait] .portrait.playing :is(.backdrop,.scene-art) {
+    top:50svh; transform:translateY(-50%);
+  }
+  .profile[data-portrait] .portrait.playing::after {
+    background:linear-gradient(90deg,var(--paper) 20%,color-mix(in srgb,var(--paper) 92%,transparent) 37%,transparent 65%);
+  }
+  .profile[data-portrait] .portrait.playing > .byline:has(#play-space) {
+    width:47%; max-width:none; padding:0 0 0 1.6cqw; margin:0;
+  }
+  .profile[data-portrait] .portrait.playing nav.rail { left:1.6%; gap:.24rem; }
+  .profile[data-portrait] .portrait.playing .rail a { padding:0; gap:.2rem; font-size:.78rem; }
+  .profile[data-portrait] .portrait.playing #play-space .instruments .keyboard { gap:4px; }
+  body:has(.profile .portrait.playing) .listening-dock[data-portrait]:not(.full,.error) {
+    position:absolute; inset:calc(100svh - 3.4rem) 1.5vw auto auto;
+  }
+}
+/* Keep the result readable below the artwork on short screens. */
+@media (max-width:390px) and (max-height:720px), (35rem <= width <= 68rem) and (max-height:510px) {
+  .profile[data-portrait] .portrait.playing #play-space:has(.instruments:not(.bm-panel)) { --play-pad:10px; }
+  .profile .portrait.playing #play-space:has(.instruments:not(.bm-panel)) .play-title { margin-bottom:7px; padding-bottom:5px; }
+  .profile .portrait.playing #play-space .instruments:not(.bm-panel) { gap:7px; }
+  .profile[data-portrait] .portrait.playing #play-space:has(.instruments.melody-panel) { --play-pad:8px; }
+  .profile[data-portrait] .portrait.playing #play-space .instruments :is(.pack,.choices,.keyboard) button { padding-block:6px; }
+  .profile[data-portrait] .portrait.playing #play-space .instruments .feedback { padding-block:6px; }
+}
+@media (35rem <= width <= 68rem) and (max-height:510px) {
+  .profile[data-portrait] .portrait.playing { padding-block:3.6rem .3rem; }
+  .profile[data-portrait] .portrait.playing .rail { right:50%; top:.42rem; gap:.36rem; }
+  .profile[data-portrait] .portrait.playing .rail button {
+    flex:none; width:44px; padding:0; justify-content:center;
+  }
+  .profile[data-portrait] .portrait.playing .rail button span { display:none; }
+  .profile[data-portrait] .portrait.playing #play-space .instruments .keyboard button { min-height:58px; }
+  .profile[data-portrait] .portrait.playing #play-space .instruments .readout { padding-block:4px; }
+  .profile[data-portrait="xu-peining"] .portrait.playing #play-space .instruments .readout { padding-bottom:20px; }
+  .profile[data-portrait] .portrait.playing #play-space .instruments > small { line-height:1.25; }
+  .profile[data-portrait="jiang-shuning"] .portrait.playing #play-space .instruments button { min-height:44px; }
+  .profile[data-portrait="jiang-shuning"] .portrait.playing #play-space .instruments .feedback { line-height:1.4; }
+  /* The two-row abacus needs the full left column. Its cabinet has room
+     for navigation above the handle on the right. */
+  .profile[data-portrait="cheng-siyuan"] .portrait.playing { padding-block:6px; }
+  .profile[data-portrait="cheng-siyuan"] .portrait.playing nav.rail { left:50%; right:1.6%; }
+  body:has(.profile .portrait.playing) .listening-dock:is([data-portrait="zhou-baichuan"],[data-portrait="jiang-shuning"]):not(.full,.error) {
+    position:absolute; inset:.42rem auto auto 52vw;
+  }
+}
+@media (35rem <= width <= 49rem) and (max-height:350px), (35rem <= width <= 39rem) and (max-height:510px) {
+  .profile[data-portrait] .portrait.playing {
+    --art-width:min(100cqw,148svh); padding-block:4px;
+  }
+  .profile:is([data-portrait="shen-jiahe"],[data-portrait="cheng-siyuan"]) .portrait.playing {
+    --art-width:min(81cqw,145svh);
+  }
+  .profile[data-portrait] .portrait.playing nav.rail { left:50%; right:1.6%; }
+  .profile[data-portrait] .portrait.playing #play-space .play-title h2 { font-size:clamp(19px,3.45vw,23px); }
+  .profile[data-portrait] .portrait.playing #play-space .instruments:not(.bm-panel) { gap:5px; }
+  .profile[data-portrait] .portrait.playing #play-space .instruments:not(.bm-panel) > p:not(.readout) { font-size:14px; line-height:1.4; }
+  .profile[data-portrait] .portrait.playing #play-space .instruments button.go { min-height:44px; }
+  body:has(.profile .portrait.playing) .listening-dock[data-portrait]:not(.full,.error) {
+    inset:calc(100svh - 3.4rem) 1.5vw auto auto;
+  }
+}
+/* Leave the open sky available for scrolling. Only the objects handle drags. */
+.profile .scene-art .scene-handle { pointer-events:all; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-tap-highlight-color:transparent }
+.profile .scene-art .scene-handle.drag {touch-action:none;cursor:grab}
+.profile .scene-art .scene-handle.drag:active {cursor:grabbing}
+.profile .scene-art .scene-handle.track {touch-action:pan-y pinch-zoom;cursor:ew-resize}
+.profile .scene-art .scene-handle .edge {stroke-opacity:.24;transition:stroke-opacity .16s}
+.profile .scene-art .scene-handle:is(:hover,:active) .edge {stroke-opacity:1}

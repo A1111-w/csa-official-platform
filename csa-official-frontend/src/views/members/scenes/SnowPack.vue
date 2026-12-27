@@ -20,7 +20,7 @@ function pack(i: number) {
   <svg class="scene-art" viewBox="0 0 720 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
     <g fill="#fff">
       <circle v-for="i in 64" :key="i" class="snow" :cx="300+i*113%568" cy="-6" :r=".75+i%5*.38"
-        :style="{animationDuration:(4+i%7*.8)+'s',animationDelay:-i*.72+'s'}"/>
+        :style="{animationDuration:(4+i%7*.8)+'s',animationDelay:-i*.72+'s','--rest-y':(i*71%334+16)+'px'}"/>
     </g>
     <g v-if="active" fill="none" stroke="#b73411" stroke-width="2.8" stroke-linecap="round">
       <path d="M720 288Q556 281 652 247T610 206L560 164" stroke-dasharray="4 7" opacity=".65"/>
@@ -28,7 +28,9 @@ function pack(i: number) {
         :stroke-dashoffset="space>5?100:Math.max(0,100-warmth*10)" class="progress"/>
     </g>
     <g v-if="reached" transform="translate(568 125)" stroke="#ffdb64" stroke-width="3.2" stroke-linecap="round">
-      <path v-for="i in 11" :key="i" d="M0-20V-32" :transform="'rotate('+i*360/11+')'" class="twinkle"/>
+      <g class="twinkle">
+        <path v-for="i in 11" :key="i" d="M0-20V-32" :transform="'rotate('+i*360/11+')'"/>
+      </g>
     </g>
     <path class="flag" d="M566 123Q578 122 587 129L602 132 565 136Z" fill="#f04c17"/>
     <g v-if="active" transform="translate(481 183)">
@@ -36,9 +38,40 @@ function pack(i: number) {
         <path d="M0 0 19-2 19 7 0 9Z" :fill="i<=space?space>5?'#b43732':'#fb7a24':'#385067'" stroke="#ffffffbd" stroke-width=".8"/>
       </g>
     </g>
+
+    <g v-if="active" class="mountain-kit" transform="translate(372 268)">
+      <rect x="-5" y="-6" width="319" height="72" rx="16" fill="#143556" fill-opacity=".9" stroke="#c0e2ef"/>
+      <g v-for="(item,i) in gear" :key="item.label" :transform="'translate('+(i*78+37)+' 29)'"
+        class="scene-handle backpack-item" :data-packed="packed.includes(i)" @click="pack(i)">
+        <rect x="-35" y="-29" width="70" height="60" rx="11" :fill="packed.includes(i)?'#924021':'#305a77'" :stroke="packed.includes(i)?'#ffdf80':'#83b4cd'"/>
+        <g transform="translate(0 -9)">
+          <g v-if="i===0" stroke="#ffe1c4" stroke-linejoin="round">
+            <path d="M-5-14L-16-8-20 7-12 10-9 0-9 14H9V0L12 10 20 7 16-8 5-14Q0-7-5-14" fill="#ff7850"/>
+            <path d="M0-10V13M-9-4H9M-9 3H9M-9 9H9"/>
+          </g>
+          <g v-else-if="i===1">
+            <path d="M8-6H16Q22 6 7 7" stroke="#fee88e" stroke-width="4" fill="none"/>
+            <path d="M-13-7H10V10Q0 16-13 10Z" fill="#ffd98c"/>
+            <ellipse cx="-1" cy="-7" rx="11" ry="3" fill="#8b4729" stroke="#ffe7ab"/>
+            <path d="M-4-9q-3-4 0-7M3-9q-4-4-1-7" stroke="white" fill="none"/>
+          </g>
+          <g v-else-if="i===2">
+            <circle cy="-13" r="4.5" fill="#fff4dc"/>
+            <path d="M-15 8Q-13-10 0-11T15 8Z" fill="#8fe7eb"/>
+            <rect x="-17" y="5" width="34" height="8" rx="3" fill="#fff0cf"/>
+          </g>
+          <g v-else>
+            <rect x="-14" y="-12" width="28" height="24" rx="4" fill="#ffede3"/>
+            <path d="M0 8C-14-1-4-9-1-3Q0-8-1-10Q15 5 0 8" fill="#f46a42"/>
+          </g>
+        </g>
+        <text y="23" text-anchor="middle" font-size="14" fill="white" font-weight="700">{{ item.label }}</text>
+        <path v-if="packed.includes(i)" d="M18-18l4 4 8-9" stroke="#fff4a1" stroke-width="2.6" fill="none"/>
+      </g>
+    </g>
   </svg>
   <div v-if="active" class="instruments">
-    <p>背包只有 5 格。保暖值凑到 10，旗子就亮了。</p>
+    <p>点装备取放。用 5 格凑 10 点暖意。</p>
     <div class="pack">
       <button v-for="(item,i) in gear" :key="item.label" type="button" :aria-pressed="packed.includes(i)" @click="pack(i)">
         {{ item.label }}<small>{{ item.size }} 格 · 暖 +{{ item.heat }}</small>
@@ -55,8 +88,10 @@ function pack(i: number) {
 .pack button { display:grid; gap:0; }
 .pack small { color:inherit; font-weight:400; }
 .snow { animation:snow 5s linear infinite; }
+.still .snow { animation:none; transform:translateY(var(--rest-y)); opacity:.75; }
 @keyframes snow { 0% { opacity:0; } 12% { opacity:.95; } 40% { transform:translate(-51px,157px); } 72% { transform:translate(-66px,265px); } 100% { opacity:0; transform:translate(-147px,366px); } }
 .progress { transition:stroke-dashoffset .58s; }
+.backpack-item:hover > rect { stroke:#fff4a1; stroke-width:2; }
 .flag { transform-origin:566px 124px; animation:wind 1.7s ease-in-out infinite alternate; }
 @keyframes wind { to { transform:skewY(-6deg) scaleX(.88); } }
 </style>

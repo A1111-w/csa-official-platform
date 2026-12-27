@@ -109,7 +109,7 @@ for (const width of [390, 1440]) {
       await page.getByLabel('图片地址', { exact: true }).fill('/brand/csa-optical-archive.webp')
       await page.getByRole('button', { name: '手机裁切' }).click()
       await expect(page.locator('.crop-frame')).toHaveAttribute('data-frame', 'narrow')
-      await expect(page.locator('.crop-frame img')).toBeVisible()
+      await expect(page.locator('.crop-frame canvas')).toHaveAttribute('data-drawn','optical-archive')
       await page.goto('/dashboard/settings')
       await page.getByLabel('新密码', { exact: true }).fill('example123')
       await expect(page.locator('#password-checks .met')).toHaveCount(3)

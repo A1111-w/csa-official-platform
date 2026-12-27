@@ -174,4 +174,34 @@ test.describe('mobile feedback', () => {
     await page.touchscreen.tap(285, 220)
     await expect.poll(async () => (await drawn(page)).rings).toBe(0)
   })
+
+  test('a sky tap does not tint the panorama and reduced motion cancels the current shield flash', async ({ page }) => {
+    await traceFeedback(page)
+    await page.route('**/api/public/privacy', route => route.fulfill({ json: { code: 200, data: {
+      policyVersion: 'test', collectedFields: [], purposes: {}, retention: {}, userRights: [],
+      contactEmail: 'test@example.invalid',
+    } } }))
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    const cue = page.locator('[data-sky-cue]')
+    for (const path of ['competitions', 'contributors', 'resources', 'about', 'privacy']) {
+      await page.goto('./' + path)
+      await expect(cue).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)')
+    }
+    await cue.tap()
+    const shield = page.locator('.heading-art canvas')
+    // Freeze the flash so a normal end after 700ms cannot pass this assertion.
+    const started = await shield.evaluate(el => {
+      const animations = el.getAnimations()
+      animations.forEach(animation => animation.pause())
+      return animations.length
+    })
+    expect(started).toBe(1)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await expect(cue).toBeHidden()
+    await expect.poll(() => shield.evaluate(el => el.getAnimations().length)).toBe(0)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await cue.press('Enter')
+    await expect(cue).toBeFocused()
+    await expect.poll(async () => (await drawn(page)).rings).toBeGreaterThan(0)
+  })
 })

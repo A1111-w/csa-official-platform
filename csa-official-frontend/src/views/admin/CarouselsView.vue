@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { preset } from '@/art/preset'
+import PaintedScene from '@/art/PaintedScene.vue'
 import DeskMark from '../desk/DeskMark.vue'
 import Icon from '../editors/StudioIcon.vue'
 import StudioHelp from '../editors/StudioHelp.vue'
@@ -235,7 +237,8 @@ onMounted(load)
           </div>
           <div class="proof-stage" :data-layout="previewFrame">
             <div class="crop-frame" :data-frame="previewFrame">
-              <img v-if="preview && !previewFailed" :key="preview" class="preview-image" :src="preview" :alt="draft.title || '轮播图片预览'" @load="measure" @error="previewFailed = true; imageSize = ''"/>
+              <PaintedScene v-if="preset(draft.imgUrl)" class="preview-image" :name="preset(draft.imgUrl)!"/>
+                <img v-else-if="preview && !previewFailed" :key="preview" class="preview-image" :src="preview" :alt="draft.title || '轮播图片预览'" @load="measure" @error="previewFailed = true; imageSize = ''"/>
               <div v-else-if="previewFailed" class="proof-message">
                 <Icon name="alert"/><p role="status">暂时无法加载预览，请检查图片地址。</p>
                 <button type="button" class="studio-btn" @click="previewFailed = false">重新加载</button>
@@ -280,7 +283,8 @@ onMounted(load)
         <div v-else-if="items.length" class="banner-list">
           <article v-for="item in items" :key="item.id" :class="{ chosen: draft.id === item.id }">
             <button type="button" class="media-pick" :disabled="busy" :aria-label="'编辑 ' + item.title" @click="edit(item)">
-              <img v-if="imageSource(item.imgUrl) && !failedThumbs.includes(failedKey(item))" :src="imageSource(item.imgUrl)" alt="" loading="lazy" @error="failedThumbs.push(failedKey(item))"/>
+              <PaintedScene v-if="preset(item.imgUrl)" :name="preset(item.imgUrl)!"/>
+                <img v-else-if="imageSource(item.imgUrl) && !failedThumbs.includes(failedKey(item))" :src="imageSource(item.imgUrl)" alt="" loading="lazy" @error="failedThumbs.push(failedKey(item))"/>
               <span v-else class="banner-unavailable"><Icon name="image"/></span>
               <strong>{{ item.title }}</strong><Icon name="edit"/>
             </button>

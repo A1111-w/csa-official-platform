@@ -56,6 +56,7 @@
   box-shadow: none;
   border: none;
 }
+@media (prefers-reduced-motion:no-preference) {
 @supports (animation-timeline: scroll()) {
   @keyframes pin-studio-heading {
     from { background-color: transparent; box-shadow: none; }
@@ -67,6 +68,7 @@
     animation-timeline: scroll(root);
     animation-range: 0px 5px;
   }
+}
 }
 #main .studio-heading .studio-title, #main .studio-page .resume-intro, #main .resume-intro span,
 #main .studio-page .studio-actions, #main .studio-page .studio-label-line,

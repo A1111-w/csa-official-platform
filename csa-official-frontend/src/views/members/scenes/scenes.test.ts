@@ -8,8 +8,63 @@ import LanternTrail from './LanternTrail.vue'
 import SnowPack from './SnowPack.vue'
 import SandClock from './SandClock.vue'
 import KeyMelody from './KeyMelody.vue'
+import PaperWish from './PaperWish.vue'
+import { turn } from './gesture'
 
 const props = { active:true, visible:true }
+
+function finger(target:EventTarget,type:string,clientX:number,clientY:number,pointerId=3) {
+  target.dispatchEvent(new PointerEvent(type,{pointerId,isPrimary:true,pointerType:'touch',clientX,clientY,bubbles:true}))
+}
+
+it('does not commit a scroll, a cancelled drag or a different finger as a guess',async()=>{
+  const game=mount(LanternTrail,{props})
+  const lamp=game.get('.trail-range').element
+  const read=()=>game.get('input').element.value
+  finger(lamp,'pointerdown',537,244)
+  await game.vm.$nextTick()
+  expect(read()).toBe('16')
+  finger(window,'pointermove',535,215)
+  finger(window,'pointerup',536,212)
+  await game.vm.$nextTick()
+  expect(read()).toBe('16')
+  finger(lamp,'pointerdown',461,244)
+  finger(window,'pointerup',537,244,4)
+  finger(window,'pointermove',537,244)
+  await game.vm.$nextTick()
+  expect(read()).toBe('31')
+  finger(window,'pointercancel',537,244)
+  await game.vm.$nextTick()
+  expect(read()).toBe('16')
+  finger(lamp,'pointerdown',385,244)
+  finger(window,'pointerup',385,244)
+  await game.vm.$nextTick()
+  expect(read()).toBe('1')
+  game.unmount()
+})
+
+it('keeps the draft intact if the envelope loses visibility or the window loses focus',async()=>{
+  const desk=mount(PaperWish,{props})
+  await desk.get('input').setValue('等风来')
+  for(const leave of ['blur','offscreen']) {
+    finger(desk.get('.mail').element,'pointerdown',480,240)
+    finger(window,'pointermove',480,179)
+    if(leave==='blur')window.dispatchEvent(new Event('blur'))
+    else await desk.setProps({visible:false})
+    finger(window,'pointerup',480,160)
+    await desk.setProps({visible:true})
+    expect(desk.get('input').element.value).toBe('等风来')
+    expect(desk.get('[role=status]').text()).not.toContain('带走了')
+  }
+  await desk.get('.crane').trigger('click')
+  expect(desk.get('[role=status]').text()).toContain('带走了「等风来」')
+  desk.unmount()
+})
+
+it('turns a dial continuously in both directions past the angle boundary',()=>{
+  expect(turn(Math.PI-.2,-Math.PI+.1)).toBeCloseTo(.3)
+  expect(turn(-Math.PI+.1,Math.PI-.2)).toBeCloseTo(-.3)
+})
 
 it('keeps each of the twelve illustrations, titles and replies tied to a single signed entry', () => {
   const stories = collection.map(p=>storyFor(p.member.id)!)
@@ -17,7 +72,7 @@ it('keeps each of the twelve illustrations, titles and replies tied to a single 
   expect(new Set(stories.map(s=>s.about)).size).toBe(stories.length)
   expect(Object.keys(scenes).sort()).toEqual(stories.map(s=>s.slug).filter(s=>s!=='wang-yuwei').sort())
   expect(new Set(stories.flatMap(s=>s.chat.map(pair=>pair[1]))).size).toBe(36)
-  expect(Object.keys(import.meta.glob('/src/assets/portraits/*.webp'))).toHaveLength(23)
+  expect(Object.keys(import.meta.glob('/src/assets/**/*.{webp,png,jpg,gif,avif}'))).toHaveLength(0)
   for (const story of stories) {
     expect(story.chat).toHaveLength(3)
     const paragraphs = story.about.split('\n')
@@ -155,6 +210,9 @@ it('mirrors illustrated key presses, scopes keyboard input and removes shortcuts
     expect(player.get('[role=status]').text()).toBe('3')
     await player.get('.keyboard button').trigger('keydown',{key:'4',ctrlKey:true})
     await player.get('.keyboard button').trigger('keydown',{key:'4',repeat:true})
+    await player.setProps({visible:false})
+    await player.get('.keyboard button').trigger('keydown',{key:'4'})
+    await player.setProps({visible:true})
     expect(player.get('[role=status]').text()).toBe('3')
     await player.setProps({active:false})
     expect(player.findAll('.melody-key')).toHaveLength(0)

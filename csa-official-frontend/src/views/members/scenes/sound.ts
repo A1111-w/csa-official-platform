@@ -1,4 +1,5 @@
 import { onBeforeUnmount, watch } from 'vue'
+import { audioBus } from '../keepsakes/context'
 import type { SceneProps } from './index'
 
 // Each instrument owns its audio graph. A late resume must not revive sound after
@@ -8,6 +9,7 @@ export function useSound(props: SceneProps, onStop: () => void) {
   let generation = 0
   function stop() {
     generation++
+    audioBus.release(stop)
     onStop()
     const previous = ctx
     ctx = undefined
@@ -15,6 +17,7 @@ export function useSound(props: SceneProps, onStop: () => void) {
   }
   async function start(): Promise<AudioContext | undefined> {
     if (!props.active || !props.visible) return
+    audioBus.claim(stop)
     const token = generation
     ctx ??= new AudioContext()
     const current = ctx

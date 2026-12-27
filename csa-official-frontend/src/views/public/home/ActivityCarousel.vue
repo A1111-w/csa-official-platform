@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedScene from '@/art/PaintedScene.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { resolveCarouselTarget } from '@/lib/carousel-target'
@@ -93,6 +94,24 @@ function guardClick(event: MouseEvent) {
   }
   suppressClick = false
 }
+// After a fast swipe some touch browsers consume the following synthetic
+// click. Only activate a stationary tap that ends on its original button.
+let tap:{ button:HTMLButtonElement, id:number, x:number, y:number }|undefined
+function controlTouch(event:TouchEvent) {
+  const button=event.target instanceof Element ? event.target.closest('button') : null
+  const t=event.touches[0]
+  tap=button && event.touches.length===1 ? {button,id:t.identifier,x:t.clientX,y:t.clientY} : undefined
+}
+function controlRelease(event:TouchEvent){
+  const start=tap
+  tap=undefined
+  if(!event.cancelable || !start || event.touches.length)return
+  const end=event.changedTouches[0]
+  if(start.id!==end.identifier || Math.hypot(end.clientX-start.x,end.clientY-start.y)>9)return
+  if(!start.button.contains(document.elementFromPoint(end.clientX,end.clientY)))return
+  event.preventDefault()
+  start.button.click()
+}
 function focusChanged(event: FocusEvent) {
   focused.value = event.target instanceof Element && event.target.matches(':focus-visible')
 }
@@ -141,7 +160,7 @@ onUnmounted(() => {
         >
           <ActivityArtwork v-if="(slide.item.imgUrl || slide.item.activity?.problems?.length) && !missingCovers.has(slide.item.id)"
             :carousel="!slide.item.activity" :item="slide.item.activity || { coverImg: slide.item.imgUrl }" />
-          <div v-else class="carousel-fallback" aria-hidden="true"></div>
+          <PaintedScene v-else class="carousel-fallback" name="compute-bridge"/>
         </div>
       </a>
     </RouterLink>
@@ -159,7 +178,8 @@ onUnmounted(() => {
         <RouterLink v-if="active.activity" class="activity-action activity-action--primary" :to="{ path: '/competitions', query: { event: active.id } }">查看活动 <WorkspaceIcon name="next" /></RouterLink>
         <a v-else-if="target?.external" :href="target.href" target="_blank" rel="noopener noreferrer" class="activity-action activity-action--primary">查看详情 <span aria-hidden="true">↗</span></a>
         <RouterLink v-else-if="target" :to="target.href" class="activity-action activity-action--primary">查看详情 <WorkspaceIcon name="next" /></RouterLink>
-        <div v-if="items.length > 1" class="carousel-controls" role="group" aria-label="轮播控制">
+        <div v-if="items.length > 1" class="carousel-controls" role="group" aria-label="轮播控制"
+          @touchstart.passive="controlTouch" @touchcancel="tap=undefined" @touchend="controlRelease">
           <button type="button" class="activity-action activity-action--icon previous" aria-label="上一张轮播图" @click="step(-1)"><WorkspaceIcon name="next" /></button>
           <span aria-live="off">{{ index + 1 }} / {{ items.length }}</span>
           <button type="button" class="activity-action activity-action--icon" aria-label="下一张轮播图" @click="step(1)"><WorkspaceIcon name="next" /></button>
@@ -178,7 +198,7 @@ onUnmounted(() => {
 .carousel { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .carousel-frame { overflow: hidden; width: 100%; border-radius: .75rem; display: block; }
 .carousel-frame { position: relative; user-select: none; touch-action: pan-y pinch-zoom; background: var(--bg); aspect-ratio: 2.2; min-height: 14.5rem; }
-.carousel-fallback { height: 100%; background: #102431 url('/brand/csa-compute-bridge.webp') 68% center / cover no-repeat; }
+.carousel-fallback { height: 100%; background:#102431; object-position:68% center; }
 .carousel-frame :deep(.activity-artwork) { width: 100%; height: 100%; min-height: 0; }
 .carousel-frame :deep(.problem-artwork) { align-content: safe center; overflow-y: auto; touch-action: pan-y pinch-zoom; }
 .carousel-frame :deep(.activity-artwork img) { height: 100%; }

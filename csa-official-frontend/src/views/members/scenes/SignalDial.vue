@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { aerialBase, aerialTip } from '@/art/instruments'
+import { clamp, turn, useGesture } from './gesture'
 import type { SceneProps } from './index'
 
-defineProps<SceneProps>()
+const props=defineProps<SceneProps>()
 // A text receiver. Integer tenths avoid the knob drifting off a station after repeated taps.
 const stations = [
   { dial:885, name:'早八救场', message:'200 OK。你要的两条早八通知都到了，先去占个位。' },
@@ -19,6 +21,51 @@ const wave = computed(() => Array.from({length:201},(_,i) => {
 }).join(' '))
 function seek() {
   dial.value = (stations.find(s => s.dial > dial.value) ?? stations[0]).dial
+}
+const tip=computed(()=>aerialTip(dial.value))
+const aerial=computed(()=>'M'+aerialBase.join(' ')+'L'+tip.value.join(' '))
+const {grab}=useGesture(props)
+function snap() {
+  const found=stations.find(s=>Math.abs(s.dial-dial.value)<3)
+  if(found)dial.value=found.dial
+}
+function twist(event:PointerEvent){
+  const initial=dial.value
+  let angle=0, value=initial, linear=false
+  grab(event,{
+    start:({x,y})=>{
+      angle=Math.atan2(y-111,x-631)
+      linear=Math.hypot(x-631,y-111)<10
+    },
+    move:({x,y},origin)=>{
+      if(linear){
+        dial.value=clamp(Math.round(initial+(x-origin.x-y+origin.y)*1.4),880,1080)
+        return
+      }
+      const current=Math.atan2(y-111,x-631)
+      value=clamp(value+turn(angle,current)*180/Math.PI/1.35,880,1080)
+      angle=current
+      dial.value=Math.round(value)
+    },
+    tap:seek,
+    release:snap,
+    cancel:()=>{dial.value=initial},
+  })
+}
+function scan(event:PointerEvent){
+  const initial=dial.value
+  const set=({x}:{x:number})=>{dial.value=clamp(Math.round(880+(x-410)*200/143),880,1080)}
+  grab(event,{horizontal:true,start:set,move:set,release:snap,cancel:()=>{dial.value=initial}})
+}
+function extend(event:PointerEvent){
+  const initial=dial.value
+  grab(event,{
+    horizontal:true,
+    move:({x},origin)=>{dial.value=clamp(Math.round(initial+(origin.x-x)/.304),880,1080)},
+    tap:seek,
+    release:snap,
+    cancel:()=>{dial.value=initial},
+  })
 }
 </script>
 
@@ -40,6 +87,27 @@ function seek() {
     </g>
     <circle cx="587" :cy="tuned?130:100" r="18" fill="url(#tube-lamp)" class="twinkle"/>
     <path d="M631 86 631 96" :transform="'rotate('+(dial-980)*1.35+' 631 111)'" stroke="#ffdda0" stroke-width="3.6" stroke-linecap="round"/>
+    <g v-if="active">
+      <g class="scene-handle track antenna" stroke-linecap="round" @pointerdown="extend">
+        <path :d="aerial" stroke="transparent" stroke-width="38"/>
+        <path :d="aerial" stroke="#422318" stroke-width="5"/>
+        <path :d="aerial" stroke="#ffe6b7" stroke-width="2.3"/>
+        <path d="M459 79L437 68" stroke="#7f482c" stroke-width="7"/>
+        <path d="M459 78L437 67" stroke="#ebb469" stroke-width="3.8"/>
+        <circle :cx="aerialBase[0]" :cy="aerialBase[1]" r="7" fill="#da9956" stroke="#704226" stroke-width="2"/>
+        <circle :cx="tip[0]" :cy="tip[1]" r="7" :fill="tuned?'#aaffe0':'#ffbd5e'" stroke="#4c3022" stroke-width="1.8"/>
+        <circle :cx="tip[0]-2" :cy="tip[1]-2" r="2" fill="#fffaeb"/>
+      </g>
+      <path :transform="'translate('+(410+.715*(dial-880))+' '+(147-.09*(dial-880))+')'" d="M0 -20V20" stroke="#ffe9a9" stroke-width="1.6"/>
+      <path class="scene-handle track receiver" fill="transparent" d="M404 117L562 94V161L401 178Z" @pointerdown="scan"/>
+      <circle class="scene-handle drag dial" cx="631" cy="111" r="41" fill="transparent" @pointerdown="twist"/>
+      <g v-for="(label,i) in ['1','2','3','−','+']" :key="label" class="scene-handle preset"
+        :transform="'translate('+(426+40*i)+' '+(220-6*i)+')'" @click="dial=i<3?stations[i].dial:clamp(dial+(i===3?-1:1),880,1080)">
+        <circle r="20" fill="transparent"/>
+        <circle r="13" :fill="i<3 && tuned===stations[i]?'#9bff99':'#211f1b'" stroke="#fcbb65" stroke-width="1.3"/>
+        <text y="5" text-anchor="middle" :fill="i<3 && tuned===stations[i]?'#163624':'#ffd796'" font-size="15" font-weight="700">{{label}}</text>
+      </g>
+    </g>
   </svg>
   <div v-if="active" class="instruments">
     <p class="readout">FM {{ (dial/10).toFixed(1) }}  {{ tuned?.name ?? '正在寻台' }}</p>
@@ -48,12 +116,13 @@ function seek() {
       <input v-model.number="dial" type="range" min="880" max="1080" aria-label="调节频率" :aria-valuetext="(dial/10).toFixed(1)+' MHz'"/>
       <button type="button" aria-label="调高频率" :disabled="dial===1080" @click="dial++">+</button>
     </div>
-    <p role="status" class="feedback">{{ tuned?.message ?? (nearest < 6 ? '快对上了，用加减号再微调几格。' : '这是台文字收音机。拖动滑杆，波形越齐，离频道越近。') }}</p>
+    <p role="status" class="feedback">{{ tuned?.message ?? (nearest < 6 ? '快对上了，用加减号再微调几格。' : '转旋钮或拉天线调频，点 1、2、3 选台。') }}</p>
     <button class="go" type="button" @click="seek">搜下一个台</button>
   </div>
 </template>
 
 <style scoped>
+.preset:hover circle:nth-child(2),.antenna:hover circle { stroke:#fff6bf; }
 .wave { animation:signal 1.9s linear infinite; filter:drop-shadow(0 0 3px #8efd9b); }
 .scanner { animation:scan 2.1s linear infinite; }
 @keyframes signal { to { transform:translateX(-50px); } }

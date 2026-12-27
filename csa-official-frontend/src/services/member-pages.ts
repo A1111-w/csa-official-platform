@@ -46,9 +46,9 @@ export const memberPages = {
     api.put<Studio, Studio>('/api/member-page', { version, action, content }, { skipAuthRedirect: true }),
 }
 
-export function coverImage(cover: Cover | null | undefined) {
+export function coverScene(cover: Cover | null | undefined) {
   const choice = cover && Object.hasOwn(covers,cover) ? covers[cover] : covers.tide
-  return import.meta.env.BASE_URL + 'brand/csa-' + choice[1] + '.webp'
+  return choice[1]
 }
 export function office(member: MemberCard) {
   if (member.office) return member.office

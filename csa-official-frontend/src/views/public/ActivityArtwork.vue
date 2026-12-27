@@ -23,7 +23,7 @@ defineProps<{ item: Pick<ActivityItem, 'coverImg' | 'problems'>; eager?: boolean
 
 <style scoped>
 .activity-artwork { margin: 0; min-width: 0; height: 100%; min-height: 12rem; overflow: hidden; background: #142938; }
-.activity-artwork :deep(img) { width: 100%; height: 100%; min-height: inherit; object-fit: cover; display: block; }
+.activity-artwork :deep(:is(img,canvas)) { width: 100%; height: 100%; min-height: inherit; object-fit: cover; display: block; }
 .problem-artwork { display: grid; align-content: center; gap: .75rem; padding: clamp(.9rem, 2.7vw, 1.65rem); color: #eaf3f2; background: radial-gradient(ellipse at 95% 0%, #234e56, transparent 70%), #102431; }
 .problem-artwork figcaption, .problem-artwork figcaption > span { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
 .problem-artwork figcaption { font-size: .94rem; font-weight: 700; }

@@ -219,11 +219,13 @@ test('radio wraps, the crane treats text as plain text and focusing resolves eac
   check()
 })
 
-test('audio is opt-in, changes with rain, and closes on scroll, fold and navigation',async({page})=>{
+test('instrument audio is opt-in even with background music disabled, and closes on scroll, fold and navigation',async({page})=>{
   const check = await anonymous(page)
   // Allow the entire illustration to scroll away, even on a tall desktop.
   await page.setViewportSize({width:1250,height:660})
   await page.addInitScript(()=>{
+    // Isolate the foreground synthesizers from the independent music player.
+    localStorage.setItem('csa.desk.music.v1', JSON.stringify({enabled:false,volume:24}))
     if (typeof AudioContext !== 'function') return
     const registry: AudioContext[]=[]
     Object.assign(window,{__list:registry,AudioContext:class extends AudioContext {
@@ -406,7 +408,7 @@ test('the five painted keys, their printed numbers and the paper crane play the 
     await page.evaluate(()=>window.scrollTo(0,0))
     const art=page.locator('.melody-art')
     const pic=page.locator('.portrait.playing .backdrop')
-    await pic.evaluate(async el=>{await (el as HTMLImageElement).decode()})
+    await expect(pic).toHaveAttribute('data-drawn','shen-jiahe')
     const box=(await pic.boundingBox())!
     expect(await art.boundingBox()).toEqual(box)
     const stage=(await page.locator('.portrait').boundingBox())!

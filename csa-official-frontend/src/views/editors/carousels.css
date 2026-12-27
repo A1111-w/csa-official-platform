@@ -111,7 +111,8 @@
   display: grid; grid-template-columns: auto minmax(0,1fr) auto; text-align: left;
   gap: 15px; white-space: normal; color: var(--op-text);
 }
-#main .banners-page .media-pick :is(img,.banner-unavailable) {
+#main .banners-page .media-pick :is(img,canvas,.banner-unavailable) {
+  height:auto; min-width:0;
   display: grid; place-items: center; width: clamp(88px, 8vw, 124px); aspect-ratio: 2.2 / 1;
   border-radius: 6px; object-fit: cover; color: var(--op-dim); background: var(--op-soft);
 }

@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import PaintedScene from '@/art/PaintedScene.vue'
 import './home/hero-type.css'
 import './activity-actions.css'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { excerptText, resolveAssetUrl } from '@/lib/format'
+import { excerptText } from '@/lib/format'
 import { useAuthStore } from '@/store/useAuthStore'
 import { publicService, type CarouselItem, type ContributorVo, type ContributionRankItem } from '@/services/public'
 import { competitionService, type ActivityItem } from '@/services/competition'
@@ -12,7 +13,6 @@ import ActivityCarousel from './home/ActivityCarousel.vue'
 import LeadershipList from './LeadershipList.vue'
 import PublicSpaceBackdrop from './PublicSpaceBackdrop.vue'
 import HomeStarMap from './HomeStarMap.vue'
-import HomeAskAi from './HomeAskAi.vue'
 import MemberCards from './MemberCards.vue'
 import { publicDirectory, demoRanking, demoShare } from './public-demo'
 
@@ -27,8 +27,6 @@ const rank = ref<ContributionRankItem[]>([])
 const rankIsDemo = ref(false)
 const displayedRank = computed(() => rankIsDemo.value ? demoRanking.slice(0, 5) : rank.value)
 const largestScore = computed(() => Math.max(0, ...displayedRank.value.map(item => Number(item.score) || 0)))
-const compactRank = computed(() => !loading.value && membersLoaded.value && displayedRank.value.length < 4)
-const labPhoto = resolveAssetUrl('/brand/csa-project-lab.webp')
 const displayedMembers = computed(() => (membersLoaded.value
   ? publicDirectory(contributors.value)
   : contributors.value).slice(0, 8))
@@ -103,7 +101,7 @@ onUnmounted(() => { alive = false })
             <h2 id="home-overview-title">认识计算机协会</h2>
             <RouterLink to="/about">协会介绍 <span aria-hidden="true">↗</span></RouterLink>
           </div>
-          <img class="lab-photo" :src="labPhoto" alt="同学们一起调试电路板" loading="lazy" width="1536" height="1024" />
+          <PaintedScene class="lab-photo" name="project-lab" />
           <p>{{ excerptText(about, 96) || '一起学技术、参加比赛、做项目。协会成员可以在这里分享资料、寻找伙伴和记录实践经历。' }}</p>
         </div>
         <section class="overview-leadership" aria-labelledby="home-leadership-title">
@@ -137,15 +135,13 @@ onUnmounted(() => { alive = false })
         <p v-else-if="!loading" class="empty">暂时没有可展示的贡献记录。</p>
       </section>
 
-      <section class="home-section home-members" :class="{ 'beside-guide': compactRank }" aria-labelledby="home-members-title">
+      <section class="home-section home-members" aria-labelledby="home-members-title">
         <div class="section-heading">
           <h2 id="home-members-title">公开成员</h2>
           <RouterLink to="/members">成员主页 <span aria-hidden="true">↗</span></RouterLink>
         </div>
         <MemberCards :members="displayedMembers" :loading="loading" />
       </section>
-
-      <HomeAskAi :class="{ 'compact-guide': compactRank }" :signed-in="!!auth.user" :role-level="auth.user?.roleLevel ?? 0" />
     </div>
   </div>
 </template>
@@ -226,9 +222,6 @@ onUnmounted(() => { alive = false })
 .rank-number { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border: 1px solid var(--border); border-radius: 50%; color: var(--accent); font-weight: 750; }
 .rank-table tbody tr:first-child .rank-number { background: var(--accent); color: var(--surface); border-color: var(--accent); }
 .home-members { display: flex; flex-direction: column; }
-@media (min-width: 981px) {
-  .home-members.beside-guide { grid-area: 3 / 2 / span 2 / 3; }
-}
 .home-section :deep(.member-grid) { grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 1.1rem; flex: 1; }
 .home-section :deep(.member-card) { padding: .8rem .2rem; gap: .8rem; border-bottom: 0; border-top: 1px solid var(--border); }
 .home-section :deep(.member-card p) { display: block; font-size: .81rem; }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import PaintedScene from '@/art/PaintedScene.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { resolveAssetUrl } from '@/lib/format'
 import { renderIntroduction } from '@/lib/association-introduction'
 import { publicService, type ContributorVo } from '@/services/public'
 import WorkspaceIcon from '@/views/WorkspaceIcon.vue'
@@ -10,7 +10,6 @@ import LeadershipList from './LeadershipList.vue'
 import PublicSkyHeading from './PublicSkyHeading.vue'
 import './activity-actions.css'
 
-const projectLabImage = resolveAssetUrl('/brand/csa-project-lab.webp')
 const departments = [
   { name: '项目部', icon: 'departments', description: '围绕校园需求拆分功能，把页面、接口和验证串成可交付的小项目。' },
   { name: '算法部', icon: 'resources', description: '整理分级题单，组织结对讲题和复盘。从数组与二分练到搜索和图论。' },
@@ -97,7 +96,7 @@ onUnmounted(() => { alive = false })
       <section class="about-story" aria-labelledby="association-introduction">
         <div class="section-rule"><h2 id="association-introduction">协会介绍</h2></div>
         <div class="story-body">
-          <img class="story-image" :src="projectLabImage" alt="同学围桌讨论开发思路的项目协作场景" loading="lazy" />
+          <PaintedScene class="story-image" name="project-lab" />
           <div class="prose" v-html="html" />
         </div>
       </section>

@@ -11,7 +11,20 @@
 5. 不得记录密码、Token、Cookie 值、邮箱授权码或其他私密环境变量值。
 6. 不删除历史条目；发现旧记录不准确时追加更正说明。
 
-## [Unreleased]
+## [v2026.12.28] 2026-12-28（北京时间）
+
+### 20261228-drawn-scenes | 官网、工作台和成员主页的代码绘图
+
+- Codex 集成，关联 007 US2–US4。用 Canvas 和 SVG 绘制内置场景，让物件与输入共用坐标。补回 12 项二级互动、印章与导出，修复手机点按高亮、切换动效时的残留闪光和个人主页发布时的意外滚动。现有用户上传内容保持原样。
+- 范围包括 `csa-official-frontend/src`、`public`、`e2e`、构建脚本和两个前端的换行规则。交付物为两个前端静态包，无数据迁移或后端升级。入口与发布说明见 [README](README.md) 及[部署文档](docs/deployment.md)。候选、测试、限制和静态包回退见[验收记录](docs/change-records/2026-12-28-drawn-scenes.md)。
+
+### 20261228-gesture-qa | 12 人场景操作与触控
+
+- Codex 协作者 member_hands，关联 007 US2。改进 `src/art`、`src/views/members/scenes`、`e2e/scene-gestures.spec.ts`。处理连奏、横屏、取消拖动和滚动冲突。独立复测 220 组定位及 48 组滚动通过。[操作说明、测试与回退](docs/change-records/2026-12-28-gesture-qa.md)
+
+### 20261228-stack-guide | 小栈的跨页问答与页面避让
+
+- Codex 协作者 stack_guide，关联 007 US3。补回 Vue 小栈与站内入口，修正移动后首次点击和窄屏遮挡。23 项浏览器检查和 24 项定向单测通过，保留原接口。真实模型未参与回归。[使用说明、限制与回退](docs/change-records/2026-12-28-stack-guide.md)
 
 ### 20261228-orbit-home | 个人轨道站六种设备
 
@@ -22,6 +35,8 @@
 - 2026-12-28（北京时间），Codex。应项目维护者的版本管理要求，将现有 Vue 前端工程纳入 Git，作为 007-drawn-scenes 的对照。变更包含前端 src、e2e、public、构建工具和 npm 锁文件。未改动后端、环境、数据库或权限。
 - 基线对应线上版本 20261227T122752Z-b7dcc1bc 的前端源码目录。历史线上壳包含工程归档之外的扩展功能，旧的增量构建工具依赖外部基线。独立构建的恢复工作在下一批提交中记录。
 - 前端说明见 csa-official-frontend/README.md。已核对 426 个输入文件、Git 暂存清单和敏感文件过滤。此提交仅作回退点，构建和浏览器结果见后续交付记录。需要撤销时对该提交单独执行 git revert。
+
+## [Unreleased]
 
 ### 20261120-page-interactions | 全站内容与分页面交互
 

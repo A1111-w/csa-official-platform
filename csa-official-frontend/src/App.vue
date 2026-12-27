@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { homeSkyPaused } from '@/lib/pointer-preferences'
+import HomeAskAi from '@/views/public/HomeAskAi.vue'
 import PointerEffectOptions from '@/views/public/PointerEffectOptions.vue'
 import PointerFeedback from '@/views/public/PointerFeedback.vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
@@ -166,6 +167,7 @@ async function logout() {
     </main>
     <WorkspaceDock v-if="workspace && compact" />
   </div>
+  <HomeAskAi />
   <PointerFeedback v-if="pointerEffectsAvailable" :key="route.path" :paused="route.path === '/' && homeSkyPaused" />
   <footer v-if="!workspace" class="site-footer atlas-footer"><span><strong>CSA</strong> · 计算机协会</span><div><RouterLink to="/about">关于协会</RouterLink><RouterLink to="/privacy">隐私政策</RouterLink></div></footer>
   <div class="notices" data-pointer-effects-ignore aria-live="polite" aria-atomic="false"><div v-for="notice in notifications" :key="notice.id" :class="['notice', notice.kind]" :role="notice.kind === 'error' ? 'alert' : 'status'"><span>{{ notice.message }}</span><button class="secondary" aria-label="关闭通知" @click="dismissNotice(notice.id)">×</button></div></div>

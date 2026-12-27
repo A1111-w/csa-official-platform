@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
-import circuit from '@/assets/scenes/comet-circuit.webp'
-import rockArt from '@/assets/scenes/comet-rock.webp'
-import ringFront from '@/assets/scenes/comet-ring-front.webp'
 import {
   artHeight, artWidth, cometPosition, coolingDuration, createTrail, cycleDuration,
   flightPath, flights, paintTrail, rimReflection, trailHeight, trailTop,
@@ -12,7 +9,8 @@ const props = withDefaults(defineProps<{ active?: boolean }>(), { active: true }
 const scene = ref<HTMLElement | null>(null)
 const plane = ref<HTMLElement | null>(null)
 const trail = ref<HTMLCanvasElement | null>(null)
-const rocks = ref<HTMLImageElement[]>([])
+const rocks = ref<SVGSVGElement[]>([])
+const rings = [[496,337,53,86],[575,320,69,112],[699,289,89,148],[911,260,107,181],[1198,233,128,206]]
 const reflection = ref<HTMLElement | null>(null)
 let context: CanvasRenderingContext2D | null = null
 let resize: ResizeObserver | undefined
@@ -118,15 +116,53 @@ onUnmounted(() => {
   preference?.removeEventListener('change', synchronize)
   window.removeEventListener('resize', fit)
 })
+function replay(){
+  stop()
+  elapsed=0
+  synchronize()
+}
+defineExpose({replay})
 </script>
 
 <template>
   <div ref="scene" class="comet-scene" aria-hidden="true">
-    <div ref="plane" class="comet-plane" :style="{ '--rim-mask': `url('${ringFront}')` }">
-      <img class="comet-circuit" :src="circuit" alt="" draggable="false" />
+    <div ref="plane" class="comet-plane">
+      <svg class="comet-circuit" viewBox="0 0 1920 685">
+        <defs>
+          <linearGradient id="race-night" x2=".4" y2="1">
+            <stop stop-color="#050a21"/><stop offset=".6" stop-color="#223461"/><stop offset="1" stop-color="#915075"/>
+          </linearGradient>
+          <linearGradient id="race-metal" x2=".7" y2="1">
+            <stop stop-color="#ffd49a"/><stop offset=".3" stop-color="#b57d64"/><stop offset=".74" stop-color="#30385d"/><stop offset="1" stop-color="#afdce8"/>
+          </linearGradient>
+          <radialGradient id="race-planet" cx=".38" cy=".1" r=".86">
+            <stop stop-color="#ecb998"/><stop offset=".52" stop-color="#b05d62"/><stop offset="1" stop-color="#131638"/>
+          </radialGradient>
+        </defs>
+        <rect width="1920" height="685" fill="url(#race-night)"/>
+        <circle v-for="i in 252" :key="i" :cx="i*187%1919" :cy="i*i*419%676" :r=".7+(i%5)*.44" fill="#fff4d1" :opacity=".3+i%4*.2"/>
+        <circle cx="1742" cy="642" r="316" fill="url(#race-planet)"/>
+        <ellipse v-for="j in 7" :key="'orbit'+j" cx="1742" cy="624" :rx="492+17*j" :ry="99+j*2" transform="rotate(-15 1742 624)" fill="none" :stroke="j%3?'#fdb48277':'#bccbea6b'" stroke-width="4"/>
+        <g v-for="([x,y,rx,ry],i) in rings" :key="'gate'+i" :transform="'translate('+(x-rx)+' '+y+') rotate(-8)'" fill="none">
+          <ellipse :rx="rx" :ry="ry" stroke="#141932" stroke-width="24"/>
+          <ellipse :rx="rx" :ry="ry" stroke="url(#race-metal)" stroke-width="16"/>
+          <ellipse :rx="rx-6" :ry="ry-8" stroke="#ffc985" stroke-width="2.7"/>
+        </g>
+      </svg>
       <canvas ref="trail" class="comet-trail" :style="{ top: `${trailTop / artHeight * 100}%`, height: `${trailHeight / artHeight * 100}%` }"></canvas>
-      <img v-for="(flight, i) in flights" :key="flight.delay" ref="rocks" :data-flight="i" class="comet-rock" :src="rockArt" alt="" draggable="false" />
-      <img class="comet-ring-front" :src="ringFront" alt="" draggable="false" />
+      <svg v-for="(flight, i) in flights" :key="flight.delay" ref="rocks" :data-flight="i" class="comet-rock" viewBox="0 0 88 52">
+        <path d="M1 32L11 15 32 6 57 3 76 10 86 23 81 41 62 50 20 46Z" fill="#71353b" stroke="#ffb278" stroke-width="2"/>
+        <path fill="#da6a39" d="M5 31L33 8 56 4 34 24Z"/>
+        <path fill="#371f34" d="M22 46L43 26 78 25 62 49Z"/>
+        <path fill="#faba74" d="M44 24L58 5 73 12 81 20Z"/>
+        <path fill="none" stroke="#ffcb76" stroke-width="2" d="M10 29L33 20 48 29 68 25 77 39"/>
+      </svg>
+      <svg class="comet-ring-front" viewBox="0 0 1920 685">
+        <g v-for="([x,y,rx,ry],i) in rings" :key="i" :transform="'translate('+(x-rx)+' '+y+') rotate(-8)'" fill="none">
+          <path :d="'M0 '+(-ry)+'A'+rx+' '+ry+' 0 0 1 0 '+ry" stroke="url(#race-metal)" stroke-width="16"/>
+          <path :d="'M0 '+(-ry+5)+'A'+(rx-6)+' '+(ry-5)+' 0 0 1 0 '+(ry-5)" stroke="#ffd989" stroke-width="2"/>
+        </g>
+      </svg>
       <div ref="reflection" class="comet-ring-glow"></div>
     </div>
   </div>
@@ -147,7 +183,7 @@ onUnmounted(() => {
 .comet-ring-glow {
   position: absolute; inset: 0; opacity: 0;
   background: radial-gradient(ellipse 3.4% 9% at var(--rim-x, 0%) var(--rim-y, 0%), #ffce91, #f8a265a8 38%, transparent);
-  mask: var(--rim-mask) center / 100% 100% no-repeat;
+  mix-blend-mode:screen;
 }
 :root[data-theme='light'] .comet-circuit,
 :root[data-theme='light'] .comet-ring-front { filter: contrast(.78) saturate(.83) brightness(1.3); }

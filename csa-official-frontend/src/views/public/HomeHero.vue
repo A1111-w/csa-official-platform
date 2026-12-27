@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedScene from '@/art/PaintedScene.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import DaylightFlock from './home/DaylightFlock.vue'
@@ -214,7 +215,10 @@ onUnmounted(() => {
       @keydown="useKeyboard"
     >
       <div class="hero-art" aria-hidden="true">
-        <div class="hero-landscape"></div>
+        <div class="hero-landscape">
+            <PaintedScene class="sky-night" name="home-night"/>
+            <PaintedScene class="sky-day" name="home-day"/>
+          </div>
         <canvas ref="starLayer" class="hero-stars"></canvas>
         <canvas ref="canvas" class="hero-planets" data-horizon-scene></canvas>
         <HorizonStation />
@@ -289,6 +293,8 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.hero-landscape .sky-day,.hero-landscape .sky-night {object-position:var(--sky-x) var(--sky-framing);}
+@media(max-width:720px){.hero-landscape .sky-day {height:49%;}}
 .hero {
   --sky-ice: #c6f6f1;
   --sky-gutter: clamp(1rem, 5vw, 5rem);
@@ -333,17 +339,17 @@ onUnmounted(() => {
 .hero-landscape {
   --sky-x: 50%;
   isolation: isolate;
-  /* Keep the horizon visible while the two WebP layers are in transit. */
+
   background:
-    url('/brand/csa-ring-horizon-midnight.webp') var(--sky-x) var(--sky-framing) / cover no-repeat,
+
     radial-gradient(ellipse at 78% 80%, #395584 0%, transparent 45%),
     linear-gradient(168deg, #071424 18%, #102440 65%, #203654 92%);
 }
-.hero-landscape::before, .hero-landscape::after { position: absolute; inset: 0; content: ''; }
-.hero-landscape::before {
+.hero-landscape .sky-night, .hero-landscape .sky-day, .hero-landscape::after { position: absolute; inset: 0; content: ''; }
+.hero-landscape .sky-day {
   background:
     linear-gradient(160deg, transparent 32%, color-mix(in srgb, var(--sky-color) 17%, transparent) 94%),
-    url('/brand/csa-sunrise-light.webp') var(--sky-x) calc(var(--sky-framing) + 10%) / cover no-repeat,
+
     radial-gradient(ellipse at 83% 55%, #ffefc2 0%, #fbd8b069 19%, transparent 44%),
     linear-gradient(163deg, #609eae 8%, #92c4c9 44%, #f2dbbe 78%, #aec4c9 100%);
   opacity: var(--photo-daylight);
@@ -580,7 +586,7 @@ onUnmounted(() => {
 .hero-rail .jump-arrow { color: var(--metal); }
 .sky-settings summary { color: var(--text); border-color: color-mix(in srgb, var(--text) 22%, transparent); background: color-mix(in srgb, var(--bg) 60%, transparent); }
 .sky-settings summary:hover { color: var(--accent); }
-.hero[data-color-mode='light'] .settings-panel { background: #f7faf8f7; border-color: #7a9a9d66; box-shadow: 0 12px 38px #30465020; }
+.hero[data-color-mode='light'] .settings-panel { color: #203b47; background: #f7faf8f7; border-color: #7a9a9d66; box-shadow: 0 12px 38px #30465020; }
 .hero[data-color-mode='light'] .hero-time-caption label, .hero[data-color-mode='light'] .hero-time-caption output { color: #203b47; }
 .hero[data-color-mode='light'] .hero-buttons button { color: #254750; background: #f0f5f3; border-color: #97b0ae88; }
 .hero[data-color-mode='light'] .hero-buttons button[aria-pressed='true'] { background: #d9eae5; border-color: #5c8178; }
@@ -611,7 +617,7 @@ onUnmounted(() => {
 @media (max-width: 720px) {
   .hero-sky { align-items: end; min-height: clamp(35rem, 77svh, 42rem); }
   .hero-landscape { --sky-x: 82%; }
-  .hero-landscape::before { --sky-x: 82%; bottom: 51%; mask-image: linear-gradient(#000 83%, transparent); }
+  .hero-landscape .sky-day { --sky-x: 82%; bottom: 51%; mask-image: linear-gradient(#000 83%, transparent); }
   .hero-mask { background: linear-gradient(to bottom, transparent 27%, #1129380a 38%, #0b2438bd 61%, #09192be0 81%); }
   .hero[data-color-mode='light'] .hero-mask {
     background: linear-gradient(to bottom, transparent 30%, #e7efe945 38%, #e7f0eafa 48%, #e7efeaeb 78%, #e7efea9c 100%);
@@ -647,7 +653,7 @@ onUnmounted(() => {
   .hero-sky { min-height: max(38rem, 78svh); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-landscape::before, .hero-actions .button, .hero-buttons button, .hero-art::after, .settings-mark, .hero svg:not(.horizon-station) { transition: none; }
+  .hero-landscape .sky-day, .hero-actions .button, .hero-buttons button, .hero-art::after, .settings-mark, .hero svg:not(.horizon-station) { transition: none; }
   .sky-settings[open] .settings-panel { animation: none; }
 }
 </style>

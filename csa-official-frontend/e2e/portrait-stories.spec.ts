@@ -26,7 +26,25 @@ test('the illustrated directory finds interests and does not apply a biography t
   await page.goto('members')
   const cards = page.locator('.postcard')
   await expect(cards).toHaveCount(12)
-  expect(new Set(await cards.locator('img').evaluateAll(imgs => imgs.map(img => img.getAttribute('src')))).size).toBe(12)
+  const drawings=cards.locator('canvas.painted-scene')
+  await expect(drawings).toHaveCount(12)
+  expect(new Set(await drawings.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-scene')))).size).toBe(12)
+  const painted=new Set<string>()
+  for(const drawing of await drawings.all()){
+    await drawing.scrollIntoViewIfNeeded()
+    await expect(drawing).toHaveAttribute('data-drawn',(await drawing.getAttribute('data-scene'))!)
+    await expect.poll(()=>drawing.evaluate((el:HTMLCanvasElement)=>{
+      return el.getContext('2d')?.getImageData(el.width/2,el.height/2,1,1).data[3]
+    })).toBeGreaterThan(0)
+    painted.add(await drawing.evaluate((el:HTMLCanvasElement)=>{
+      const sample=document.createElement('canvas')
+      sample.width=12; sample.height=6
+      const pen=sample.getContext('2d')!
+      pen.drawImage(el,0,0,12,6)
+      return Array.from(pen.getImageData(0,0,12,6).data).join(',')
+    }))
+  }
+  expect(painted.size).toBe(12)
   expect(new Set(await cards.locator('.motto').allTextContents()).size).toBe(12)
   await page.getByRole('searchbox').fill('键盘导航')
   await expect(cards).toHaveCount(1)
@@ -60,7 +78,7 @@ for (const width of [360, 1280]) {
       await expect(page.getByRole('heading',{ level:1 })).toHaveText(name)
       await expect(page).toHaveTitle(new RegExp(name))
       await checkIntroduction(page)
-      await expect(page.locator('.backdrop')).toHaveJSProperty('complete',true)
+      await expect(page.locator('canvas.backdrop')).toHaveAttribute('data-drawn',/.+/)
       await page.locator('.try').click()
       await expect(exercise).toBeFocused()
       await expect(exercise).toBeInViewport()

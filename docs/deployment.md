@@ -1,5 +1,13 @@
 # Vue 版部署说明
 
+## 007 静态前端版本
+
+根站与 CSA 独立发布。将 `orbit-home` 作为根站静态内容，保留原有 `/api/guide`、求职、项目、工具反向代理。CSA 工程运行 `npm ci` 和 `npm run build:csa` 后把 `dist` 的内容放在 `/csa/`，将 SPA 深层链接回退到该目录的 index.html，保留 `/csa/api/` 与上传文件代理。旧站内封面地址作为数据读取，不再依赖位图响应。先发布静态资源再切入口，验证后保留可回退的前一版。不要把增量源码和生成目录混在一起，不需要导入数据或重启 API。
+
+发布包的目录约定见[验收记录](change-records/2026-12-28-drawn-scenes.md)。根站 ZIP 从根目录解开，包含入口及版本化文件。CSA ZIP 只有 `web/`，更新该目录内的静态文件时请保留 API 转发规则。不要用根站包覆盖其他项目目录。
+
+两个站点都依赖宿主提供的业务服务。独立部署全部功能需要与当前前端相匹配的服务端版本。例如成员分页依赖 `GET /api/public/member-pages`，赛事依赖 `GET /api/public/competitions/program` 和 `GET /api/public/competitions/availability`。挂载在 `/csa/` 时按该前缀访问。三项在本次部署环境返回成功。当前分支保留的早期 Java 工程不含全部接口，具体部署请使用已配套的服务。测试账号和测试数据不得用于生产。
+
 本分支前端为 Vue 3 + Vite SPA，后端与数据库沿用原方案。React/Next.js 部署资料在 `codex/agent-rag-evaluation` 分支；不要把 next start 或 .next 产物用于本分支。
 
 ## 服务与构建

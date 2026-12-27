@@ -4,7 +4,6 @@ import { banks, flybyPeriod, openingTime, reflectionAt, type MirrorBank } from '
 
 const props = withDefaults(defineProps<{ active?: boolean }>(), { active: true })
 const flight = ref<SVGGElement | null>(null)
-const mirrorPhoto = `${import.meta.env.BASE_URL}brand/csa-mirror-constellation.webp`
 
 function frameAt(time: number) {
   const frame: Record<string, string> = {}
@@ -45,7 +44,7 @@ onUnmounted(() => {
   motion?.cancel()
 })
 
-// Apertures traced from the same photograph used behind the SVG, in its original proportions.
+// Each pane and the reflection clipped to it share the same polygon.
 const glass = [
   { points: [[32.5,67.2],[33.3,66],[34.2,65.9],[34.4,67.1],[33.5,69],[32.7,69.2]] },
   { points: [[36.2,71.6],[37,69.4],[38.6,68.8],[38.7,70.9],[37.3,73.2],[36.3,73.3]] },
@@ -63,12 +62,27 @@ const panes = glass.map(({ points }, i) => ({
   outline: points.map(([x, y]) => `${(x * 19.2).toFixed(1)},${(y * 6.4).toFixed(1)}`).join(' '),
 }))
 const returns = banks.map(bank => ({ bank, panes: panes.filter(p => p.bank === bank) }))
+function replay(){
+  if(motion)motion.currentTime=850
+}
+defineExpose({replay})
 </script>
 
 <template>
   <div class="mirror-scene" aria-hidden="true">
     <div class="mirror-plate">
-      <img :src="mirrorPhoto" alt="" class="mirror-photo">
+      <svg class="mirror-photo" viewBox="0 0 1920 640" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="glass-dusk" x2=".2" y2="1"><stop stop-color="#070c25"/><stop offset=".57" stop-color="#23426c"/><stop offset="1" stop-color="#995c4e"/></linearGradient>
+          <linearGradient id="glass-metal" x2=".95" y2=".55"><stop stop-color="#e8d6b3"/><stop offset=".14" stop-color="#7197b8"/><stop offset=".67" stop-color="#18475f"/><stop offset="1" stop-color="#8cbfce"/></linearGradient>
+        </defs>
+        <rect width="1920" height="640" fill="url(#glass-dusk)"/>
+        <circle v-for="i in 400" :key="i" :cx="i*613%1920" :cy="i*i*29%635" :r=".5+i%5*.38" fill="#e3e7ef" :opacity="i%3 ? .48 : .92"/>
+        <g v-for="pane in panes" :key="pane.outline">
+          <polygon :points="pane.outline" fill="#11263c" stroke="#bbbbca" stroke-width="4" transform="translate(2 14)"/>
+          <polygon :points="pane.outline" fill="url(#glass-metal)" stroke="#f4d495" stroke-width="4"/>
+        </g>
+      </svg>
       <svg class="mirror-optics" viewBox="0 0 1920 640" preserveAspectRatio="none" focusable="false">
         <defs>
           <clipPath v-for="group in returns" :id="`mirror-aperture-${group.bank}`" :key="group.bank">

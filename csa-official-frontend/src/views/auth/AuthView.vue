@@ -4,6 +4,8 @@ const recoveryMailbox = new WeakMap<object, string>()
 </script>
 
 <script setup lang="ts">
+import { colorMode as backdropMode } from '@/lib/appearance'
+import PaintedScene from '@/art/PaintedScene.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { authService } from '@/services/auth'
@@ -310,11 +312,13 @@ onUnmounted(() => {
 
 <template>
   <div v-if="registered" class="registration-welcome auth-panorama" data-auth-mode="welcome" :style="sky.style">
+    <PaintedScene class="auth-sky" :name="backdropMode==='light'?'sunrise-light':'ring-horizon-midnight'"/>
     <AuthCharacters mood="welcome" label="注册成功" title="欢迎加入 CSA" description="你的账号已创建，即将前往登录页。">
       <RouterLink :to="authRoute('/login')" class="button welcome-login">前往登录 <span aria-hidden="true">→</span></RouterLink>
     </AuthCharacters>
   </div>
   <div v-else class="auth-layout auth-panorama" :data-auth-mode="mode" :style="sky.style">
+    <PaintedScene class="auth-sky" :name="backdropMode==='light'?'sunrise-light':'ring-horizon-midnight'"/>
     <aside class="auth-intro">
       <RouterLink class="auth-back" to="/" aria-label="返回首页">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6" /></svg><span>返回首页</span>
@@ -472,7 +476,7 @@ onUnmounted(() => {
   --form-gold: #895427;
   --form-soft: #dcece9;
   --frame: #ffffffe0;
-  --sky-image: url('@/assets/scenes/day-alpine-observatory.webp');
+  --sky-image: linear-gradient(transparent,transparent);
   --sky-base: #b7d7dc;
   --sky-veil: linear-gradient(180deg, #edf6f58c, #f8f5e710 42%, transparent 76%, #dbe9e86b);
   flex: 1;
@@ -494,10 +498,11 @@ onUnmounted(() => {
   --form-gold: #f2ca8d;
   --form-soft: #203c48;
   --frame: #97bbc64d;
-  --sky-image: url('/brand/csa-ring-horizon-midnight.webp');
+  --sky-image: linear-gradient(transparent,transparent);
   --sky-base: #0a1422;
   --sky-veil: linear-gradient(180deg, #091421d4, #0d172b4d 52%, transparent 68%, #050f1bab);
 }
+.auth-panorama > .auth-sky {position:absolute;inset:0;z-index:-2;}
 .auth-panorama::before {
   position: absolute;
   inset: 0;

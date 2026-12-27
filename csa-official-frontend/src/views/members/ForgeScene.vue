@@ -106,12 +106,12 @@ function refresh() {
   last=-Infinity
   raf=requestAnimationFrame(paint)
 }
-function strike(n:number, weapon?: { hue:number, double:boolean }) {
+function strike(n:number, weapon?: { hue:number, double:boolean }, point?:{x:number,y:number,dir:number}) {
   if (props.paused || !visible) return
   const narrow = width/height<1.18
   const hit = {
-    start:time, dir:n%2?1:-1, hue:weapon?.hue ?? [276,34,176][n%3],
-    x:width*(narrow ? .59:.68), y:height*(narrow ? .52:.63),
+    start:time, dir:point?.dir ?? (n%2?1:-1), hue:weapon?.hue ?? [276,34,176][n%3],
+    x:width*(point?.x ?? (narrow ? .59:.68)), y:height*(point?.y ?? (narrow ? .52:.63)),
     scale:Math.min(width*(narrow ? .54:.32),height*.68),
   }
   cuts.push(hit)

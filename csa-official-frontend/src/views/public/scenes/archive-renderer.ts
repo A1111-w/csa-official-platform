@@ -1,4 +1,5 @@
-import { contact, debrisMix, globe, guideAt, meteorAt, poseTimes, samplesPerPose, smooth, story, textureTime } from './archive-story'
+import { Pen } from '@/art/pen'
+import { contact, debrisMix, globe, guideAt, meteorAt, smooth, story, textureTime } from './archive-story'
 
 type Context = CanvasRenderingContext2D
 const tau = Math.PI * 2
@@ -48,10 +49,10 @@ const sparks = Array.from({length:58},(_,i) => {
 const plumeOrigin={x:139,y:169}
 const rubbleSamples=[[204,112,12,10],[209,135,15,12],[151,97,13,11],[94,145,14,12],[123,181,14,12]] as const
 
-// The source plate supplies the steel's reflectance. Bright edges catch more of the pulse than dark recesses.
-function reflectedInterior(photo: HTMLImageElement, centre: typeof globe) {
+// The drawn cabin supplies the steel's reflectance. Bright edges catch more of the pulse than dark recesses.
+function reflectedInterior(plate: HTMLCanvasElement, centre: typeof globe) {
   const light=stamp(crop.w,crop.h)
-  light.g.drawImage(photo,crop.x,crop.y,crop.w,crop.h,0,0,crop.w,crop.h)
+  light.g.drawImage(plate,crop.x,crop.y,crop.w,crop.h,0,0,crop.w,crop.h)
   const data=light.g.getImageData(0,0,crop.w,crop.h)
   for(let y=0;y<crop.h;y++) for(let x=0;x<crop.w;x++){
     const k=(y*crop.w+x)*4, a=data.data
@@ -65,12 +66,59 @@ function reflectedInterior(photo: HTMLImageElement, centre: typeof globe) {
   return light.canvas
 }
 
-// The debris plate is registered to the blast. Its framing is never used to size the Earth.
-const registration = { x: 1769 - 67 * 2.65, y: 249 - 71 * 2.65, w: 125 * 2.65, h: 160 * 2.65 }
-const tile = { width: 168, height: 240, columns: 8 }
-const lastSample = (poseTimes.length - 1) * samplesPerPose
+function cabin(canvas:HTMLCanvasElement) {
+  canvas.width=1920; canvas.height=685
+  const p=new Pen(canvas.getContext('2d')!)
+  p.rect(0,0,1920,685,p.linear(240,0,1811,530,'#091526','#152e47','#374c65','#081830'))
+  p.path(frame,p.sky(70,420,'#051026','#101840','#39517f'))
+  p.clip(frame,()=>{p.stars(1440,40,516,1920);p.halo(1854,218,221,'#4057bb5e')})
+  p.line(frame,p.linear(1516,155,1770,389,'#738da3','#f5c786','#2a485b','#7396b2'),14)
+  p.line(frame,'#101d2b',6)
+  p.line('M1570 478L1606 206 1668 105 1920 39M1625 493L1920 538','#8197aa',5)
+  for(let i=0;i<24;i++)p.line('M'+(i*76)+' 10L1498 252 0 '+(601+i*9),'#49749140',2)
+  for(let i=0;i<14;i++){
+    const x=220+i*92
+    p.rect(x,55,72,428,p.linear(x,0,x+75,15,'#07182e','#345273','#142938'),7,'#5e86a6',2)
+    p.rect(x+8,83,9,94,'#f6d395',4)
+    for(let j=0;j<8;j++)p.rect(x+26,91+j*25,33,4,j%3?'#668fb3':'#ffca7e')
+  }
+  p.path('M0 598L1395 441 1920 531V685H0Z',p.sky(471,209,'#173652','#395975','#0e223f'))
+  for(let i=0;i<23;i++)p.line('M1385 446L'+i*103+' 693','#7dbbcb45',1.7)
+  p.path('M1105 518L1386 369 1581 430 1421 560Z','#172832','#8fadc7',3)
+  for(let i=0;i<8;i++)p.rect(1310+i*28,461+i*3,17,12,i%3?'#8df8fa':'#f9b764',3)
+}
 
-export function createArchiveRenderer(photo: HTMLImageElement, actor: HTMLImageElement, impact: HTMLImageElement, surface: HTMLImageElement, sequence: HTMLImageElement) {
+function surfaces() {
+  const surface=stamp(144,144),impact=stamp(288,336)
+  const globe=new Pen(surface.g)
+  globe.dot(72,72,71,globe.radial(112,35,131,'#fffadd','#93e1fe','#357fd5','#172e78','#020c2a'),'#aeeefc',1.5)
+  globe.clip('M1 72a71 71 0 1 0 142 0a71 71 0 1 0-142 0',()=>{
+    for(let i=0;i<300;i++){
+      const x=globe.random(0,144),y=globe.random(0,144)
+      const shape=Math.sin(x/10+y/43)+Math.cos(y/14)+Math.cos((x-y)/13)
+      if(shape<.55)continue
+      globe.oval(x,y,globe.random(5,14),globe.random(4,9),globe.pick(['#39969986','#a7cc96b5','#6bc4bb6e']),undefined,1,x)
+    }
+    for(let i=0;i<85;i++){
+      globe.line('M'+globe.random(0,147)+' '+globe.random(0,145)+'q16 6 32-6','#e8fbffd1',globe.random(.36,1.63))
+    }
+    globe.rect(0,0,144,144,globe.radial(126,34,118,'#fffbe18c','#369ee300','#05184c36','#030a2ca9'))
+  })
+  const spark=new Pen(impact.g)
+  spark.halo(139,169,138,'#ffb54d')
+  spark.halo(139,169,86,'#fff19f')
+  for(let i=0;i<130;i++){
+    const angle=spark.random(0,tau),r=spark.random(6,96)
+    spark.at(139,169,1,()=>{
+      spark.oval(r,0,spark.random(3,19),spark.random(1.2,7.2),spark.pick(['#f5de96bc','#914227b6','#ff993acc','#1e2640ba']))
+    },angle)
+  }
+  return {surface:surface.canvas,impact:impact.canvas}
+}
+
+export function createArchiveRenderer(plate:HTMLCanvasElement) {
+  cabin(plate)
+  const {surface,impact}=surfaces()
   const glass = new Path2D(frame)
   const room = new Path2D()
   room.rect(crop.x, crop.y, crop.w, crop.h)
@@ -79,51 +127,63 @@ export function createArchiveRenderer(photo: HTMLImageElement, actor: HTMLImageE
   const impactSky = new Path2D('M 1617 382 L 1642 230 Q 1662 193 1690 156 L 1920 88 L 1920 268 Q 1765 310 1617 382 Z')
   const impactRoom = new Path2D()
   impactRoom.rect(crop.x,crop.y,crop.w,crop.h);impactRoom.addPath(impactSky)
-  const impactInterior = reflectedInterior(photo,globe)
+  const impactInterior = reflectedInterior(plate,globe)
   const trim = new Path2D('M 1611 428 L 1636 228 Q 1662 189 1684 151 L 1920 82 M 1611 428 Q 1611 453 1636 477 L 1920 503')
   const incoming = stamp(1,1)
-  const composite = stamp(tile.width, tile.height)
-
-  // Reconstruct the small pre-painted moon's sky using pixels from the same panorama.
-  const clean = stamp(100,100)
-  clean.g.drawImage(photo,1785,152,100,100,0,0,100,100)
-  clean.g.globalCompositeOperation = 'destination-in'
-  const feather = clean.g.createRadialGradient(50,50,34,50,50,50)
-  feather.addColorStop(0,'white'); feather.addColorStop(1,'transparent')
-  clean.g.fillStyle=feather; clean.g.fillRect(0,0,100,100)
-
-  function sample(g: Context,index: number,x: number,y: number,w: number,h: number) {
-    g.drawImage(sequence,(index % tile.columns)*tile.width,Math.floor(index / tile.columns)*tile.height,
-      tile.width,tile.height,x,y,w,h)
-  }
-  // Remove the guide baked into the bottom of the low-resolution plate.
-  // The feather is applied after interpolation, including at exact keyframes.
-  const mask = composite.g.createLinearGradient(0, (295-registration.y)*tile.height/registration.h,
-    0, (340-registration.y)*tile.height/registration.h)
-  mask.addColorStop(0,'transparent')
-  mask.addColorStop(1,'black')
-
-  function debris(g: Context,t: number) {
-    const opacity = 1 - smooth(5.85, 6.93, t)
-    if (opacity <= 0) return
-    const frameTime = textureTime(t), index = Math.floor(frameTime), mix = frameTime - index
-    const blend = composite.g
-    blend.clearRect(0,0,tile.width,tile.height)
-    blend.globalCompositeOperation='source-over'; blend.globalAlpha=1-mix
-    sample(blend,index,0,0,tile.width,tile.height)
-    if (index < lastSample && mix > 0) {
-      blend.globalCompositeOperation='lighter'; blend.globalAlpha=mix
-      sample(blend,index+1,0,0,tile.width,tile.height)
+  // Each fragment keeps its initial radial direction and momentum.
+  // The restoration field bends it into a spiral before it rejoins the globe.
+  const bits=Array.from({length:102},(_,i)=>({
+    angle:i*2.39996, speed:18+(i*17%83), radius:1.45+(i*37%93)*.115,
+    spin:(i%2===0?1:-1)*(.43+i%4*.19), shade:['#4c4052','#865942','#965039','#545363','#272a41'][i%5],
+  }))
+  function debris(g:Context,t:number){
+    const strength=1-smooth(5.84,7.17,t)
+    if(strength<=0)return
+    const speed=textureTime(t)/48, pull=smooth(5.1,7.16,t)
+    const age=t-story.impact
+    g.save();g.translate(globe.x,globe.y)
+    glow(g,0,0,145,'249,137,60',.62*(1-smooth(2.4,5.8,t)))
+    glow(g,0,0,135,'105,154,255',.75*smooth(3.91,5.8,t)*strength)
+    const p=new Pen(g)
+    const heat=1-smooth(3.55,4.29,t)
+    const swirl=smooth(4.35,5.91,t)*(1-smooth(6.44,7.6,t))
+    glow(g,0,0,102,'255,198,88',.93*heat)
+    glow(g,0,0,40,'255,251,209',heat)
+    // Long incandescent filaments linger in the wake before they cool.
+    g.save();g.rotate(-.29);g.scale(1,.46)
+    glow(g,6,50,153,'255,124,19',.76*heat)
+    g.restore()
+    if(swirl>.002){
+      g.save()
+      for(let i=0;i<5;i++){
+        g.rotate(.115)
+        const arc=new Path2D()
+        arc.ellipse(0,0,148-i*9,105-i*4,-.63,Math.PI*.42+i*.42,Math.PI*2.1+i*.38)
+        line(g,`rgba(56,96,250,${swirl*.15})`,13,arc)
+        line(g,`rgba(146,231,255,${swirl*.65})`,1.55,arc)
+      }
+      g.restore()
+      glow(g,34,-72,99,'47,99,255',.94*swirl)
     }
-    blend.globalCompositeOperation='destination-out'
-    blend.globalAlpha=smooth(3.48,3.93,t)
-    blend.fillStyle=mask; blend.fillRect(0,0,tile.width,tile.height)
-    // Align the remaining dust with the fixed globe before it condenses.
-    const pull = smooth(5.83,6.92,t)
-    const scale = 1 - .32*pull
-    g.save(); g.globalAlpha=opacity
-    g.translate(globe.x,globe.y); g.scale(scale,scale)
-    g.drawImage(composite.canvas,registration.x-globe.x-21*pull,registration.y-globe.y+9*pull,registration.w,registration.h)
+    for(const bit of bits){
+      const a=bit.angle+speed*bit.spin+pull*3
+      const distance=(5+bit.speed*(.46+speed))*(1-pull*.69)
+      const x=Math.cos(a)*distance,y=Math.sin(a)*distance*.78
+      g.globalAlpha=strength
+      p.at(x,y,bit.radius,()=>{
+        p.path('M-1 0L-.43-.86 .33-.66 1 .09 .42 .91-.55 .5Z',bit.shade,t<4.9?'#ffba73':'#99cdff',.09)
+        p.path('M-1 0L-.43-.86 .33-.66-.3-.15Z',t<4.9?'#ffb854':'#85aef6')
+      },a+bit.spin*age)
+    }
+    if(heat>.01){
+      // Backlight the opaque leading fragment with the retreating plasma core.
+      glow(g,14,-12,36,'255,242,198',.95*heat)
+      const travel=(t-2.7)*38
+      p.at(43+travel,-37-travel*.68,1,()=>{
+        p.path('M-11-4L-3-15 8-9 13 5 3 12-13 6Z','#322333','#ffb055',1.1)
+        p.path('M-10-4L-3-15 7-9Z','#dc773d')
+      },travel*.023)
+    }
     g.restore()
   }
 
@@ -152,10 +212,15 @@ export function createArchiveRenderer(photo: HTMLImageElement, actor: HTMLImageE
       g.globalCompositeOperation='source-over'
     }
     g.translate(pose.x,pose.y);g.scale(pose.size,pose.size)
-    for (let row=0;row<80;row+=4) {
-      const sway=2.7*Math.sin(t*2.7+row*.07)*smooth(25,77,row)
-      g.drawImage(actor,0,row,100,4,-31+sway,-16+row,100,4.2)
-    }
+    const pen=new Pen(g)
+    const sway=4*Math.sin(t*2.7)
+    pen.path('M-12 16Q-14 29-10 49L-2 53 1 32 7 50 18 51 14 14Z','#162949','#a0bafa',1.7)
+    pen.line('M-5 22L-22 8M12 18L23 27','#c2e3ff',7)
+    pen.rect(-13,3,27,26,pen.sky(6,25,'#dde7f2','#48689b'),6,'#90b7ff',2)
+    pen.rect(-17,-15,34,26,'#a3c9e8',10,'#eefbfc',2)
+    pen.rect(-15,-12,29,17,pen.sky(-11,20,'#355383','#0a1536'),6)
+    pen.text('W',0,0,12,'#81ebff')
+    pen.path('M10 9q23 4 38 '+sway+'l-12 12 10 6-34-8Z','#cf6442')
     g.restore()
     glow(g,palmX,palmY,22,'101,160,255',power*.87)
     glow(g,palmX,palmY,6,'226,249,255',power)
@@ -252,8 +317,14 @@ export function createArchiveRenderer(photo: HTMLImageElement, actor: HTMLImageE
       }
       const scale=.75+.10*smooth(.06,.75,age)+.085*smooth(.8,1.62,age)
       g.translate(globe.x-2*smooth(.4,1.6,age),globe.y);g.scale(scale,scale)
-      // Normal compositing preserves the reference's opaque rock silhouettes against its white-gold core.
+      // Normal compositing preserves opaque rock silhouettes against its white-gold core.
       g.globalAlpha=cloud;g.drawImage(impact,-plumeOrigin.x,-plumeOrigin.y)
+      g.save();g.rotate(-.57);g.scale(1,.53)
+      glow(g,-22,0,109,'255,117,20',.95)
+      glow(g,-36,0,61,'255,132,30',.78)
+      g.restore()
+      glow(g,0,-3,51,'255,240,153',.99)
+      glow(g,0,-3,29,'255,252,220',.95)
       g.restore()
     }
     if(age<.31){
@@ -301,7 +372,7 @@ export function createArchiveRenderer(photo: HTMLImageElement, actor: HTMLImageE
   }
 
   function opening(g: Context,t: number) {
-    g.save();g.drawImage(clean.canvas,1704,219,100,100)
+    g.save()
     g.save();g.clip(impactSky);g.lineCap='round';g.lineJoin='round'
     earth(g)
     meteor(g,t);blast(g,t)
@@ -309,7 +380,7 @@ export function createArchiveRenderer(photo: HTMLImageElement, actor: HTMLImageE
   }
 
   function debrisAndRepair(g: Context,t: number) {
-    g.save();g.drawImage(clean.canvas,1704,219,100,100)
+    g.save()
     g.save();g.clip(glass)
     debris(g,t)
     spall(g,t)

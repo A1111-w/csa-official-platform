@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PaintedScene from '@/art/PaintedScene.vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { dashboardMenu, showInWorkspace } from '@/config/menu'
@@ -55,6 +56,7 @@ async function retry(event: MouseEvent, navigate: (event: MouseEvent) => Promise
 </script>
 <template>
   <section class="status-scene" :data-state="kind" aria-labelledby="status-title">
+    <PaintedScene :name="kind==='forbidden'?'magnetic-veil':kind==='session'?'signal-array':'mirror-constellation'" class="status-art"/>
     <div class="status-content">
       <p class="status-code">{{ kind === 'forbidden' ? '403' : kind === 'session' ? '会话连接' : '404' }}</p>
       <h1 id="status-title">{{ title }}</h1>
@@ -95,20 +97,22 @@ async function retry(event: MouseEvent, navigate: (event: MouseEvent) => Promise
 </template>
 
 <style scoped>
+.status-art, .status-scene::before {position:absolute;inset:0;z-index:-2;object-position:var(--focus) center;}
+.status-scene::before {content:'';z-index:-1;background:var(--shade);pointer-events:none;}
 .status-scene {
   --star: #c2d0ff;
-  --scene: url('/brand/csa-mirror-constellation.webp');
+
   --focus: 72%;
   --shade: linear-gradient(90deg, #070c1eed, #070c1eae 36%, #070c1e24 65%, transparent 85%);
   display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
   position: relative; overflow: hidden; isolation: isolate;
   width: 100%; min-height: clamp(22rem, 44svh, 34rem);
   padding: 3rem max(clamp(1rem, 5vw, 5rem), calc((100% - 1360px) / 2));
-  background: var(--shade), var(--scene) var(--focus) center / cover no-repeat, #080d1d;
+  background:#080d1d;isolation:isolate;
   color: #f9f6f1;
 }
-.status-scene[data-state='forbidden'] { --star: #a1edca; --scene: url('/brand/csa-magnetic-veil.webp'); --focus: 75%; }
-.status-scene[data-state='session'] { --star: #8ce4de; --scene: url('/brand/csa-signal-array.webp'); --focus: 76%; }
+.status-scene[data-state='forbidden'] { --star: #a1edca;  --focus: 75%; }
+.status-scene[data-state='session'] { --star: #8ce4de;  --focus: 76%; }
 .status-code { color: var(--star); font: italic clamp(1.4rem, 3vw, 2.6rem)/1.15 Georgia, serif; }
 .status-content { z-index: 1; min-width: 0; }
 .status-content h1 { font-size: clamp(2.2rem, 4.5vw, 4.6rem); margin-block: .55rem 1.15rem; }

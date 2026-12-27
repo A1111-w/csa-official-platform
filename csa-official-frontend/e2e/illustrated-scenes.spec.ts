@@ -11,22 +11,16 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
 })
 
-async function decodeArtwork(layer: Locator, pseudo: string | null = null) {
-  const width = await layer.evaluate(async (el, pseudo) => {
-    if (el instanceof HTMLImageElement) {
-      await el.decode()
-      return el.naturalWidth
+async function decodeArtwork(layer: Locator) {
+  await expect.poll(()=>layer.evaluate(el=>{
+    if (el instanceof SVGElement) {
+      const bounds=el.getBoundingClientRect()
+      return bounds.width>1 && bounds.height>1 && !el.querySelector('image')
     }
-    const source = el instanceof SVGImageElement
-      ? el.href.baseVal
-      : getComputedStyle(el, pseudo).backgroundImage.match(/url\("([^"]+)"\)/)?.[1]
-    if (!source) throw new Error('The illustrated layer has no image source')
-    const img = new Image()
-    img.src = source
-    await img.decode()
-    return img.naturalWidth
-  }, pseudo)
-  expect(width).toBeGreaterThan(1)
+    if (!(el instanceof HTMLCanvasElement))return false
+    const ctx=el.getContext('2d')
+    return !!ctx && el.width>1 && ctx.getImageData(el.width/2,el.height/2,1,1).data[3]>0
+  })).toBe(true)
 }
 
 // Sample every layer at a shared time so staggered reflections keep their
@@ -52,15 +46,15 @@ test('a single flyby advances through the glass with dark space between panes', 
   await expect(flight).toHaveCount(1)
   await expect.poll(() => stage.evaluate(el => el.getAnimations({subtree:true}).length)).toBe(1)
   // Isolate the glass on a uniform plate for exact occlusion/loop readback. The
-  // theme tests below separately measure these same glints on the real photograph.
+  // theme tests below separately measure these same glints on the painted panels.
   await page.addStyleTag({content: `
-    .heading-copy, .atlas-backdrop, .mirror-photo { visibility: hidden !important }
+    .heading-copy, .atlas-backdrop, .mirror-photo, .stack-guide { visibility: hidden !important }
     .mirror-plate, .public-sky-heading { background: #181a25 !important }
     .heading-panorama::after { display: none }
   `})
   const glass = await stage.evaluate(el => {
     const rect = el.getBoundingClientRect()
-    const matrix = el.querySelector('svg')!.getScreenCTM()!
+    const matrix = el.querySelector<SVGSVGElement>('.mirror-optics')!.getScreenCTM()!
     return [...el.querySelectorAll<SVGPolygonElement>('.mirror-glass')].map(p => Array.from(p.points).map(point => {
       const q = point.matrixTransform(matrix)
       return [q.x - rect.left, q.y - rect.top]
@@ -120,7 +114,7 @@ test('a single flyby advances through the glass with dark space between panes', 
 })
 
 test('one sky from the home star map is visible behind the heading and member directory', async ({page}) => {
-  const sky = () => page.locator('.public-space .galactic-ribbon').evaluate(el => getComputedStyle(el).backgroundImage)
+  const sky = () => page.locator('.public-space .galactic-ribbon').getAttribute('data-scene')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   for (const [theme,width] of [['dark',1436],['light',390]] as const) {
     await page.setViewportSize({width,height:861})
@@ -128,7 +122,7 @@ test('one sky from the home star map is visible behind the heading and member di
     if (await page.locator('html').getAttribute('data-theme') !== theme)
       await page.getByRole('button',{name:/^切换(?:到)?.*模式$/}).click()
     const chartSky = await sky()
-    expect(chartSky).toContain(theme === 'dark' ? 'csa-observatory-sky' : 'day-alpine-observatory')
+    expect(chartSky).toContain(theme === 'dark' ? 'observatory-sky' : 'ring-horizon-dawn')
     await page.locator('.node-contributors a').click()
     const heading = page.locator('.public-sky-heading'), backdrop = page.locator('.atlas-backdrop')
     await expect(heading).toHaveAttribute('data-motif','network')
@@ -220,10 +214,10 @@ test('both mirror banks share a clock and their images continue forward after cr
 test('the archive window tells the impact and repair story while the public learning guide works', async ({page}) => {
   await page.route('**/api/sys/user/info', route => route.fulfill({json:{code:401,message:'请登录'}}))
   await page.goto('resources')
-  const scene=page.locator('.archive-scene'), canvas=scene.locator('canvas')
+  const scene=page.locator('.archive-scene'), canvas=scene.locator('.archive-window')
   await expect(scene).toHaveAttribute('data-playback','running')
   await expect(page.getByRole('heading',{name:'资源库',exact:true})).toBeVisible()
-  await decodeArtwork(scene.locator('img'))
+  await decodeArtwork(scene.locator('.archive-photo'))
   const sample=async (seconds:number,phase:string) => {
     await canvas.evaluate(async (node,t) => {
       const clock=node.getAnimations()[0]
@@ -284,7 +278,7 @@ test('the archive window tells the impact and repair story while the public lear
 
 test('the restored Earth retains its original limb through the entire camera handoff and loop', async ({page}) => {
   await page.goto('resources')
-  const scene=page.locator('.archive-scene'), canvas=scene.locator('canvas')
+  const scene=page.locator('.archive-scene'), canvas=scene.locator('.archive-window')
   await expect(scene).toHaveAttribute('data-playback','running')
   const frames=await canvas.evaluate(async node=>{
     const c=node as HTMLCanvasElement, g=c.getContext('2d')!
@@ -326,7 +320,7 @@ test('the archive frames both subjects on mobile and holds the repaired view for
     await expect(scene).toHaveAttribute('data-playback','still')
     await expect(scene).toHaveAttribute('data-phase','restored')
     const geometry=await scene.evaluate(el=>{
-      const view=el.getBoundingClientRect(),plate=el.querySelector('img')!.getBoundingClientRect()
+      const view=el.getBoundingClientRect(),plate=el.querySelector('.archive-photo')!.getBoundingClientRect()
       return {left:plate.x+1660/1920*plate.width,right:plate.x+1914/1920*plate.width,
         top:plate.y+145/685*plate.height,foot:plate.y+461/685*plate.height,handX:plate.x+1708/1920*plate.width,viewTop:view.y,viewBottom:view.bottom,
         clocks:el.getAnimations({subtree:true}).length}
@@ -452,7 +446,7 @@ test('the foreground dish tilts about its bearing while the observatory stays fi
   const stage = page.locator('.dish-scene')
   const ground = stage.locator('.dish-landscape')
   const dish = stage.locator('.dish-sweep')
-  await Promise.all([decodeArtwork(ground), decodeArtwork(dish.locator('image'))])
+  await Promise.all([decodeArtwork(ground), decodeArtwork(dish.locator('.reflector'))])
   const fixed = await ground.boundingBox()
   async function pose(phase: number) {
     await seekStage(stage, '.dish-sweep', phase)

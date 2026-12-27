@@ -1,20 +1,12 @@
 <script setup lang="ts">
+import PaintedScene from '@/art/PaintedScene.vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
 import { useAuthStore } from '@/store/useAuthStore'
-import { covers, emptyPage, memberPages, publicationError, website, type Action, type Cover, type MemberCard, type Mode, type PageContent, type Studio } from '@/services/member-pages'
+import { covers, emptyPage, memberPages, publicationError, website, type Action, type MemberCard, type Mode, type PageContent, type Studio } from '@/services/member-pages'
 import { inlineScripts, starterCss, starterHtml, starterJs } from './custom-page'
 import PageCanvas from './PageCanvas.vue'
 import { jumpToSection, useGalleryReturn } from './navigation'
-
-// Only this lazy route needs the 120px-high swatches. Fetch full artwork for the chosen cover only.
-const swatches = import.meta.glob<string>('/src/assets/cover-swatches/*.webp', {
-  eager: true, query: '?inline', import: 'default',
-})
-function swatch(theme: Cover) {
-  const [, name] = covers[theme] ?? covers.tide
-  return swatches['/src/assets/cover-swatches/' + name + '.webp']
-}
 
 const auth = useAuthStore()
 const returnToGallery = useGalleryReturn()
@@ -191,9 +183,26 @@ async function save(action: Action) {
 }
 
 let revealTimer = 0
+const pressedActions = new Set<number>()
 function cancelReveal() { window.clearTimeout(revealTimer) }
+function holdEditorAction(event: PointerEvent) {
+  cancelReveal()
+  if (event.target instanceof Element && event.target.closest('button, a')) {
+    pressedActions.add(event.pointerId)
+  }
+}
+function releaseEditorAction(event: PointerEvent) {
+  pressedActions.delete(event.pointerId)
+}
+function clearEditorActions() {
+  pressedActions.clear()
+  cancelReveal()
+}
 function showEditorField() {
   cancelReveal()
+  // A soft keyboard may keep resizing the viewport after a press starts.
+  // Let the native click focus the next control before adjusting the form.
+  if (pressedActions.size) return
   revealTimer = window.setTimeout(() => {
     const field = document.activeElement
     if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) ||
@@ -224,13 +233,19 @@ function preventLoss(event: BeforeUnloadEvent) {
 }
 onMounted(() => {
   window.addEventListener('beforeunload',preventLoss)
+  window.addEventListener('pointerup', releaseEditorAction, true)
+  window.addEventListener('pointercancel', releaseEditorAction, true)
+  window.addEventListener('blur', clearEditorActions)
   window.addEventListener('resize',showEditorField)
   window.visualViewport?.addEventListener('resize',showEditorField)
   void load()
 })
 onBeforeRouteLeave(() => !dirty.value || window.confirm('还有未保存的内容，确定离开编辑器吗？'))
 onBeforeUnmount(() => {
-  cancelReveal()
+  clearEditorActions()
+  window.removeEventListener('pointerup', releaseEditorAction, true)
+  window.removeEventListener('pointercancel', releaseEditorAction, true)
+  window.removeEventListener('blur', clearEditorActions)
   window.removeEventListener('beforeunload',preventLoss)
   window.removeEventListener('resize',showEditorField)
   window.visualViewport?.removeEventListener('resize',showEditorField)
@@ -250,7 +265,8 @@ onBeforeUnmount(() => {
       </div>
     </header>
     <div class="layout">
-      <div ref="editor" class="editor" @focusin="showEditorField" @wheel.passive="cancelReveal" @touchmove.passive="cancelReveal">
+      <div ref="editor" class="editor" @focusin="showEditorField" @pointerdown.capture="holdEditorAction"
+        @wheel.passive="cancelReveal" @touchmove.passive="cancelReveal">
         <div v-if="readError" role="alert" class="read-error">
           {{ error }}
           <button type="button" class="secondary" @click="load(true)">重新读取</button>
@@ -279,7 +295,7 @@ onBeforeUnmount(() => {
             <div class="covers" role="group" aria-label="挑选封面">
               <button v-for="([label],id) in covers" :key="id" type="button" :aria-label="label" :title="label"
                 :aria-pressed="draft.theme===id" @click="draft.theme=id">
-                <img :src="swatch(id)" alt="" />
+                <PaintedScene :name="covers[id][1]" />
                 <span v-if="draft.theme===id" aria-hidden="true">✓</span>
               </button>
             </div>
@@ -363,7 +379,7 @@ onBeforeUnmount(() => {
         <p v-if="hasCode && issue" role="alert" class="script-error">{{ issue }}</p>
         <p v-if="scriptsOff" class="script-note">仅在预览中停用。发布时会包含 JavaScript 栏的代码。</p>
         <div :class="{ narrow:compact }">
-          <PageCanvas v-if="!previewOpen" :key="run" :member="owner" :content="live" preview :preview-cover="swatch(live.theme)"
+          <PageCanvas v-if="!previewOpen" :key="run" :member="owner" :content="live" preview
             :scripts-off="scriptsOff" @issue="issue=$event" />
         </div>
         <a href="#page-editor" class="jump-back" @click="jumpToSection">↑ 返回编辑</a>
@@ -413,7 +429,7 @@ onBeforeUnmount(() => {
 .choose summary span { font-size:.85rem; color:var(--muted); margin-left:.5rem; }
 .covers { grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:.7rem; gap:.55rem; }
 .covers button { position:relative; width:100%; min-width:0; aspect-ratio:1.85; border:none; padding:0; overflow:hidden; background:var(--soft); }
-.covers img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:65% center; }
+.covers canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:65% center; }
 .covers button[aria-pressed=true] { outline:2px solid var(--accent); outline-offset:2px; }
 .covers span { position:absolute; color:#fff; background:#06302dc2; border-radius:50%; width:1.38rem; height:1.38rem; }
 .item,.publish { padding-top:1rem; border-top:1px solid var(--border); }

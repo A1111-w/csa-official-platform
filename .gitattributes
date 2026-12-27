@@ -1,0 +1,6 @@
+# Vue scope IDs and the versioned station files depend on exact source bytes.
+/csa-official-frontend/** text=auto eol=lf
+/orbit-home/** text=auto eol=lf
+/csa-official-frontend/**/*.woff2 binary
+/csa-official-frontend/**/*.mp3 binary
+/orbit-home/**/*.mp3 binary

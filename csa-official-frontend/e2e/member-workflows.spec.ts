@@ -123,7 +123,7 @@ test('素材选中后载入原图，设置切换保留未保存的草稿', async
 test('概览使用工作台插画，其他四个场景按偏好和可见性绘制', async ({ page }) => {
   const calls = await fixtures(page)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  const scene = page.locator('.scene-plane img')
+  const scene = page.locator('.scene-plane canvas')
   for (const path of ['/dashboard', '/dashboard/profile', '/dashboard/resources', '/dashboard/ai', '/dashboard/resume']) {
     await page.goto(path)
     const key = path.split('/')[2] || 'overview'
@@ -134,7 +134,7 @@ test('概览使用工作台插画，其他四个场景按偏好和可见性绘�
       await expect(page.locator('.workspace-atmosphere')).toBeHidden()
       continue
     }
-    await expect.poll(() => scene.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    await expect(scene).toHaveAttribute('data-drawn',key)
     await expect.poll(() => page.locator('.scene-spark').evaluate(el => getComputedStyle(el).animationPlayState)).toBe('running')
     const at = () => page.locator('.scene-spark').evaluate(el => ({
       time: el.getAnimations()[0]?.currentTime,

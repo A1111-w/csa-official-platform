@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
-import { coverImage, office, website, type MemberCard, type PageContent } from '@/services/member-pages'
+import PaintedScene from '@/art/PaintedScene.vue'
+import { computed, defineAsyncComponent, watch } from 'vue'
+import { coverScene, office, website, type MemberCard, type PageContent } from '@/services/member-pages'
 import { personalDocument } from './custom-page'
 
 const ScriptFrame=defineAsyncComponent(()=>import('./ScriptFrame.vue'))
-const props = defineProps<{ member: MemberCard, content: Partial<PageContent> | null, preview?: boolean, previewCover?: string, scriptsOff?:boolean }>()
+const props = defineProps<{ member: MemberCard, content: Partial<PageContent> | null, preview?: boolean, scriptsOff?:boolean }>()
 const emit = defineEmits<{ issue:[message:string] }>()
 const interactive=computed(()=>!props.scriptsOff && props.content?.mode==='custom' && !!props.content.js?.trim())
 watch(interactive,()=>emit('issue',''))
-const artwork = computed(() => coverImage(props.content?.theme))
-const backdropReady = ref(false)
-watch(artwork, () => { backdropReady.value = false })
+const artwork = computed(() => coverScene(props.content?.theme))
 const display = computed(() => props.content?.name?.trim() || props.member.name)
 const mode = computed(() => props.content?.mode || 'template')
 const blog = computed(() => website(props.content?.blogUrl))
@@ -32,9 +31,8 @@ const projects = computed(() => props.content?.projects?.filter(p => p.title.tri
     <p v-else class="code-empty">输入 HTML，或载入起始代码，开始设计整页。</p>
   </template>
   <article v-else class="folio">
-    <header class="portrait" :style="previewCover ? { backgroundImage: 'url(' + previewCover + ')' } : undefined">
-      <img :key="artwork" :src="artwork" alt="" class="backdrop"
-        :class="{ pending:previewCover && !backdropReady }" @load="backdropReady = true" />
+    <header class="portrait">
+      <PaintedScene :name="artwork" class="backdrop"/>
       <div class="byline">
         <p class="office"><span v-if="member.department">{{ member.department }}</span>{{ office(member) }}</p>
         <h1>{{ display }}</h1>

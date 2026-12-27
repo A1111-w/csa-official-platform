@@ -2,7 +2,14 @@ import { expect, test } from '@playwright/test'
 import { fixtures } from './route-fixtures'
 
 test('all migrated routes render without JavaScript errors or unhandled API requests', async ({ page }) => {
+  // This case navigates 28 documents and waits for network-idle on each.
+  test.setTimeout(120_000)
   const unexpected = await fixtures(page)
+  const bitmaps: string[] = []
+  page.on('request', req=>{
+    const path=new URL(req.url()).pathname
+    if (/^\/(?:csa\/)?(?:assets|brand)\/.*\.(?:webp|png|avif|jpg|jpeg|gif)$/i.test(path))bitmaps.push(path)
+  })
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   const publicMotifs: Record<string, string> = {
@@ -18,6 +25,7 @@ test('all migrated routes render without JavaScript errors or unhandled API requ
     await expect(page.locator('main [role="alert"]')).toHaveCount(0)
     expect(errors, path).toEqual([])
     expect(unexpected, path).toEqual([])
+    expect(bitmaps, path).toEqual([])
   }
 })
 

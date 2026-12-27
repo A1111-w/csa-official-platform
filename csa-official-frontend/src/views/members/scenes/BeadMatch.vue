@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { clamp, keyboardClick, useGesture } from './gesture'
 import type { SceneProps } from './index'
 
-defineProps<SceneProps>()
+const props=defineProps<SceneProps>()
 const rounds = [
   { up:[1,3,6,8,9], down:[2,4,5,7,11], goal:10 },
   { up:[1,2,4,7,13], down:[3,6,8,10,12], goal:15 },
@@ -40,6 +41,29 @@ const hint = computed(() => {
 
 function select(row:number, column:number) {
   selected.value[row] = column
+}
+const {grab}=useGesture(props)
+function slide(event:PointerEvent,j:number,i:number) {
+  const initial=selected.value[j]
+  const origin=event.currentTarget as Element
+  const rail=origin.parentElement as Element
+  const svg=rail instanceof SVGGraphicsElement ? rail : undefined
+  const panel=origin.closest('#play-space')?.querySelectorAll('.beads')[j]??rail
+  const keys=[...panel.querySelectorAll('button')]
+  const buttons=svg ? [] : keys.map(el=>el.getBoundingClientRect())
+  function choose(column:number) {
+    select(j,column)
+    if(document.activeElement!==keys[column])keys[column]?.focus({preventScroll:true})
+  }
+  grab(event,{
+    horizontal:true,
+    start:()=>choose(i),
+    move:({x})=>{
+      const distance=svg?(x+110)/55:(x-buttons[0].left-buttons[0].width/2)/(buttons[1].left-buttons[0].left)
+      choose(clamp(Math.round(distance),0,rails.value[j].length-1))
+    },
+    cancel:()=>select(j,initial),
+  },svg)
 }
 function reset() {
   selected.value = [0,rails.value[1].length-1]
@@ -98,7 +122,7 @@ function navigate(event:KeyboardEvent, row:number, column:number) {
         <rect x="-142" y="-3" width="284" height="6" fill="url(#bm-metal)"/>
         <path d="M-141-2H141" stroke="#ffe2ba" stroke-opacity=".7"/>
         <g v-for="(n,i) in row" :key="i" :transform="'translate('+(i*55-110)+' 0)'"
-          class="bm-remote" :class="{'bm-selected':selected[j]===i}" @click="select(j,i)">
+          class="scene-handle bm-remote" :class="{'bm-selected':selected[j]===i}" @pointerdown="slide($event,j,i)" @mousedown.prevent @click="keyboardClick($event) && select(j,i)">
           <rect x="-27" y="-24" width="54" height="48" fill="transparent"/>
           <circle cy="2" r="20" fill="#070318" opacity=".85"/>
           <circle v-if="selected[j]===i" r="22" fill="none" :stroke="solved?'#ffe686':'currentColor'" stroke-width="2"/>
@@ -109,6 +133,12 @@ function navigate(event:KeyboardEvent, row:number, column:number) {
           <path v-if="selected[j]===i" :d="j?'M-8 34H8L0 23Z':'M-8-34H8L0-23Z'" fill="currentColor" stroke="#fff" stroke-width="1.4"/>
         </g>
       </g>
+    </g>
+    <g v-if="active" class="scene-handle crank" @click="next">
+      <rect x="631" y="176" width="88" height="72" rx="16" fill="transparent"/>
+      <path d="M647 194H669L680 227H700" fill="none" stroke="#ffe4ad" stroke-width="8" stroke-linecap="round"/>
+      <rect x="673" y="212" width="45" height="31" rx="8" fill="#612340" stroke="#ffe7b4" stroke-width="2"/>
+      <path d="M683 227H706M697 218L706 227 697 236" fill="none" stroke="#ffe99c" stroke-width="3.5" stroke-linecap="round"/>
     </g>
     <g v-else>
       <path d="M364 167Q471 171 581 163" stroke="#fffca5" class="bm-shine"/>
@@ -135,11 +165,11 @@ function navigate(event:KeyboardEvent, row:number, column:number) {
     </div>
 
     <div class="bm-rails">
-      <p class="bm-guide">上下各选一颗，凑出目标数</p>
+      <p class="bm-guide">点选或划动算珠，点摇柄换一盘</p>
       <div v-for="(row,j) in rails" :key="j" role="group" :aria-label="j?'下排':'上排'" class="beads" :class="j?'bm-down':'bm-up'">
         <span class="bm-row-label" aria-hidden="true">{{ j?'下排':'上排' }}</span>
         <button v-for="(n,i) in row" :key="i" type="button" :aria-pressed="selected[j]===i"
-          @click="select(j,i)" @keydown="navigate($event,j,i)"><span>{{ n }}</span></button>
+          @pointerdown="slide($event,j,i)" @click="keyboardClick($event) && select(j,i)" @keydown="navigate($event,j,i)"><span>{{ n }}</span></button>
       </div>
     </div>
 

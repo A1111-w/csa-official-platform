@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useGesture, clamp } from './gesture'
 import type { SceneProps } from './index'
 
-defineProps<SceneProps>()
+const props=defineProps<SceneProps>()
 const bases = ['乌龙','牛奶','美式']
 const extras = ['桂花','薄荷','柠檬']
 const drinks = [
@@ -14,6 +15,23 @@ const base = ref(0)
 const extra = ref(0)
 const served = ref(false)
 const cup = computed(() => drinks[base.value][extra.value])
+const {grab}=useGesture(props)
+const carried=ref<{i:number,x:number,y:number}>()
+const ingredients=[...bases,...extras]
+function pour(event:PointerEvent,i:number) {
+  function choose() {
+    if(i<3)base.value=i
+    else extra.value=i-3
+    served.value=false
+    carried.value=undefined
+  }
+  grab(event,{
+    tap:choose,
+    move:({x,y})=>{carried.value={i,x:clamp(x,371,692),y:clamp(y,42,310)}},
+    release:({x,y})=>{ if(x>502&&x<626&&y>141&&y<241)choose();else carried.value=undefined },
+    cancel:()=>{carried.value=undefined},
+  })
+}
 </script>
 
 <template>
@@ -24,7 +42,43 @@ const cup = computed(() => drinks[base.value][extra.value])
     </g>
     <path v-for="i in 5" :key="i" :d="'M'+(493+i*9)+' 65q-9-14 2-22t-2-26'" fill="none" class="steam"
       stroke="#fff8cc" stroke-width="2" stroke-linecap="round" :style="{animationDelay:-i*.76+'s'}"/>
-    <g v-if="served" transform="translate(536 217) rotate(-6)">
+    <g v-if="active && !served">
+      <g class="scene-handle counter" transform="translate(560 194)" @click="served=true">
+        <path d="M26-14H50Q61 11 26 14" stroke="#ffeccc" stroke-width="9" fill="none"/>
+        <path d="M-34-25H34L26 27Q0 37-26 27Z" fill="#ff7d4d" stroke="#ffe8ad" stroke-width="3"/>
+        <ellipse cy="-25" rx="34" ry="9" :fill="['#b76629','#fff9ef','#73341f'][base]" stroke="#fff1c2" stroke-width="3"/>
+        <circle cx="16" cy="-25" r="7" :fill="['#ffca38','#8dcd62','#fff579'][extra]"/>
+        <text y="9" fill="#58211b" text-anchor="middle" font-size="16" font-weight="700">出杯</text>
+      </g>
+      <g v-for="(name,i) in ingredients" :key="i" :transform="'translate('+(378+i*60)+' 291)'" class="scene-handle drag ingredient" @pointerdown="pour($event,i)">
+        <rect x="-26" y="-27" width="52" height="57" rx="10" :fill="(i<3?base:extra+3)===i?'#ffdc70':'#fff7d8'" stroke="#78402a" stroke-width="1.6"/>
+        <g v-if="i<3">
+          <path d="M7-15H14Q21-7 8-5" stroke="#98532f" stroke-width="3" fill="none"/>
+          <path d="M-12-16H10L8 0H-10Z" fill="#fff5d4" stroke="#98532f" stroke-width="1.3"/>
+          <ellipse cy="-16" cx="-1" rx="11" ry="4" :fill="['#b16a1e','#fff','#52251b'][i]" stroke="#98532f" stroke-width="1.3"/>
+        </g>
+        <g v-else transform="translate(0 -10)">
+          <g v-if="i===3">
+            <ellipse v-for="n in 5" :key="n" :transform="'rotate('+n*72+')'" cy="-6" rx="5" ry="6" fill="#ffc84d" stroke="#b76120" stroke-width="1.2"/>
+            <circle r="4" fill="#fff7a9" stroke="#d0802d"/>
+          </g>
+          <g v-else-if="i===4">
+            <path d="M-1 8Q-18 6-14-9Q1-7-1 8Q-1-5 12-11Q18 6-1 8" fill="#4bb473" stroke="#13613a" stroke-width="1.5"/>
+            <path d="M-9-4L-1 8 9-5" stroke="#ffead2" fill="none"/>
+          </g>
+          <g v-else>
+            <circle r="11" fill="#ffbe34" stroke="#ab5514" stroke-width="1.4"/>
+            <path v-for="n in 4" :key="n" d="M-10 0H10" stroke="#fff9ab" stroke-width="1.6" :transform="'rotate('+n*45+')'"/>
+          </g>
+        </g>
+        <text y="19" fill="#542917" font-size="15" text-anchor="middle" font-weight="650">{{ name }}</text>
+      </g>
+      <g v-if="carried" :transform="'translate('+carried.x+' '+carried.y+')'">
+        <circle r="24" fill="#ffeaba" stroke="white" stroke-width="2"/>
+        <text y="5" fill="#683119" font-size="15" text-anchor="middle">{{ingredients[carried.i]}}</text>
+      </g>
+    </g>
+    <g v-if="active && served" class="scene-handle finished-cup" @click="served=false" transform="translate(536 217) rotate(-6)">
       <g class="order">
         <ellipse cy="60" rx="83" ry="12" fill="#32211c" opacity=".4"/>
         <path d="M42-29h27Q98 0 49 22H38" stroke="#653310" stroke-width="19" fill="none"/>
@@ -47,7 +101,7 @@ const cup = computed(() => drinks[base.value][extra.value])
     </g>
   </svg>
   <div v-if="active" class="instruments">
-    <p>今天我值班。挑个杯底，再加点喜欢的味道。</p>
+    <p>{{ served?'轻点杯子，再调一杯。':'点选或拖配料入杯，点杯子出杯。' }}</p>
     <div class="choices" role="group" aria-label="杯底">
       <button v-for="(name,i) in bases" :key="name" type="button" :aria-pressed="base===i" @click="base=i;served=false">{{ name }}</button>
     </div>
@@ -60,6 +114,8 @@ const cup = computed(() => drinks[base.value][extra.value])
 </template>
 
 <style scoped>
+.ingredient:hover rect { stroke:#fff4a0; stroke-width:2.5; }
+.counter:hover,.finished-cup:hover { filter:drop-shadow(0 0 5px #ffdd88b3); }
 .steam { animation:steam 3.8s ease-out infinite; opacity:0; stroke-dasharray:15 25; }
 .order { filter:drop-shadow(2px 8px 8px #28100b55); animation:serve .54s ease-out; }
 .confetti { opacity:0; animation:burst 1.3s ease-out; }

@@ -1,11 +1,18 @@
 <script setup lang="ts">
+import PortraitPlayer from '../desk/music/PortraitPlayer.vue'
+import Studio from './keepsakes/Studio.vue'
+import StudioJump from './keepsakes/StudioJump.vue'
+import { records } from './keepsakes'
+import { audioBus } from './keepsakes/context'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { office, type MemberCard, type MemberPage } from '@/services/member-pages'
 import { memberPath, storyFor } from './collection'
 import AsideChat from './AsideChat.vue'
 import ForgeWorkshop from './scenes/ForgeWorkshop.vue'
 import ForgeScene from './ForgeScene.vue'
-import hero from '@/assets/forge/dragon-swordsman.webp'
+import PaintedScene from '@/art/PaintedScene.vue'
+import RelicIcon from './RelicIcon.vue'
+import { useGesture } from './scenes/gesture'
 import license from '@/assets/forge/OFL.txt?url'
 
 defineProps<{ profile:MemberPage, next:MemberCard|null, copied:boolean }>()
@@ -56,6 +63,7 @@ const chestKey = 'csa-wang-chest-dismissed'
 const chest = ref(true)
 try { chest.value = sessionStorage.getItem(chestKey) !== '1' } catch { /* Storage is optional. */ }
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+const keepsake=ref<InstanceType<typeof Studio>>()
 const paused = ref(reduced.matches)
 const combo = ref(0)
 const blows = ref(0)
@@ -72,12 +80,24 @@ function showScroll(index: number) {
   skillIndex.value = index
   book.value?.showModal()
 }
-function slash() {
+const {grab}=useGesture()
+function sweep(e:PointerEvent) {
+  const area=e.currentTarget as HTMLElement
+  if(!(e.target instanceof Element)||e.target.closest('button,a,.chest,.identity,.tools'))return
+  const rect=(area.querySelector('.painting')??area).getBoundingClientRect()
+  if(e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom)return
+  const unit=(n:number)=>Math.max(0,Math.min(1,n))
+  const perform=(point:{x:number,y:number},origin:{x:number,y:number})=>{
+    slash({x:unit((point.x-rect.left)/rect.width),y:unit((point.y-rect.top)/rect.height),dir:point.x<origin.x?-1:1})
+  }
+  grab(e,{tap:perform,release:perform,horizontal:true})
+}
+function slash(point?:{x:number,y:number,dir:number}) {
   const now = performance.now()
   combo.value = now - lastHit < 2000 ? combo.value + 1 : 1
   lastHit = now
   blows.value++
-  scene.value?.strike(blows.value,equipped.value)
+  scene.value?.strike(blows.value,equipped.value,point)
   clearTimeout(resetTimer)
   resetTimer = setTimeout(() => { combo.value = 0 }, 2000)
 }
@@ -101,9 +121,9 @@ onBeforeUnmount(() => {
 
 <template>
   <article class="folio forge" :data-scene-playing="!paused || undefined" :class="{ still:paused }" data-pointer-effects-ignore>
-    <section class="stage">
+    <section class="stage" @pointerdown="sweep">
       <div class="painting" aria-hidden="true">
-        <img :src="hero" class="backdrop" alt="" width="1672" height="941" fetchpriority="high" />
+        <PaintedScene name="wang-yuwei" class="backdrop"/>
         <ForgeScene ref="scene" :paused="paused" />
         <div v-if="combo" :key="blows" class="damage">
           <b>BUG −1</b>
@@ -115,14 +135,16 @@ onBeforeUnmount(() => {
         <RouterLink class="return" to="/members" @click.capture="$emit('return', $event)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>成员主页
         </RouterLink>
+        <StudioJump :slug="story.slug" @click="keepsake?.visit()"/>
+        <PortraitPlayer :story="{slug:story.slug,record:records[story.slug]}" :bus="audioBus"/>
         <div class="tools">
           <button type="button" :aria-label="paused?'开启动效':'暂停动效'" :title="paused?'开启动效':'暂停动效'" @click="paused=!paused">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9" /><path v-if="paused" d="m10 8 6 4-6 4z" /><path v-else d="M10 9v6m4-6v6" />
             </svg>
           </button>
-          <button type="button" @click="$emit('share')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m-9 3 9-9m-9 1H5v13h13v-5" /></svg>{{ copied ? '链接已复制' : '分享主页' }}
+          <button class="send" type="button" :aria-label="copied?'链接已复制':'分享主页'" @click="$emit('share')">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m-9 3 9-9m-9 1H5v13h13v-5" /></svg><span class="share-title">{{ copied ? '链接已复制' : '分享主页' }}</span>
           </button>
         </div>
       </div>
@@ -135,17 +157,18 @@ onBeforeUnmount(() => {
           </div>
           <p class="slogan">{{ profile.content?.headline }}</p>
           <div class="commands">
-            <button type="button" class="attack" @click="slash">
+            <button type="button" class="attack" @click="slash()">
               <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 19 24 6l5-2-2 6-13 13zm-4-2 10 10M3 29l8-8M4 26l3 3" /></svg>
               一刀斩 BUG
             </button>
             <button type="button" class="visit" @click="showProjects">我的作品 <span aria-hidden="true">↓</span></button>
           </div>
+          <p class="duel-hint">轻点画面或横划出刀</p>
           <span class="sr-only" role="status">{{ combo ? '命中，' + combo + '连斩' : '' }}</span>
           <div class="skills" role="group" aria-label="技术秘籍">
             <button v-for="(item,i) in scrolls" :key="item.tech" type="button" class="skill" aria-haspopup="dialog"
               :aria-label="'查看 '+item.tech+' 技能'" @click="showScroll(i)">
-              <span :class="['icon','r'+i]"></span>{{ item.tech }}
+              <span :class="['icon','r'+i]"><RelicIcon :item="i"/></span>{{ item.tech }}
             </button>
             <button type="button" class="skill smith-open" aria-haspopup="dialog" :aria-label="equipped?'打开铸剑炉，已装备'+equipped.name:'打开铸剑炉'" @click="smith?.open()">
               <span class="icon sword" :style="{ '--rune':equipped?.hue ?? 36 }">
@@ -163,7 +186,7 @@ onBeforeUnmount(() => {
           <i aria-hidden="true" class="sparkle lock"></i>
           <button type="button" class="dismiss" aria-label="关闭宝箱" @click="toggleChest">×</button>
           <button ref="openLoot" type="button" class="offer" aria-haspopup="dialog" @click="showScroll(0)">
-            <span class="treasure" aria-hidden="true"></span>
+            <span class="treasure" aria-hidden="true"><RelicIcon :item="3"/></span>
             <span class="loot">
               <strong>开服宝箱</strong>
               <small>内含三卷技术秘籍</small>
@@ -172,13 +195,14 @@ onBeforeUnmount(() => {
           </button>
         </aside>
         <button v-else ref="reopen" type="button" class="restore" @click="toggleChest">
-          <span class="icon r3"></span>打开宝箱
+          <span class="icon r3"><RelicIcon :item="3"/></span>打开宝箱
         </button>
       </div>
       <div class="line" aria-hidden="true"><span></span></div>
     </section>
+    <Studio ref="keepsake" :slug="story.slug" :paused="paused"/>
     <div class="journal">
-      <section class="biography">
+      <section class="biography" id="about-me" tabindex="-1">
         <h2>江湖小传</h2>
         <div class="prose">
           <p v-for="line in story.about.split('\n')" :key="line">{{ line }}</p>
@@ -211,7 +235,7 @@ onBeforeUnmount(() => {
         <div class="chapters" role="group" aria-label="选择技术">
           <button v-for="(item,i) in scrolls" :key="item.tech" type="button"
             :aria-pressed="skillIndex===i" @click="skillIndex=i">
-            <span :class="['icon','r'+i]"></span>{{ item.tech }}
+            <span :class="['icon','r'+i]"><RelicIcon :item="i"/></span>{{ item.tech }}
           </button>
         </div>
         <div class="notes" aria-live="polite">

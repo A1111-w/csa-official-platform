@@ -55,7 +55,11 @@
 }
 .seal { writing-mode:vertical-rl; transform:rotate(10deg); border:2px solid #ffce86; border-radius:4px; padding:.23em .09em; color:#ffeac1; background:#a62214; font:400 clamp(1.2rem,1.95vw,2.15rem)/1 var(--brush); letter-spacing:.12em; box-shadow:0 0 0 2px #98210c,0 0 18px #f3702d6e; }
 .forge .slogan { font:500 clamp(1rem,1.34vw,1.55rem)/1.7 var(--serif); letter-spacing:.055em; text-shadow:0 1px 5px #000,0 2px 10px #000; }
-.commands { gap:clamp(1.1rem,2.2vw,2.3rem); margin:clamp(1.6rem,2.6vw,3.65rem) 0; }
+.commands { gap:clamp(1.1rem,2.2vw,2.3rem); margin:clamp(1.25rem,2vw,2.85rem) 0 0; }
+.forge .duel-hint {
+  margin:.66rem 0 1.45rem; color:#ffdf9e; font:500 .86rem/1.5 system-ui,sans-serif;
+  letter-spacing:.07em; text-shadow:0 1px 4px #000,0 1px 9px #041115;
+}
 .forge .attack,.forge .try {
   position:relative; isolation:isolate; display:inline-flex; align-items:center; justify-content:center;
   width:clamp(13.6rem,17vw,19.6rem); height:clamp(3.9rem,4.6vw,5.4rem); gap:.4em;
@@ -71,12 +75,18 @@
 .visit span { font-size:1.3rem; }
 .skills { gap:clamp(.5rem,1.25vw,1.55rem); margin-left:-.42rem; }
 .forge .skill { display:flex; flex-direction:column; align-items:center; gap:.65rem; min-width:clamp(4.7rem,6vw,7.4rem); font:600 .85rem/1.4 Georgia,serif; text-shadow:0 1px 6px #000; color:#ffedbf; }
-.icon,.treasure { display:block; aspect-ratio:1; background-image:url('@/assets/forge/relics.webp'); background-size:204% 204%; background-position:1% 1%; background-repeat:no-repeat; }
+.icon,.treasure { display:block; aspect-ratio:1; }
+.forge .icon svg.relic,.forge .treasure svg.relic { width:100%; height:100%; stroke:none; }
+.forge .icon {overflow:hidden}
+.stage { touch-action:pan-y pinch-zoom; }
+.battle { cursor:crosshair; }
+/* Empty space at the end of each line lies over the sword. Keep just text
+   and controls above it so swipes there reach the painting. */
+.identity { pointer-events:none; cursor:auto; }
+.identity :is(.office,.signature,.slogan,.duel-hint,button) { pointer-events:auto; }
+.identity :is(.office,.slogan,.duel-hint) { width:fit-content; }
 .icon { width:clamp(3.85rem,4.8vw,6.05rem); border:2px solid #f0c886; border-radius:12%; box-shadow:0 0 0 2px #5c361d,0 0 0 3px #c5914f,inset 0 0 8px #000,0 5px 18px #000b; transition:transform .2s ease-out; }
 .forge button:hover .icon { transform:translateY(-3px); }
-.icon.r1 { background-position:99% 1%; }
-.icon.r2 { background-position:1% 99%; }
-.icon.r3,.treasure { background-position:99% 99%; }
 .chest { position:absolute; right:0; bottom:9%; width:var(--card-width); padding:3px; border:1px solid #ffd487; background:#381009; box-shadow:0 0 0 3px #381507,0 0 25px #fb862247,0 9px 30px #0008; }
 .chest::before,.chest::after { content:""; position:absolute; display:block; width:10px; height:10px; border:2px solid #ffeca5; background:#aa270d; transform:rotate(45deg); box-shadow:0 0 8px #ffb31c; }
 .chest::before { left:-6px; top:-6px; }
@@ -234,7 +244,8 @@
   .forge .slogan { font-size:clamp(.83rem,3.6vw,1.08rem); text-wrap:balance; }
   .forge .office { font-size:.88rem; gap:.9rem; padding-left:0; text-shadow:0 0 7px #000,0 2px 5px #000; }
   .office::before,.office::after { display:none; }
-  .commands { justify-content:center; gap:1.2rem; margin:1.35rem 0 1.55rem; }
+  .commands { justify-content:center; gap:1.2rem; margin:1.05rem 0 0; }
+  .forge .duel-hint { font-size:.81rem; margin:.48rem 0 1rem; }
   .forge .attack { width:clamp(10rem,48vw,14rem); height:3.48rem; font-size:1.02rem; }
   .forge .visit { gap:.4rem; font-size:.98rem; }
   .skills { justify-content:space-evenly; width:min(100%,22rem); margin:0; }

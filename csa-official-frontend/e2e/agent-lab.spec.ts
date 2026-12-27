@@ -10,7 +10,7 @@ async function prepare(context: BrowserContext, page: Page, level = 3) {
   const doc = { id: 'doc-1', title: 'Java 学习路径', source: '演示资料', minRoleLevel: 1, chunkCount: 1 }
   await page.route('**/api/**', async route => {
     const request = route.request()
-    const path = new URL(request.url()).pathname
+    const path = new URL(request.url()).pathname.replace(/^\/csa(?=\/api\/)/, '')
     if (request.method() === 'POST') writes.push({ path, csrf: request.headers()['x-csrf-token'], body: request.postDataJSON() })
     let data: unknown
     if (path === '/api/sys/user/info') data = { id: 7, username: 'lab-user', roleLevel: level, realName: '实验室用户', avatar: null, email: null, phone: null, contact: null, positionType: null, balance: null, college: null, className: null, studentId: null }
@@ -34,7 +34,7 @@ async function prepare(context: BrowserContext, page: Page, level = 3) {
 
 test('member can inspect a grounded answer without management controls; writes carry CSRF', async ({ context, page }) => {
   const writes = await prepare(context, page, 1)
-  await page.goto('/dashboard/ai')
+  await page.goto('./dashboard/ai')
   await expect(page.getByRole('heading', { name: 'Agent 实验室' })).toBeVisible()
   await page.getByLabel('今天想了解什么？').fill('Java 怎么学？')
   await page.getByRole('button', { name: '发送问题' }).click()
@@ -64,31 +64,28 @@ test('本机回答提供站内入口，会员看不到管理操作，问答页�
     id:'example',answer:'从成员主页寻找伙伴。',model,mode:'live',citations:[],durationMs:8540,promptTokens:18,completionTokens:6,
     steps:['search_competitions','workspace_guide','model'].map(name=>({name,status:'success',durationMs:10,detail:'已完成'})),
   }}}))
-  await page.goto('/dashboard/ai')
+  await page.goto('./dashboard/ai')
+  const base = new URL('../', page.url()).pathname
   await expect(page.locator('.assistant-mode')).toContainText(model)
-  await page.evaluate(()=>{
-    const guide=document.createElement('div')
-    guide.className='stack-guide'
-    guide.innerHTML='<button aria-controls="stack-chat" aria-expanded="false">打开</button>'
-    document.body.append(guide)
-  })
-  await expect(page.locator('.stack-guide')).toBeHidden()
+  const launcher = page.locator('.stack-guide button[aria-controls="stack-chat"]')
+  await expect(launcher).toHaveCount(1)
+  await expect(launcher).toBeHidden()
   await page.locator('#agent-question').fill('如何找比赛和队友，在哪里审核简历和投票？')
   await page.locator('.ask-submit button').click()
   await expect(page.locator('.assistant-links a')).toHaveCount(2)
-  await expect(page.locator('.assistant-links a').first()).toHaveAttribute('href','/competitions')
-  await expect(page.locator('.assistant-links a').last()).toHaveAttribute('href','/members')
+  await expect(page.locator('.assistant-links a').first()).toHaveAttribute('href',base + 'competitions')
+  await expect(page.locator('.assistant-links a').last()).toHaveAttribute('href',base + 'members')
   await expect(page.locator('.result-notes')).not.toContainText('参考来源（0）')
   await page.locator('#agent-question').fill('怎么搭建个人主页？')
   await page.locator('.ask-submit button').click()
-  await expect(page.locator('.assistant-links a').last()).toHaveAttribute('href','/members/studio')
+  await expect(page.locator('.assistant-links a').last()).toHaveAttribute('href',base + 'members/studio')
   await page.locator('.assistant-links a').first().click()
-  await expect(page.locator('.stack-guide')).toBeVisible()
+  await expect(launcher).toBeVisible()
 })
 
 test('minister validates JSON, evaluates a real document annotation, and downloads the N/A report', async ({ context, page }) => {
   const writes = await prepare(context, page)
-  await page.goto('/dashboard/ai')
+  await page.goto('./dashboard/ai')
   await page.getByRole('tab', { name: '评测' }).click()
   const input = page.getByLabel('评测数据集 JSON')
   await input.fill('not json')

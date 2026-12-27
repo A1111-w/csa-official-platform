@@ -78,7 +78,9 @@ function animate(now: number) {
 }
 
 function isControl(target: EventTarget | null) {
-  return target instanceof Element && Boolean(target.closest(ignore))
+  // The focusable panorama is part of the sky. Keep the original seven
+  // rays and tap ripple when the same gesture also replays an illustration.
+  return target instanceof Element && !target.closest('[data-sky-cue]') && Boolean(target.closest(ignore))
 }
 
 function movedBeyondTap(event: PointerEvent, origin: { x: number; y: number }) {
@@ -159,7 +161,8 @@ onMounted(() => {
   window.addEventListener('resize', resize, options)
   window.addEventListener('blur', stop, { signal: listeners.signal })
   document.addEventListener('visibilitychange', stop, options)
-  motion?.addEventListener('change', stop, options)
+  // A change notification can arrive just after the first new tap on resume.
+  motion?.addEventListener('change', () => { if (motion.matches) stop() }, options)
 })
 
 onUnmounted(() => {

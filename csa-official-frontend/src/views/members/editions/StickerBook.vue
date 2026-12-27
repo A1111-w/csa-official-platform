@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import PaintedScene from '@/art/PaintedScene.vue'
 defineProps<{cover?:boolean}>()
 </script>
 
 <template>
   <div v-if="cover" class="cover sticker">
     <div class="snap">
-      <div class="snap-frame"><span class="tape" aria-hidden="true"></span><slot name="actor" />
+      <div class="snap-frame"><PaintedScene class="jacket" name="chen-yingxue"/><span class="tape" aria-hidden="true"></span><slot name="actor" />
         <div class="snap-line" aria-hidden="true">Yingxue <span>♥</span> &amp; Miao</div>
       </div>
       <svg class="doodle" aria-hidden="true" viewBox="0 0 120 130" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
@@ -37,7 +38,7 @@ defineProps<{cover?:boolean}>()
 .cover.sticker .snap { position:relative; rotate:-7deg; }
 .cover.sticker .snap-frame { position:relative; background:#fffef9; padding:3.4%; box-shadow:1px 2px 4px #733d6850,0 20px 40px #66256128; border-radius:.19rem; }
 .cover.sticker .snap-frame::before { content:""; position:absolute; z-index:-1; inset:1% 0 3%; rotate:12deg; background:#fff7d6; box-shadow:0 5px 10px #66324a30; }
-.cover.sticker .snap-frame::after { content:""; position:absolute; inset:3.4% 3.4% 15%; background:linear-gradient(135deg,#f6c9f831,#f2cbef7d),url('/src/assets/portraits/chen-yingxue-720.webp') right center/cover; }
+.cover.sticker .snap-frame::after { content:""; position:absolute; inset:3.4% 3.4% 15%; background:linear-gradient(135deg,#f6c9f831,#f2cbef7d); }
 .cover.sticker .tape,.journal.sticker .memo::before { content:""; position:absolute; top:0; left:32%; width:37%; height:3.55cqw; translate:0 -50%; z-index:3; rotate:6deg; background:repeating-linear-gradient(45deg,#ff7ea7cb 0 8px,#ffb2c8d6 8px 16px); clip-path:polygon(0 0,100% 0,98% 28%,100% 60%,98% 80%,100% 100%,0 100%,2% 76%,0 55%,2% 30%); }
 .cover.sticker .actor-hit { aspect-ratio:1; height:auto; z-index:2; }
 .cover.sticker .companion { scale:1.1; rotate:3deg; }
@@ -81,4 +82,5 @@ defineProps<{cover?:boolean}>()
   .journal.sticker { grid-template-columns:1fr; }
   .journal.sticker .checks { grid-area:auto; }
 }
+.cover.sticker .snap-frame > .jacket { position:absolute; inset:3.4% 3.4% 15%; height:81.6%; width:93.2%; object-position:right center; }
 </style>

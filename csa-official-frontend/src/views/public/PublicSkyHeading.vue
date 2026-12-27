@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import PaintedScene from '@/art/PaintedScene.vue'
+import { keyboardBurst, pointerPreferences } from '@/lib/pointer-preferences'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import PublicSpaceBackdrop from './PublicSpaceBackdrop.vue'
 import MirrorScene from './scenes/MirrorScene.vue'
 import CometScene from './scenes/CometScene.vue'
@@ -18,6 +20,32 @@ let frame = 0
 const visible = ref(true)
 let elapsed = 0
 let previous = 0
+const panorama=ref<{ replay:()=>void }>()
+const prompts:Record<Motif,string>={
+  circuit:'向天线发送信号', network:'让流星划过镜面', meteors:'发射一颗彗星', layers:'重放星球重组', shield:'点亮护盾',
+}
+let flash: Animation | undefined
+function cancelFlash() {
+  flash?.cancel()
+  flash = undefined
+}
+watch(() => pointerPreferences.value.burst, enabled => {
+  if (!enabled) cancelFlash()
+})
+function activate(event:MouseEvent) {
+  if(!visible.value||!pointerPreferences.value.burst||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  if(!event.detail && event.currentTarget instanceof Element) {
+    const box=event.currentTarget.getBoundingClientRect()
+    keyboardBurst.value={x:box.right-box.width*.24,y:box.top+box.height*.45}
+  }
+  panorama.value?.replay()
+  if(art.value){
+    elapsed=0
+    cancelFlash()
+    flash = art.value.animate([{filter:'brightness(1)'},{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:700})
+  }
+}
+
 let preference: MediaQueryList | undefined
 let observer: IntersectionObserver | undefined
 
@@ -82,6 +110,7 @@ function synchronize() {
   if (frame) cancelAnimationFrame(frame)
   frame = 0
   previous = 0
+  if (!visible.value || preference?.matches) cancelFlash()
   if (!ctx || !visible.value) return
   draw()
   if (!preference?.matches) frame = requestAnimationFrame(tick)
@@ -101,6 +130,7 @@ onMounted(() => {
   synchronize()
 })
 onUnmounted(() => {
+  cancelFlash()
   if (frame) cancelAnimationFrame(frame)
   observer?.disconnect()
   preference?.removeEventListener('change', synchronize)
@@ -111,26 +141,55 @@ onUnmounted(() => {
 <template>
   <header ref="heading" class="public-sky-heading" :data-motif="motif" :data-visible="visible">
     <div class="heading-panorama" :aria-hidden="motif === 'layers' ? undefined : true">
-      <MirrorScene v-if="motif === 'network'" :active="visible" />
-      <CometScene v-else-if="motif === 'meteors'" :active="visible" />
-      <DishScene v-else-if="motif === 'circuit'" />
-      <ArchiveScene v-else-if="motif === 'layers'" :active="visible" />
+      <MirrorScene ref="panorama" v-if="motif === 'network'" :active="visible" />
+      <CometScene ref="panorama" v-else-if="motif === 'meteors'" :active="visible" />
+      <DishScene ref="panorama" v-else-if="motif === 'circuit'" />
+      <ArchiveScene ref="panorama" v-else-if="motif === 'layers'" :active="visible" />
+      <PaintedScene v-else class="arctic-sky" name="magnetic-veil"/>
     </div>
     <div class="heading-inner">
       <div class="heading-copy">
-        <h1>{{ title }}</h1>
-        <p>{{ description }}</p>
+        <h1><span>{{ title }}</span></h1>
+        <p><span>{{ description }}</span></p>
         <slot />
       </div>
       <div v-if="motif === 'shield'" class="heading-art" aria-hidden="true">
         <canvas ref="art" width="600" height="300"></canvas>
       </div>
     </div>
+    <button v-if="pointerPreferences.burst" type="button" class="sky-cue" data-sky-cue :aria-label="prompts[motif]" @click="activate">
+      <span>{{ prompts[motif] }} ↻</span>
+    </button>
   </header>
   <PublicSpaceBackdrop class="atlas-backdrop" :class="{ 'atlas-from-heading': motif === 'network' }" />
 </template>
 
 <style scoped>
+.public-sky-heading .sky-cue {
+  position:absolute;inset:10% 2% 21% auto;width:37%;min-height:44px;background:none;border:none;
+  color:#e0f9f1;padding:0;cursor:pointer;box-shadow:none;border-radius:16px;touch-action:manipulation;
+  display:flex;justify-content:flex-end;align-items:flex-end;
+  -webkit-tap-highlight-color: transparent;
+}
+.public-sky-heading .sky-cue span {
+  background:#101d2de6;color:white;border:1px solid #cde3eb47;letter-spacing:.03em;
+  border-radius:2rem;font-size:13px;padding:6px 13px;opacity:0;transition:opacity .17s;
+}
+.public-sky-heading .sky-cue:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+.public-sky-heading .sky-cue:focus-visible span {opacity:1}
+@media(hover:hover){.public-sky-heading .sky-cue:hover span{opacity:1}}
+@media(max-width:620px){
+  .public-sky-heading .sky-cue {inset:3% 2% auto auto;height:32%;width:56%}
+}
+/* The comet starts at the leftmost gate. The mirror bank runs the
+   width of the panorama on phones. Keep actual heading text above it. */
+.public-sky-heading:is([data-motif=meteors],[data-motif=network]) .sky-cue {
+  inset:1% 0 auto; width:100%; height:90%; padding-right:3%;
+}
+.public-sky-heading .sky-cue span{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.public-sky-heading .sky-cue{display:none}}
+
+.arctic-sky {position:absolute;inset:0;object-position:76% center;}
 .public-sky-heading {
   --glow: #72d0c0;
   --heading-ink: #fbf7eb;
@@ -157,7 +216,7 @@ onUnmounted(() => {
   content: '';
 }
 .heading-panorama::before {
-  background: var(--scene) var(--position) / cover no-repeat;
+  background:transparent;
   transform: scale(1.035);
 }
 .public-sky-heading:is([data-motif='network'], [data-motif='meteors'], [data-motif='circuit'], [data-motif='layers']) .heading-panorama::before { content: none; }
@@ -194,7 +253,7 @@ onUnmounted(() => {
   background: linear-gradient(93deg, #eaf0f3f5 5%, #e7eff1e0 31%, #e2eaf369 56%, #dce7f00c 79%);
 }
 .public-sky-heading[data-motif='shield'] {
-  --scene: url('/brand/csa-magnetic-veil.webp');
+
   --glow: #aeebcc;
   --position: 55% 49%;
   --mobile-position: 74% 44%;
@@ -211,7 +270,8 @@ onUnmounted(() => {
   min-height: clamp(16rem, 24vw, 23rem);
   padding-block: clamp(1.7rem, 4vw, 3rem) clamp(3.7rem, 6vw, 6rem);
 }
-.heading-copy { position: relative; z-index: 1; max-width: 42rem; }
+.heading-copy { position: relative; z-index: 1; max-width: 42rem; pointer-events:none; }
+.heading-copy > :is(h1,p) > span, .heading-copy :slotted(*) { pointer-events:auto; }
 .heading-copy h1 { color: var(--heading-ink); font-size: clamp(2.45rem, 4.5vw, 5rem); letter-spacing: -.048em; line-height: 1.18; }
 .heading-copy p { margin-top: .85rem; max-width: 37em; color: var(--heading-copy); font-size: clamp(.95rem, 1.25vw, 1.16rem); }
 .heading-copy :slotted(p) { margin-top: 1rem; font-size: .85rem; color: var(--heading-note); }

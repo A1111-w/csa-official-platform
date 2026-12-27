@@ -1,25 +1,30 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { covers, emptyPage, office, publicationError, website } from '@/services/member-pages'
+import { coverNames,preset } from '@/art/preset'
+import { registrations } from '@/art/scenes'
+import { coverScene,covers, emptyPage, office, publicationError, website } from '@/services/member-pages'
 import { collection, directoryCards, memberPath, storyFor } from './collection'
 import { personalDocument } from './custom-page'
 
 describe('personal sites', () => {
   it('pairs each cover with its own studio-sized swatch', () => {
-    const images = import.meta.glob('/src/assets/cover-swatches/*.webp')
-    const expected = Object.values(covers).map(([, name]) => '/src/assets/cover-swatches/' + name + '.webp')
-    expect(Object.keys(images).sort()).toEqual(expected.sort())
+    const codes=Object.keys(covers).map(id=>coverScene(id as keyof typeof covers))
+    expect(new Set(codes).size).toBe(12)
+    for (const code of codes) {
+      expect(coverNames).toContain(code)
+      expect(preset('/brand/csa-'+code+'.webp')).toBe(code)
+      expect(preset('/csa/brand/csa-'+code+'.webp')).toBe(code)
+    }
+    expect(preset('/files/challenge.webp')).toBeUndefined()
+    expect(preset('https://example.org/brand/csa-signal-array.webp')).toBeUndefined()
   })
   it('keeps every public story distinct and only associates artwork with signed directory entries', () => {
-    const images = import.meta.glob('/src/assets/portraits/*.webp')
     const signed = collection.map(p => storyFor(p.member.id)!)
     for (const field of ['slug', 'headline', 'chapter', 'about', 'invitation'] as const) {
       expect(new Set(signed.map(s => s[field])).size).toBe(collection.length)
     }
     for (const story of signed) {
-      const stem = story.slug === 'wang-yuwei' ? 'dragon-swordsman' : story.slug
-      expect(images['/src/assets/portraits/' + stem + '-720.webp']).toBeDefined()
-      if (story.slug !== 'wang-yuwei') expect(images['/src/assets/portraits/' + stem + '-1680.webp']).toBeDefined()
+      expect(registrations).toContain(story.slug)
       expect(story.about.split('\n').length).toBeGreaterThanOrEqual(3)
       expect(story.projects.length).toBeGreaterThan(0)
       for (const { url } of story.projects) expect(url).toMatch(/^\/(?:$|resources\?category=|competitions(?:$|\?event=-\d+$))/)
