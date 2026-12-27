@@ -1,0 +1,36 @@
+.station canvas,.station-pads {position:absolute;inset:0;display:block;width:100%;height:100%}
+.station canvas {image-rendering:pixelated;pointer-events:none}
+.scene.standby .station i {opacity:0;visibility:hidden}
+.station-pads {pointer-events:none;z-index:1}
+.station-pad {
+  appearance:none;position:absolute;translate:-50% -50%;border:0;background:transparent;
+  padding:0;min-height:34px;min-width:34px;color:inherit;border-radius:40%;
+  pointer-events:auto;cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent
+}
+.station-pad[data-part="dish"] {cursor:grab}
+.station-pad[data-part="dish"]:active {cursor:grabbing}
+.station-pad:focus-visible {outline:2px dashed #a6ffda;outline-offset:3px}
+.station-pad::before {
+  content:""; position:absolute; inset:12%; border-radius:45%;
+  background:radial-gradient(ellipse,#aaffd946,transparent 70%);opacity:0
+}
+.station-pad:focus-visible::before,.station-pad:active::before {opacity:1}
+.station-pad::after,.station-hint {
+  position:absolute;white-space:nowrap;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600;
+  line-height:1.5;background:#0e202bf2;border:1px solid #569890;color:#cdffe2;pointer-events:none;
+}
+.station-pad::after {content:attr(data-label);left:50%;bottom:95%;translate:-50% 0;opacity:0}
+.station-pad:focus-visible::after {opacity:1}
+.station-pad[data-part="tower"]::after {top:70%;bottom:auto}
+@media(hover:hover){.station-pad:hover::before,.station-pad:hover::after{opacity:1}}
+.station-hint {bottom:2%;left:63%;translate:-50% 0;z-index:4}
+.station-hint[hidden] {display:none}
+.project-preview .cover {aspect-ratio:1440 / 520;}
+@media(max-width:620px){
+  .station-hint {font-size:12px}
+  .station-pad[data-part="tower"] {min-width:24px}
+}
+
+.station-tip{position:absolute;bottom:8%;left:32%;white-space:nowrap;translate:-50% 0;color:#a9c7c2;font-size:12px;letter-spacing:.05em;pointer-events:none}
+.scene.touched .station-tip {display:none}
+@media(max-width:720px){.station-tip{left:56%;bottom:0;font-size:11px}}

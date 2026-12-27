@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091018">
+  <meta name="description" content="a111 的个人轨道站，记录校园协作、后端开发与 AI 应用项目。">
+  <title>a111 · 个人轨道站</title>
+  <link rel="stylesheet" href="/style.css?v=ffecbc9e75ba">
+  <link rel="stylesheet" href="/assets/profile.css?v=4fe77944dacb">
+  <link rel="stylesheet" href="/assets/sky-radio/player-36d24b92a976.css">
+  <script defer src="/assets/sky-radio/player-314c5db6aeb1.js"></script>
+  <link rel="stylesheet" href="/station.css">
+  <script defer src="/station.js"></script>
+  <script defer src="/previews.js"></script>
+  <script defer src="/site.js"></script>
+  <style>
+    .topbar .career-entry, .intro .career-entry { color:var(--mint);gap:5px;white-space:nowrap }
+    .career-entry svg { width:14px;height:14px;transition:transform .18s }
+    .career-entry:hover svg { transform:translate(2px,-2px) }
+    .intro .career-entry { display:none }
+    @media(max-width:1020px) {
+      .topbar .career-entry { display:none }
+      .intro .career-entry { display:inline-flex;align-items:center;letter-spacing:0;font:600 .84rem/1.35 var(--sans);margin-block:-12px;padding-block:12px }
+      .intro .career-entry::before { content:"";height:13px;width:1px;background:#405960;margin-right:6px }
+      .intro .eyebrow { flex-wrap:wrap;row-gap:9px }
+    }
+    @media(max-width:370px) {
+      .intro .career-entry {font-size:.76rem}
+      .intro .eyebrow {column-gap:8px}
+    }
+    .intro h1 strong { width:min(88%,392px) }
+    .intro .wordmark { width:86% }
+    .intro .lead { text-wrap:balance }
+    @media (max-width:760px) { .intro h1 strong { width:min(75%,310px) } }
+  </style>
+</head>
+<body class="orbit-page">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="topbar">
+    <div class="frame nav-frame">
+      <a class="brand" href="#main" aria-label="a111 首页">
+        <span class="mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor">
+          <path d="M11 1h4v6h2v2h2v2h6v4h-6v2h-2v2h-2v6h-4v-6H9v-2H7v-2H1v-4h6V9h2V7h2zM4 4h3v3H4zm15 0h3v3h-3zM4 19h3v3H4zm15 0h3v3h-3z"/>
+          <path fill="var(--mint)" d="M11 11h4v4h-4z"/>
+        </svg></span>
+        <span>a111<span class="mint">.</span></span>
+        <span class="station-name">个人轨道站</span>
+      </a>
+      <nav aria-label="主导航">
+        <a href="#projects">作品</a><a href="/tools/">工具</a><a class="career-entry" href="/career/">求职主页<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3 M3 3h10v10"/></svg></a>
+        <a class="github" href="https://github.com/A1111-w" target="_blank" rel="noopener">GitHub
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3 M3 3h10v10"/></svg>
+        </a>
+      </nav>
+      <div class="radio" id="radio" hidden>
+          <button class="listen" id="listen" type="button" aria-label="播放背景音乐"><svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16" fill="currentColor"><path class="start-icon" d="M3 1l11 7-11 7z"/><path class="stop-icon" d="M3 2h4v12H3zm7 0h3v12h-3z"/></svg>
+            <span class="track">玻璃海</span>
+            <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          </button>
+          <button type="button" class="mixer" aria-label="曲目与音量" aria-controls="volume-panel" aria-expanded="false" title="曲目与音量">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h15M3 10h9M3 15h6m8 2V9l5-1.5"/><ellipse cx="14" cy="17.7" rx="3" ry="2.4"/></svg>
+          </button>
+          <section class="volume-panel" id="volume-panel" aria-label="轨道站歌单" hidden>
+            <div class="radio-header"><b>轨道站歌单</b><span class="radio-index"></span>
+              <button type="button" class="radio-close" aria-label="关闭歌单"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4l12 12M16 4 4 16"/></svg></button>
+            </div>
+            <div class="radio-summary">
+              <div class="radio-meta"><span class="radio-current" aria-live="polite"></span><span class="play-time"></span></div>
+              <input class="radio-seek" type="range" min="0" max="1000" value="0" step="1" aria-label="播放进度" disabled>
+              <div class="radio-transport">
+                <button type="button" class="radio-skip radio-previous" aria-label="上一首" title="上一首"><svg style="transform:rotate(180deg)" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3 4l10 6-10 6zM14 4h2v12h-2z"/></svg></button>
+                <button type="button" class="radio-play" aria-label="播放当前曲目"><svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16" fill="currentColor"><path class="start-icon" d="M3 1l11 7-11 7z"/><path class="stop-icon" d="M3 2h4v12H3zm7 0h3v12h-3z"/></svg></button>
+                <button type="button" class="radio-skip radio-next" aria-label="下一首" title="下一首"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3 4l10 6-10 6zM14 4h2v12h-2z"/></svg></button>
+                <button type="button" class="radio-repeat" aria-pressed="false" title="切换循环模式">列表循环</button>
+              </div>
+            </div>
+            <label class="radio-volume" for="level">音乐音量<input type="range" id="level" min="0" max="100" step="1" value="24"><output for="level">24%</output></label>
+            <p class="radio-device" hidden>请使用设备音量键调节。</p>
+            <p class="radio-hint" role="status" hidden></p>
+            <ol class="radio-list" aria-label="选择曲目"><li><button type="button" class="radio-row" aria-label="播放《玻璃海》"><span class="radio-num">01</span><span>玻璃海</span><time class="radio-track-time">1:07</time></button></li><li><button type="button" class="radio-row" aria-label="播放《浮岛夜航》"><span class="radio-num">02</span><span>浮岛夜航</span><time class="radio-track-time">1:12</time></button></li><li><button type="button" class="radio-row" aria-label="播放《天文台的早晨》"><span class="radio-num">03</span><span>天文台的早晨</span><time class="radio-track-time">1:06</time></button></li><li><button type="button" class="radio-row" aria-label="播放《迎风》"><span class="radio-num">04</span><span>迎风</span><time class="radio-track-time">1:10</time></button></li><li><button type="button" class="radio-row" aria-label="播放《相聚时分》"><span class="radio-num">05</span><span>相聚时分</span><time class="radio-track-time">1:18</time></button></li><li><button type="button" class="radio-row" aria-label="播放《沿着星轨》"><span class="radio-num">06</span><span>沿着星轨</span><time class="radio-track-time">1:16</time></button></li><li><button type="button" class="radio-row" aria-label="播放《窗边自习》"><span class="radio-num">07</span><span>窗边自习</span><time class="radio-track-time">0:52</time></button></li><li><button type="button" class="radio-row" aria-label="播放《灯火相连》"><span class="radio-num">08</span><span>灯火相连</span><time class="radio-track-time">1:13</time></button></li><li><button type="button" class="radio-row" aria-label="播放《初见》"><span class="radio-num">09</span><span>初见</span><time class="radio-track-time">1:10</time></button></li></ol>
+          </section>
+          <audio id="bgm" preload="none"></audio>
+          <script class="radio-catalog" type="application/json">{"id":"station","volume":24,"tracks":[{"id":"tide","title":"玻璃海","src":"/assets/sky-radio/tide-a3ac1a273878.mp3","seconds":66.6},{"id":"island","title":"浮岛夜航","src":"/assets/floating-island-32a6d8450475.mp3","seconds":72},{"id":"home","title":"天文台的早晨","src":"/assets/sky-radio/home-e0052a670335.mp3","seconds":65.95},{"id":"competitions","title":"迎风","src":"/assets/sky-radio/competitions-02cbf091bad8.mp3","seconds":70.1},{"id":"members","title":"相聚时分","src":"/assets/sky-radio/members-ff3eb0a1a5b1.mp3","seconds":77.65},{"id":"transit","title":"沿着星轨","src":"/assets/sky-radio/transit-85fd44027bcf.mp3","seconds":75.6},{"id":"resources","title":"窗边自习","src":"/assets/sky-radio/resources-bb69fd111f02.mp3","seconds":52.4},{"id":"contributors","title":"灯火相连","src":"/assets/sky-radio/contributors-f97aa37703fb.mp3","seconds":73.15},{"id":"about","title":"初见","src":"/assets/sky-radio/about-18153059391a.mp3","seconds":69.6}]}</script>
+        </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="intro-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="frame hero-inner">
+        <div class="intro">
+          <p class="eyebrow"><span class="signal" aria-hidden="true"></span> BACKEND <span aria-hidden="true">/</span> AI AGENT<a class="career-entry" href="/career/">求职主页<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3 M3 3h10v10"/></svg></a></p>
+          <h1 id="intro-title">
+            <span>你好，我是</span>
+            <strong><span class="sr">a111</span>
+              <svg class="wordmark" viewBox="0 0 51 15" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M2 4h9v1h1v1h1v9H2v-1H1v-1H0V9h1V8h1V7h7V6H2zm2 6v2h5v-2z"/>
+                <defs><path id="one" d="M0 4h2V3h2V1h1V0h4v12h3v3H1v-3h4V6H0Z"/></defs>
+                <use href="#one" x="14"/><use href="#one" x="26.5"/><use href="#one" x="39"/>
+              </svg><span class="cursor" aria-hidden="true"></span>
+            </strong>
+          </h1>
+          <p class="lead">我做后端和 AI 应用。这里有给同学们搭的计协官网，还有一个能查商品资料、跟进报价和订单的 AI 客服。</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#projects">查看我的作品
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3v14M4 11l6 6 6-6"/></svg>
+            </a>
+            <button class="button secondary" type="button" data-open-chat aria-controls="chat" aria-expanded="false">
+              <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 2.5h16V14H9l-4 3.5V14H2zM5.5 8h1m3 0h1m3 0h1"/></svg>
+              问问小轨
+            </button>
+          </div>
+        </div>
+        <div class="scene" id="scene">
+          <div class="station">
+            <canvas id="island" width="960" height="640" aria-hidden="true"></canvas>
+              <canvas id="equipment" width="960" height="640" aria-hidden="true"></canvas>
+            <i class="beacon" aria-hidden="true"></i><i class="beacon" aria-hidden="true"></i><i class="beacon" aria-hidden="true"></i>
+            <i class="crystal" aria-hidden="true"></i>
+          </div>
+          <canvas id="space" aria-hidden="true"></canvas>
+            <div class="station-pads" role="group" aria-label="操作悬浮观测站"></div>
+            <span class="station-tip" aria-hidden="true">转转天线，敲敲舱门</span>
+            <span id="station-readout" class="station-hint" role="status" hidden></span>
+          <button class="astronaut" id="astronaut" type="button" aria-label="与小轨击掌"><canvas class="sprite" width="30" height="32" aria-hidden="true"></canvas><span class="sprite-caption">和小轨击掌</span></button>
+          <span id="wave-line" role="status"></span>
+        </div>
+        <button type="button" class="motion-switch" id="motion" aria-label="暂停动画" title="暂停动画" hidden>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path class="pause" d="M4 3h3v10H4zm5 0h3v10H9z"/><path class="play" d="M4 2l10 6-10 6z"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+    <section id="projects" class="projects frame" aria-labelledby="projects-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">SELECTED WORK</p><h2 id="projects-title">精选项目<span class="mint">.</span></h2></div>
+        <span class="section-line" aria-hidden="true"></span>
+        <div class="assistant-dock">
+          <div class="pet-dock" id="pet-dock">
+            <div class="pet-greeting" id="pet-greeting" hidden>
+              <button class="greeting-message" type="button" data-open-chat aria-controls="chat" aria-expanded="false"><strong>你好，我是小轨。</strong><span>想了解作者还是项目？</span></button>
+              <button class="pet-control" id="greeting-close" type="button" aria-label="关闭欢迎语">×</button>
+            </div>
+            <button id="launcher" class="launcher" type="button" aria-expanded="false" aria-controls="chat">
+              <span class="launcher-sprite"><canvas class="sprite" width="30" height="32" aria-hidden="true"></canvas></span>
+              <span class="launcher-label">问问小轨</span>
+            </button>
+            <button class="pet-control" id="pet-toggle" type="button" aria-label="收起小轨" title="收起小轨">−</button>
+          </div>
+          <section id="chat" class="chat" role="dialog" aria-label="询问小轨" hidden>
+            <div class="chat-top"><span class="mini-portrait"><canvas class="sprite" width="30" height="32" aria-hidden="true"></canvas></span><div><strong>小轨</strong><small>个人站点向导</small></div><button type="button" id="chat-close" aria-label="关闭对话">×</button></div>
+            <div class="chat-feed" id="chat-feed" role="log" aria-label="对话记录" aria-live="polite" aria-relevant="additions text" tabindex="0"><div class="bubble bot">我是小轨，a111 的站点向导。想了解计协官网还是 AI 客服？</div></div>
+            <div class="quick" id="quick">
+              <button type="button" data-question="介绍一下计协官网">计协官网</button>
+              <button type="button" data-question="WhatsApp AI 客服是怎么工作的？">AI 客服</button>
+              <button type="button" data-question="两个项目有什么区别？">项目对比</button>
+              <button type="button" data-question="介绍一下作者">认识 a111</button>
+            </div>
+            <form id="chat-form"><label for="question" class="sr">你的问题</label><input id="question" maxlength="400" autocomplete="off" required placeholder="问一个关于本站的问题…"><button type="submit" aria-label="发送问题">发送</button></form>
+          </section>
+        </div>
+      </div>
+      <div class="cards">
+        <article class="project csa" aria-label="计协官网">
+        <a class="project-card csa" href="/csa/" target="_blank" rel="noopener">
+          <div class="project-preview"><canvas class="cover" data-project="csa" role="img" aria-label="计算机协会日间天文台" width="1440" height="520"></canvas></div>
+          <div class="card-body">
+            <p class="project-kind">校园协作平台</p><h3>计协官网</h3>
+            <p>给广州华立学院计算机协会做的线上空间。新成员可以在这里找队友、报比赛，也能搭一个自己的主页。</p>
+            <div class="card-end"><span>Java 17&nbsp; / &nbsp;Spring Boot</span><span class="open-label">进入官网 <span aria-hidden="true">↗</span></span></div>
+          </div>
+        </a>
+        <a class="project-more source-link" href="https://github.com/A1111-w/csa-official-platform" target="_blank" rel="noopener noreferrer" aria-label="GitHub 查看源码，计协官网公开仓库">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="21" height="21" aria-hidden="true"><path d="M517.30912244 23.0407001c-277.94803947-0.11230224-503.114027 225.0536853-503.11402702 503.00172479 0 219.66317786 140.82700667 406.42179996 337.01901675 475.03846748 26.39102597 6.73813429 22.34814539-12.24094396 22.3481454-25.04339914v-87.14653682c-152.61874168 17.9683581-158.68306256-83.10365624-169.01486845-99.94899196-20.77591406-35.37520501-69.62738767-44.35938408-55.0280967-61.20471981 34.81369383-17.9683581 70.18889885 4.49208953 111.17921577 65.13529813 29.76009311 43.91017513 87.48344355 36.49822743 116.90662996 29.19858195 6.40122758-26.39102597 20.21440287-49.97449598 38.96887665-68.39206307-157.89694687-28.07555954-223.93066292-124.65548435-223.93066294-239.42837176 0-55.5896079 18.30526482-106.7994285 54.35428331-148.01434994-22.90965658-68.16745859 2.13374251-126.34001793 5.50280964-134.98729027 65.3599026-5.95201861 133.07815223 46.71773107 138.46865968 50.87291388 37.17204084-9.99489919 79.50998463-15.38540662 126.90152914-15.38540659 47.72845123 0 90.29099949 5.50280967 127.57534256 15.61001106 12.69015291-9.65799248 75.69170854-54.80349223 136.33491714-49.30068255 3.25676491 8.64727234 27.73865283 65.47220485 6.1766231 132.74124553 36.49822743 41.32722364 54.91579446 92.87395098 54.91579447 148.80046559 0 114.99749189-66.25832052 211.57741672-224.82908082 239.54067401 26.5033282 26.05411926 42.89945497 62.32774217 42.89945498 102.41964122v126.45232019c0.89841792 9.99489919 0 20.21440287 16.95763795 20.21440287 199.22417052-67.26904065 342.52182644-255.3752896 342.52182644-477.05990776 0-277.94803947-225.27828977-503.114027-503.11402701-503.11402703z" fill="currentColor"/></svg>
+          <span>GitHub 查看源码</span><svg class="more-arrow" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
+        </article>
+        <article class="project wa" aria-label="WhatsApp AI 客服">
+        <a class="project-card wa" href="/support/" target="_blank" rel="noopener">
+          <div class="project-preview"><canvas class="cover" data-project="support" role="img" aria-label="AI 客服工作台" width="1440" height="520"></canvas></div>
+          <div class="card-body">
+            <p class="project-kind">对话与运营系统</p><h3>WhatsApp AI 客服</h3>
+            <p>为海外销售搭的客服系统。AI 从知识库里找答案，帮忙确认商品、报价和收货信息，客服随时可以接手。</p>
+            <div class="card-end"><span>Node.js&nbsp; / &nbsp;LangGraph</span><span class="open-label">打开系统 <span aria-hidden="true">↗</span></span></div>
+          </div>
+        </a>
+        <a class="project-more note-link" href="/career/#note-support">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h13a1 1 0 0 1 1 1v17H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM4 19a2 2 0 0 1 2-2h14M9 8h7m-7 4h5"/></svg>
+          <span>查看技术方案</span><svg class="more-arrow" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3v14M4 11l6 6 6-6"/></svg>
+        </a>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer><div class="frame"><a class="brand footer-brand" href="#main">a111<span class="mint">.</span></a><span>个人轨道站</span><a href="#main">回到顶部</a></div></footer>
+</body>
+</html>

@@ -13,6 +13,10 @@
 
 ## [Unreleased]
 
+### 20261228-orbit-home | 个人轨道站六种设备
+
+- 2026-12-28，Codex，007 US1。已完成根页代码绘制与交互，独立复核 R2 通过。新增 orbit-home，保留导航、音乐和既有服务接口，细节见[变更与复核](docs/change-records/2026-12-28-orbit-home.md)及[使用说明](orbit-home/README.md)。
+
 ### 20261228-vue-snapshot | 插画重构前的 Vue 基线
 
 - 2026-12-28（北京时间），Codex。应项目维护者的版本管理要求，将现有 Vue 前端工程纳入 Git，作为 007-drawn-scenes 的对照。变更包含前端 src、e2e、public、构建工具和 npm 锁文件。未改动后端、环境、数据库或权限。
