@@ -1,3 +1,5 @@
+import type { createPlasma } from './comet-plasma'
+
 const route = [[445,358],[505,337],[589,313],[723,285],[971,258],[1340,230],[1640,208]]
 const frontEdges = [496, 575, 699, 911, 1198]
 const sampleInterval = 12
@@ -15,7 +17,7 @@ type Flight = typeof flights[number]
 export const coolingDuration = 490
 export const cycleDuration = 10100
 export const artWidth = 1920, artHeight = 685
-export const trailTop = 62, trailHeight = 388
+export const trailTop = 42, trailHeight = 442
 
 function smooth(value: number) {
   const t = Math.max(0, Math.min(1, value))
@@ -55,12 +57,16 @@ export function cometPosition(time: number, track: Track) {
   }
   const angle = Math.atan((rise(x + 1) - rise(x - 1)) * .5)
   const scale = Math.min(1.34, .25 + .81 * (x - 445) / 1195) * flight.size
-  return { x, y: rise(x), angle, scale, heat: time < flight.duration ? smooth(t / .085) : 0 }
+  // The first rim lies only 20 panorama pixels from the launch point.
+  // Heat up over distance so even the slowest rock lights that rim.
+  const heat = time < flight.duration ? smooth((x - start) / 32) : 0
+  return { x, y: rise(x), angle, scale, heat }
 }
 
 function emit(time: number, track: Track) {
-  const { x, y, angle, scale, heat } = cometPosition(time, track)
-  return { time, x: x - Math.cos(angle) * 30 * scale, y: y - Math.sin(angle) * 30 * scale, angle, scale, heat }
+  const pose = cometPosition(time, track)
+  const speed = (track.finish - track.start) / track.flight.duration * (.77 + .46 * time / track.flight.duration)
+  return { ...pose, time, speed, flare: rimReflection(pose.x).intensity }
 }
 
 export function createTrail(track: Track) {
@@ -69,126 +75,96 @@ export function createTrail(track: Track) {
 }
 type Emission = ReturnType<typeof emit>
 
-function coolingPoint(p: Emission, now: number, exitFade: number) {
-  const age = now - p.time
-  const progress = Math.min(1, age / wakeDuration)
-  const remaining = 1 - progress
-  const heat = p.heat * remaining * exitFade
-  const whiteHeat = p.heat * smooth(1 - age / 310) * exitFade
-  const width = p.scale * (.34 + p.heat * 14.8 * remaining ** 1.48)
-  const ripple = Math.sin(p.time * .032) * (.55 + age * .002) * p.scale
-  const spread = p.scale * (1 + (10 + 46 * progress) * Math.sin(Math.PI * progress))
-  return { ...p, age, heat, whiteHeat, width, center: p.y + ripple, spread }
-}
-type CoolingPoint = ReturnType<typeof coolingPoint>
-type WakeLayer = { width: number; offset: number; tint: string; intensity: number; falloff: number; hot?: boolean }
-
-const wakeLayers: readonly WakeLayer[] = [
-  { width: .17, offset: -.96, tint: '255,108,39', intensity: .46, falloff: 1.02 },
-  { width: .20, offset: .75, tint: '255,133,51', intensity: .52, falloff: 1.18 },
-  { width: .13, offset: -.53, tint: '255,159,57', intensity: .50, falloff: .96 },
-  { width: 1.02, offset: 0, tint: '255,119,32', intensity: .93, falloff: .94 },
-  { width: .49, offset: 0, tint: '255,199,66', intensity: .99, falloff: 1.12 },
-  { width: .47, offset: 0, tint: '255,253,236', intensity: .99, falloff: .84, hot: true },
-]
-
-function wakeGlow(ctx: CanvasRenderingContext2D, points: CoolingPoint[]) {
-  for (const p of points) {
-    if (p.time % (sampleInterval * 2) !== 0 || p.heat < .04) continue
-    const radius = p.width * 2.95 + 6 * p.scale
-    const opacity = p.heat ** 1.15
-    const light = ctx.createRadialGradient(p.x, p.center, 0, p.x, p.center, radius)
-    light.addColorStop(0, `rgba(255,121,43,${.38 * opacity})`)
-    light.addColorStop(.46, `rgba(255,80,26,${.18 * opacity})`)
-    light.addColorStop(1, 'rgba(255,53,17,0)')
-    ctx.fillStyle = light
-    ctx.fillRect(p.x - radius, p.center - radius, radius * 2, radius * 2)
-  }
-}
-
-function ribbon(ctx: CanvasRenderingContext2D, points: CoolingPoint[], layer: WakeLayer) {
-  const first = points[0], last = points[points.length - 1]
-  if (!first || last.x <= first.x) return
-  const { width, offset, tint, intensity, falloff, hot } = layer
-  const span = last.x - first.x
-  const shade = ctx.createLinearGradient(first.x, 0, last.x, 0)
-  const capLength = Math.max(1, 54 * last.scale)
-  const edge = (p: CoolingPoint, side: number) => {
-    const cap = .21 + .79 * smooth((last.x - p.x) / capLength)
-    return p.center + offset * p.spread + side * width * p.width * cap
-  }
-  for (const p of points) {
-    const energy = hot ? p.whiteHeat : p.heat
-    shade.addColorStop((p.x - first.x) / span, `rgba(${tint},${intensity * energy ** falloff})`)
-  }
-  ctx.fillStyle = shade
-  ctx.beginPath()
-  ctx.moveTo(first.x, edge(first, -1))
-  for (const p of points) ctx.lineTo(p.x, edge(p, -1))
-  for (let i = points.length - 1; i >= 0; i--) {
-    const p = points[i]
-    ctx.lineTo(p.x, edge(p, 1))
-  }
-  ctx.closePath()
-  ctx.fill()
-}
-
 function grain(seed: number) {
   const value = Math.sin(seed * 12.9898 + 4.53) * 43758.5453
   return value - Math.floor(value)
 }
 
-function embers(ctx: CanvasRenderingContext2D, points: CoolingPoint[]) {
+// A narrow line of reflected light wraps the actual, irregular silhouette.
+// Only the display copy is changed. The shared decoded rock is never tinted.
+export function lightRock(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.save()
+  ctx.globalCompositeOperation = 'source-atop'
+  ctx.translate(44, 26)
+  ctx.scale(1, .55)
+  const rim = ctx.createRadialGradient(0, 0, 18, 0, 0, 44)
+  rim.addColorStop(0, '#ff9e3e00')
+  rim.addColorStop(.56, '#ff8a221e')
+  rim.addColorStop(.86, '#ffae419d')
+  rim.addColorStop(1, '#fff2c9ed')
+  ctx.fillStyle = rim
+  ctx.fillRect(-44, -48, 88, 96)
+  ctx.restore()
+}
+
+function headLight(ctx: CanvasRenderingContext2D, tip: Emission) {
+  if (tip.heat <= 0) return
+  ctx.save()
+  ctx.globalAlpha *= tip.heat
+  ctx.translate(tip.x, tip.y)
+  ctx.rotate(tip.angle)
+  ctx.scale(tip.scale, tip.scale * .50)
+  ctx.translate(-36, 0)
+  const radius = 153 + tip.speed * 30 + tip.flare * 35
+  const light = ctx.createRadialGradient(0, 0, 24, 0, 0, radius)
+  light.addColorStop(0, '#fff6c799')
+  light.addColorStop(.17, '#ffa44381')
+  light.addColorStop(.33, '#ff762348')
+  light.addColorStop(.7, '#ff5a1714')
+  light.addColorStop(1, '#ff481500')
+  ctx.fillStyle = light
+  ctx.fillRect(-radius, -radius, 2 * radius, 2 * radius)
+  ctx.restore()
+}
+
+function embers(ctx: CanvasRenderingContext2D, points: Emission[], now: number, seed: number) {
   ctx.lineCap = 'round'
+  const opacity = ctx.globalAlpha
   for (const p of points) {
-    if (p.age < 28 || p.age > 620 || !p.heat) continue
-    const seed = Math.round(p.time / sampleInterval)
-    const forwardX = Math.cos(p.angle), forwardY = Math.sin(p.angle)
-    for (let side = -1; side <= 1; side += 2) {
-      // The emission time fixes each particle's speed, size and side of the wake.
-      const factor = grain(seed * 5 + side)
-      const heat = p.heat * (1 - p.age / 620) * (.49 + factor * .51)
-      const drift = side * (3 + p.age * (.043 + factor * .18)) * p.scale
-      const lag = p.age * (.016 + grain(seed * 5 - side * 2) * .138) * p.scale
-      const x = p.x - forwardX * lag - forwardY * drift
-      const y = p.y - forwardY * lag + forwardX * drift
-      const stretch = .42 + 4.5 * factor ** 2 * p.scale
-      ctx.strokeStyle = `rgba(255,${Math.round(105 + factor * 88)},58,${heat})`
-      ctx.lineWidth = .44 + 1.33 * factor * p.scale
+    const age = now - p.time
+    if (age < 5 || age >= wakeDuration || !p.heat) continue
+    const id = Math.round(p.time / sampleInterval) + seed
+    const vx = Math.cos(p.angle), vy = Math.sin(p.angle)
+    // Crossing metal sheds a few more sparks. They follow their original
+    // tangent rather than bending with the rock when it leaves the gate.
+    for (let i = 0; i < 2 + Math.floor(6 * p.flare); i++) {
+      const key = id * 13 + i
+      const size = grain(key)
+      const f = age / (290 + 530 * grain(key + 8))
+      if (f >= 1) continue
+      const side = grain(key + 4) < .5 ? -1 : 1
+      const drift = side * (14 + grain(key + 6) * 12 + age * (.031 + grain(key + 7) * .15)) * p.scale
+      const shift = (age * (.34 * grain(key + 2) - .095) - 26 + 32 * grain(key + 3)) * p.scale
+      const x = p.x + vx * shift - vy * drift
+      const y = p.y + vy * shift + vx * drift
+      const streak = (.6 + 13 * size ** 3 * p.speed) * p.scale * (1 - f * .66)
+      ctx.globalAlpha = opacity * p.heat * (1 - f) * (.38 + .62 * size)
+      ctx.strokeStyle = size > .83 ? '#ffe6a6' : size > .4 ? '#ff9d3f' : '#ff6725'
+      ctx.lineWidth = .6 + 1.7 * size ** 2 * p.scale * (1 - f)
       ctx.beginPath()
-      ctx.moveTo(x - forwardX * stretch, y - forwardY * stretch)
+      ctx.moveTo(x - vx * streak, y - vy * streak + streak * side * .15)
       ctx.lineTo(x, y)
       ctx.stroke()
     }
   }
 }
 
-export function paintTrail(ctx: CanvasRenderingContext2D, emissions: Emission[], now: number, track: Track) {
+export function paintTrail(ctx: CanvasRenderingContext2D, emissions: Emission[], now: number,
+  track: Track, plasma: ReturnType<typeof createPlasma>) {
   const lastTime = Math.min(track.flight.duration, now)
   const first = Math.max(0, Math.ceil((now - wakeDuration) / sampleInterval))
   const last = Math.floor(lastTime / sampleInterval)
-  const visible = emissions.slice(first, last + 1)
+  const points = emissions.slice(first, last + 1)
   const tip = emit(lastTime, track)
-  if (tip.time > emissions[last].time) visible.push(tip)
-  const exitFade = 1 - smooth((now - lastTime) / coolingDuration)
-  const points = visible.map(p => coolingPoint(p, now, exitFade))
-  wakeGlow(ctx, points)
-  for (const layer of wakeLayers) ribbon(ctx, points, layer)
-  embers(ctx, points)
-  if (tip.heat <= 0) return
-  const radius = (42 + 26 * tip.heat) * tip.scale
+  if (tip.time > emissions[last].time) points.push(tip)
+  const seed = track.flight.delay
   ctx.save()
-  ctx.translate(tip.x, tip.y)
-  ctx.rotate(tip.angle)
-  ctx.scale(1, .57)
-  const light = ctx.createRadialGradient(0, 0, 0, 0, 0, radius)
-  light.addColorStop(0, `rgba(255,255,239,${tip.heat})`)
-  light.addColorStop(.20, `rgba(255,243,194,${.94 * tip.heat})`)
-  light.addColorStop(.43, `rgba(255,150,43,${.58 * tip.heat})`)
-  light.addColorStop(.72, `rgba(255,81,26,${.24 * tip.heat})`)
-  light.addColorStop(1, 'rgba(255,75,24,0)')
-  ctx.fillStyle = light
-  ctx.fillRect(-radius, -radius, radius * 2, radius * 2)
+  ctx.globalAlpha = 1 - smooth((now - lastTime) / coolingDuration)
+  headLight(ctx, tip)
+  plasma?.(ctx, points, now, wakeDuration, seed)
+  embers(ctx, points, now, seed)
   ctx.restore()
 }
 

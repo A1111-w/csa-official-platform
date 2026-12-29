@@ -10,6 +10,7 @@ import MemberCards from './MemberCards.vue'
 import LeadershipList from './LeadershipList.vue'
 import PublicSkyHeading from './PublicSkyHeading.vue'
 import './activity-actions.css'
+import './home/hero-type.css'
 
 const samplePanorama = usePanoramaSampling()
 

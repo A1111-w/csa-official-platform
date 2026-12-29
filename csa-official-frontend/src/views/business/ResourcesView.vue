@@ -9,11 +9,13 @@ import { formatDateTime, resolveAssetUrl } from '@/lib/format'
 import { downloadBlob } from '@/views/admin/helpers'
 import { notify } from '@/lib/notify'
 import PublicSkyHeading from '@/views/public/PublicSkyHeading.vue'
+import ArchiveScene from '@/views/public/scenes/ArchiveScene.vue'
 import { studyVideoLevels } from '@/views/public/public-demo'
 import WorkspaceIcon from '@/views/WorkspaceIcon.vue'
 import ResourceGuide from './ResourceGuide.vue'
 import WorkspaceComposer from '@/views/WorkspaceComposer.vue'
 
+const archive=ref<InstanceType<typeof ArchiveScene>>()
 const studyVideoCount = studyVideoLevels.reduce((count, level) => count + level.videos.length, 0)
 const auth = useAuthStore()
 const route = useRoute()
@@ -195,7 +197,9 @@ async function download(item: ResourceItem) {
 <template>
   <section :class="dashboard ? 'page stack folio' : 'atlas-route'">
     <DeskHeading v-if="dashboard" title="资源库" lead="Resource" accent="Library" intro="查找课程资料、比赛题解和项目模板。" />
-    <PublicSkyHeading v-else motif="layers" title="资源库" description="查找课程资料、比赛题解、项目模板和工具。" />
+    <PublicSkyHeading v-else motif="layers" title="资源库" description="查找课程资料、比赛题解、项目模板和工具。" @replay="archive?.replay()">
+      <template #scene="{active}"><ArchiveScene ref="archive" :active="active" /></template>
+    </PublicSkyHeading>
     <div :class="dashboard ? 'workspace-flow' : 'page atlas-body stack'">
     <ResourceGuide v-if="!dashboard || !canView" v-model="guideIndex" :guides="guides" :open="!canView" />
     <section v-if="!dashboard" class="study-videos" aria-labelledby="study-videos-title">

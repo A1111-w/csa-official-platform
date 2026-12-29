@@ -1,5 +1,9 @@
 # Vue 版部署说明
 
+## 010 CSA 单站静态发布
+
+[本次发布](https://github.com/A1111-w/csa-official-platform/releases/tag/v2026.12.29.2)仅包含 CSA 前端压缩包和校验文件。使用 `csa-official-frontend` 的锁定依赖运行 `npm run build:csa`。遵循下方原有子路径、静态缓存、SPA 回退与 API 代理配置。个人轨道站沿用 009。切换后核对三个公开页的画幅、重播及减少动效。见[版本与验证](change-records/2026-12-29-sky-scenes.md)。
+
 ## 009 根站与计协的两个前端
 
 [009 发布页](https://github.com/A1111-w/csa-official-platform/releases/tag/v2026.12.29.1)分别提供根站压缩包、含 `web/` 目录的 CSA 包和 SHA-256 清单。重新构建时在 `csa-official-frontend` 使用锁定依赖，运行 `npm run build:csa` 与 `npm run build:orbit -- ../orbit-release`。根站发布目录须为新目录。只有更新引擎时才运行 `npm run build:three` 并复核同级 `orbit-home/vendor`。

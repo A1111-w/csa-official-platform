@@ -1,5 +1,13 @@
 # CSA Official · Vue 3 版
 
+## v2026.12.29.2 · 五环流星、档案馆与射电阵列
+
+- [比赛与活动](http://103.236.84.90:18080/csa/competitions)展示完整五环与下方云涡。点金环可以重看流星穿环，近侧金属弧会挡住岩石和尾焰。
+- [资源库](http://103.236.84.90:18080/csa/resources)增加独立巡行的长廊人物。点舷窗可重放撞击、碎片飞散和星球重组。
+- [关于 CSA](http://103.236.84.90:18080/csa/about)展示三台望远镜、基座和山脊。点任一台天线就能重放信号传递。
+
+[CSA 发布包与 SHA-256](https://github.com/A1111-w/csa-official-platform/releases/tag/v2026.12.29.2) · [场景说明](docs/scene-rendering.md) · [010 验收与回退](docs/change-records/2026-12-29-sky-scenes.md)。个人轨道站沿用下面的 009 版本。
+
 ## v2026.12.29.1 · 原版画面与三维观测站
 
 [个人轨道站](http://103.236.84.90:18080/) · [计协首页](http://103.236.84.90:18080/csa/) · [成员主页](http://103.236.84.90:18080/csa/members) · [两个前端发布包](https://github.com/A1111-w/csa-official-platform/releases/tag/v2026.12.29.1)

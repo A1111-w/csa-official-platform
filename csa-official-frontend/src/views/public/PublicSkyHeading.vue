@@ -6,12 +6,12 @@ import PublicSpaceBackdrop from './PublicSpaceBackdrop.vue'
 import MirrorScene from './scenes/MirrorScene.vue'
 import CometScene from './scenes/CometScene.vue'
 import DishScene from './scenes/DishScene.vue'
-import ArchiveScene from './scenes/ArchiveScene.vue'
 
 type Motif = 'circuit' | 'network' | 'meteors' | 'layers' | 'shield'
 type Point = readonly [number, number]
 
 defineProps<{ motif: Motif; title: string; description: string }>()
+const emit=defineEmits<{replay:[]}>()
 const art = ref<HTMLCanvasElement | null>(null)
 const heading = ref<HTMLElement | null>(null)
 let intersects = true
@@ -39,6 +39,7 @@ function activate(event:MouseEvent) {
     keyboardBurst.value={x:box.right-box.width*.24,y:box.top+box.height*.45}
   }
   panorama.value?.replay()
+  emit('replay')
   if(art.value){
     elapsed=0
     cancelFlash()
@@ -143,12 +144,15 @@ onUnmounted(() => {
     <div class="heading-panorama" :aria-hidden="motif === 'layers' ? undefined : true">
       <MirrorScene ref="panorama" v-if="motif === 'network'" :active="visible" />
       <CometScene ref="panorama" v-else-if="motif === 'meteors'" :active="visible" />
-      <DishScene ref="panorama" v-else-if="motif === 'circuit'" />
-      <ArchiveScene ref="panorama" v-else-if="motif === 'layers'" :active="visible" />
+      <DishScene ref="panorama" v-else-if="motif === 'circuit'" :active="visible" />
+      <slot v-else-if="motif === 'layers'" name="scene" :active="visible">
+        <Surface name="brand/csa-optical-archive" />
+      </slot>
       <Surface v-else class="arctic-sky" name="brand/csa-magnetic-veil" />
     </div>
     <div class="heading-inner">
       <div class="heading-copy">
+        <div v-if="motif === 'circuit'" class="association-name" aria-hidden="true">Computer Science <i>Association</i></div>
         <h1><span>{{ title }}</span></h1>
         <p><span>{{ description }}</span></p>
         <slot />
@@ -158,7 +162,13 @@ onUnmounted(() => {
       </div>
     </div>
     <button v-if="pointerPreferences.burst" type="button" class="sky-cue" data-sky-cue :aria-label="prompts[motif]" @click="activate">
-      <span>{{ prompts[motif] }} ↻</span>
+      <span>
+        <svg v-if="motif==='circuit'" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="2" fill="currentColor" />
+          <path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14" />
+        </svg>
+        {{ prompts[motif] }}<template v-if="motif!=='circuit'"> ↻</template>
+      </span>
     </button>
   </header>
   <PublicSpaceBackdrop class="atlas-backdrop" :class="{ 'atlas-from-heading': motif === 'network' }" />
@@ -250,12 +260,6 @@ onUnmounted(() => {
 .public-sky-heading[data-motif='layers'] {
   --glow: #b7caff;
 }
-.public-sky-heading[data-motif='layers'] .heading-panorama {
-  mask-image: linear-gradient(to bottom, #0008, #000 17%, #000 76%, transparent);
-}
-:root[data-theme='light'] .public-sky-heading[data-motif='layers'] .heading-panorama::after {
-  background: linear-gradient(93deg, #eaf0f3f5 5%, #e7eff1e0 31%, #e2eaf369 56%, #dce7f00c 79%);
-}
 .public-sky-heading[data-motif='shield'] {
   --glow: #aeebcc;
   --position: 55% 49%;
@@ -334,15 +338,6 @@ onUnmounted(() => {
   to { opacity: 1; transform: translateY(0); }
 }
 @media (max-width: 620px) {
-  .public-sky-heading[data-motif='layers'] .heading-inner { min-height: 19rem; }
-  .public-sky-heading[data-motif='layers'] .heading-panorama {
-    mask-image: linear-gradient(to bottom, #000b, #000 15%, #000 60%, transparent 99%);
-  }
-  :root[data-theme='light'] .public-sky-heading[data-motif='layers'] .heading-panorama::after {
-    background:
-      radial-gradient(ellipse 95% 80% at 0 100%, #edf3f5 28%, #edf3f5d9 55%, transparent 92%),
-      linear-gradient(to top, #edf3f5 3%, #edf3f585 25%, transparent 52%);
-  }
   .heading-inner { min-height: 17rem; justify-content: end; padding-block: 4rem 4.1rem; }
   .heading-art { top: 6%; right: 0; width: clamp(7.4rem, 30vw, 9rem); }
   .heading-copy { max-width: 100%; }
@@ -356,6 +351,108 @@ onUnmounted(() => {
     background:
       linear-gradient(to top, #eef2f5fa 6%, #e0ebefe8 39%, #d5e6ed35 68%, #fcf2dc22);
   }
+}
+.public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .heading-copy p{
+  text-wrap:balance;
+}
+/* Keep the horizon and the gallery floor inside the photographed frame.
+   The overlay fades into the page only after the instruments' working area. */
+.public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .heading-inner {
+  min-height:clamp(310px,31.2vw,640px);
+}
+.public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .heading-panorama {
+  mask-image:linear-gradient(to bottom, #0009, #000 10%, #000 78%, #000e 84%, transparent 100%);
+}
+.public-sky-heading[data-motif='circuit'] .heading-panorama::after {
+  background:linear-gradient(90deg,#070d1ae8 1%,#071021a6 27%,#08132130 52%,transparent 71%);
+}
+.public-sky-heading[data-motif='circuit'] .heading-copy h1{
+  font-family:'Noto Serif SC Heading','Desk Noto SC','Songti SC','STSong',SimSun,serif;
+  letter-spacing:.002em;line-height:1.22;-webkit-text-stroke:.012em;
+}
+.association-name {
+  color:#b7d6de;font:400 clamp(23px,2.1vw,39px)/1.1 'Instrument Serif','Desk Instrument',Georgia,serif;
+  margin-bottom:clamp(10px,1vw,18px);letter-spacing:.005em;white-space:nowrap;width:max-content;pointer-events:auto;
+}
+.association-name i {color:#ecc598}
+.association-name::before {
+  content:'';display:inline-block;width:1.24em;height:1px;margin-right:.45em;
+  background:currentColor;opacity:.75;vertical-align:.3em
+}
+:root[data-theme='light'] .association-name {color:#265060}
+:root[data-theme='light'] .association-name i {color:#814c26}
+.public-sky-heading:is([data-motif='layers'],[data-motif='meteors'],[data-motif='circuit']) .sky-cue {
+  bottom:5%;padding-right:clamp(6px,1vw,24px);height:auto;
+}
+.public-sky-heading:is([data-motif='layers'],[data-motif='meteors'],[data-motif='circuit']) .sky-cue span{
+  display:inline-flex;align-items:center;gap:8px;line-height:1.3;white-space:nowrap;
+  padding:7px 13px;background:#091624dc;border-color:#ccdeeb43;font-weight:500;
+  text-shadow:none;box-shadow:0 2px 14px #070e2024;
+}
+.public-sky-heading[data-motif='circuit'] .sky-cue span svg{color:#fee0a1}
+@media(min-width:621px){
+  .public-sky-heading:is([data-motif='layers'],[data-motif='meteors'],[data-motif='circuit']) .heading-copy{
+    max-width:min(38vw,37rem);
+  }
+  .public-sky-heading[data-motif='circuit'] .sky-cue{right:0;width:70%;top:2%;padding-right:2%}
+  .public-sky-heading[data-motif='layers'] .sky-cue{right:0;top:2%;width:clamp(200px,22%,450px)}
+  .public-sky-heading[data-motif='layers'] .heading-panorama::after{
+    background:linear-gradient(90deg,#060d18ef 0%, #070f1ca8 26%, #080f1e10 55%,transparent 78%);
+  }
+  :root[data-theme='light'] .public-sky-heading[data-motif='layers'] .heading-panorama::after{
+    background:linear-gradient(90deg,#ecf2f4ff 2%,#e8f0f2ef 22%,#e6eef4a8 34%,#ccecef15 60%,transparent 78%)
+  }
+}
+@media(min-width:621px) and (max-width:980px){
+  .public-sky-heading:is([data-motif='layers'],[data-motif='meteors'],[data-motif='circuit']) .heading-copy{max-width:42vw}
+  .public-sky-heading[data-motif='circuit'] .heading-copy h1{font-size:clamp(36px,5vw,52px)}
+  .association-name {font-size:clamp(18px,2.84vw,24px)}
+  .public-sky-heading[data-motif='layers'] .heading-copy p{max-width:12.5em;text-wrap:wrap}
+}
+@media(max-width:620px){
+  .public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .heading-inner {
+    min-height:clamp(318px,82vw,388px);padding-block:11.7rem 1.3rem;
+  }
+  .public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .heading-panorama {
+    mask-image:linear-gradient(to bottom,#000e,#000 9%,#000 60%,transparent 93%);
+  }
+  .public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .heading-panorama::after {
+    background:linear-gradient(0deg,#07101df5 3%,#081020ab 28%,transparent 56%)
+  }
+  :root[data-theme='light'] .public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .heading-panorama::after{
+    background:linear-gradient(to top,#edf3f5 6%,#edf3f5d4 26%,transparent 53%);
+  }
+  .association-name { font-size:clamp(1.12rem,5.55vw,1.45rem);margin-bottom:.45rem }
+  .public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .sky-cue{
+    inset:1% 0 auto auto;width:100%;height:calc(99% - 3.2rem);
+    padding:0 clamp(12px,4vw,20px) 0 0;
+  }
+  .public-sky-heading[data-motif='layers'] .sky-cue {width:58%}
+  .public-sky-heading:is([data-motif='layers'],[data-motif='meteors'],[data-motif='circuit']) .sky-cue span{
+    font-size:12px;padding:6px 9px
+  }
+}
+/* Keep keyboard focus visible at the actual command, leaving the
+   large, transparent pointer target out of the view of the artwork. */
+.public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .sky-cue:focus-visible{
+  outline:0;
+}
+.public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .sky-cue:focus-visible span{
+  outline:2px solid var(--accent);outline-offset:3px;
+}
+/* Touch visitors have no hover state. Sit the hint beside the title on
+   narrow screens, away from the receivers, guide and travelling rocks. */
+@media (hover:none),(pointer:coarse) {
+  .public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .sky-cue span{
+    opacity:1;
+  }
+}
+@media (max-width:620px){
+  .public-sky-heading:is([data-motif='circuit'],[data-motif='meteors'],[data-motif='layers']) .sky-cue span{
+    color:var(--heading-copy);background:transparent;border:0;
+    font-weight:600;font-size:12px;gap:5px;box-shadow:none;padding:7px 1px;
+  }
+  .public-sky-heading[data-motif='circuit'] .sky-cue span svg{color:var(--accent)}
 }
 </style>
 
