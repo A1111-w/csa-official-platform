@@ -6,7 +6,7 @@ defineProps<{cover?:boolean}>()
 <template>
   <div v-if="cover" class="cover album">
     <div class="sleeve-art"><div class="lp" aria-hidden="true"></div>
-      <div class="album-cover"><PaintedScene class="jacket" name="shen-jiahe"/><span aria-hidden="true">♫ JIAHE</span><slot name="actor" /></div>
+      <div class="album-cover"><PaintedScene small class="jacket" name="shen-jiahe"/><span aria-hidden="true">♫ JIAHE</span><slot name="actor" /></div>
     </div>
     <div class="album-text"><slot name="office" /> <slot name="name" /> <slot name="quote" /></div>
     <div class="player"><slot name="play" /> <slot name="learn" /></div>
@@ -40,7 +40,7 @@ defineProps<{cover?:boolean}>()
   animation:turn-record 13s linear infinite; }
 @keyframes turn-record { to { rotate:1turn; } }
 .cover.album .album-cover {
-  position:relative; height:100%; background:linear-gradient(158deg,#0a2daa86,transparent 40%);
+  position:relative; height:100%; isolation:isolate;
   border:clamp(4px,.58cqw,10px) solid white; border-radius:.35rem; overflow:hidden; box-shadow:3px 0 10px #07143377;
 }
 .cover.album .album-cover > span { position:absolute; left:6%; top:4.5%; font:800 clamp(1rem,2cqw,2rem)/1.2 system-ui; letter-spacing:.15em; color:white; text-shadow:0 1px 7px #0410549e; }
@@ -83,5 +83,6 @@ defineProps<{cover?:boolean}>()
   .journal.album > div::before { width:3rem; font-size:1.16rem; }
   .journal.album .skills { margin:0 0 1rem; }
 }
-.cover.album .album-cover > .jacket { position:absolute; inset:0; object-position:right center; }
+.cover.album .album-cover > .jacket { position:absolute; inset:0; object-position:right center; z-index:-2; }
+.cover.album .album-cover::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(158deg,#0a2daa86,transparent 40%); }
 </style>

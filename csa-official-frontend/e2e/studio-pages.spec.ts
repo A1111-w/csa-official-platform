@@ -163,3 +163,20 @@ for (const [width,height] of [[320,640],[390,844],[1024,768],[1366,768],[1912,95
     expect(unexpected).toEqual([])
   })
 }
+
+for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+  test('简历页顶显示绘图，吸顶后遮住正文 · ' + reducedMotion, async ({page}) => {
+    await page.setViewportSize({width:1440,height:640})
+    await page.emulateMedia({ reducedMotion })
+    await fixtures(page, csrf)
+    await page.goto('/dashboard/resume')
+    const bar=page.locator('.studio-page > .studio-heading')
+    await expect(page.locator('.scene-plane canvas')).toHaveAttribute('data-drawn','resume')
+    await expect(bar).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+    await page.evaluate(()=>window.scrollTo({top:160,behavior:'instant'}))
+    await expect(bar).toHaveAttribute('data-at-top','false')
+    await expect(bar).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
+    await expect(bar).toHaveCSS('background-color','rgba(0, 0, 0, 0)')
+  })
+}

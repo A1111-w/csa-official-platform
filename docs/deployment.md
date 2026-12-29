@@ -1,5 +1,9 @@
 # Vue 版部署说明
 
+## 008 资源发布
+
+[发布页](https://github.com/A1111-w/csa-official-platform/releases/tag/v2026.12.29)提供根站静态文件和含 `web/` 的 CSA 包。服务器须给 `/csa/material/*.json`、`/csa/assets/*` 及根站的版本化资源返回真实内容。先放置材质和脚本再切换 HTML，保留上一版供已打开的页面继续请求。基础层与细节层共用一份分段响应，请勿在 CDN 对 JSON 重新序列化或删除换行。仅发布前端，无需重启 API。核对方法见[维护说明](scene-rendering.md)。
+
 ## 007 静态前端版本
 
 根站与 CSA 独立发布。将 `orbit-home` 作为根站静态内容，保留原有 `/api/guide`、求职、项目、工具反向代理。CSA 工程运行 `npm ci` 和 `npm run build:csa` 后把 `dist` 的内容放在 `/csa/`，将 SPA 深层链接回退到该目录的 index.html，保留 `/csa/api/` 与上传文件代理。旧站内封面地址作为数据读取，不再依赖位图响应。先发布静态资源再切入口，验证后保留可回退的前一版。不要把增量源码和生成目录混在一起，不需要导入数据或重启 API。

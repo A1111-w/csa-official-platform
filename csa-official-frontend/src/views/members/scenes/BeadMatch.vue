@@ -135,10 +135,11 @@ function navigate(event:KeyboardEvent, row:number, column:number) {
       </g>
     </g>
     <g v-if="active" class="scene-handle crank" @click="next">
-      <rect x="631" y="176" width="88" height="72" rx="16" fill="transparent"/>
-      <path d="M647 194H669L680 227H700" fill="none" stroke="#ffe4ad" stroke-width="8" stroke-linecap="round"/>
-      <rect x="673" y="212" width="45" height="31" rx="8" fill="#612340" stroke="#ffe7b4" stroke-width="2"/>
-      <path d="M683 227H706M697 218L706 227 697 236" fill="none" stroke="#ffe99c" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M642 148H682L689 207H717V263H640Z" fill="transparent"/>
+      <g class="overlight">
+        <path d="M666 184L657 232H669M672 222H705" stroke="#ffefbb" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <path d="M688 211Q689 223 698 223Q689 225 688 236Q686 225 678 223Q686 223 688 211" fill="#fff3cd"/>
+      </g>
     </g>
     <g v-else>
       <path d="M364 167Q471 171 581 163" stroke="#fffca5" class="bm-shine"/>

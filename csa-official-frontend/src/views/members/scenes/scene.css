@@ -63,9 +63,9 @@
 .profile .portrait.playing #play-space { pointer-events:auto; }
 .profile .portrait:not(.playing) .scene-art * { pointer-events:none !important; }
 @container (max-width:49rem) {
-  /* Zoom into the illustrated half on phones. Keep Canvas and SVG aligned. */
+  /* Show the full double-page scene, with its hit paths in the same coordinates. */
   .profile[data-portrait] .portrait.playing {
-    --art-width:clamp(100cqw,34rem,138cqw);
+    --art-width:100cqw;
   }
   .profile[data-portrait] .portrait.playing :is(.backdrop,.scene-art) {
     max-width:none; width:var(--art-width); height:calc(var(--art-width) * .5);
@@ -78,7 +78,7 @@
 /* Below two-column width, leave the panel in normal reading order. */
 @media (width < 35rem) and (orientation:landscape) {
   .profile[data-portrait] .portrait.playing {
-    --art-width:min(138cqw,34rem,calc(200svh - 9rem));
+    --art-width:min(100cqw,calc(200svh - 9rem));
   }
 }
 /* A short landscape phone has space beside the artwork, but not below it.
@@ -157,5 +157,8 @@
 .profile .scene-art .scene-handle.drag {touch-action:none;cursor:grab}
 .profile .scene-art .scene-handle.drag:active {cursor:grabbing}
 .profile .scene-art .scene-handle.track {touch-action:pan-y pinch-zoom;cursor:ew-resize}
-.profile .scene-art .scene-handle .edge {stroke-opacity:.24;transition:stroke-opacity .16s}
-.profile .scene-art .scene-handle:is(:hover,:active) .edge {stroke-opacity:1}
+.profile .scene-art .overlight { opacity:0; pointer-events:none; transition:opacity .16s; }
+.profile .scene-art .scene-handle:active .overlight { opacity:1; }
+@media (hover:hover) {
+  .profile .scene-art .scene-handle:hover .overlight { opacity:1; }
+}

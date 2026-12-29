@@ -34,6 +34,9 @@ async function toggle() {
   } finally { pending.value = false }
 }
 const {grab}=useGesture(props)
+// The desktop controls cover the western shore. On a phone that water is exposed.
+const eastBank='M260 130Q285 182 345 204T442 259Q435 312 319 360H260Z'
+const westBank='M0 125Q120 112 260 130V360H0Z'
 const ripples=ref<{x:number,y:number,id:number}[]>([])
 let waveId=0
 function splash(event:PointerEvent){
@@ -49,7 +52,7 @@ function splash(event:PointerEvent){
     start:ripple,
     move:(point,origin)=>{
       ripple(point)
-      level.value=clamp(initial+Math.round((point.x-origin.x)/68),0,2)
+      level.value=clamp(initial+Math.round((point.x-origin.x)/51),0,2)
     },
     tap:()=>{level.value=(level.value+1)%3},
     cancel:()=>{level.value=initial},
@@ -60,6 +63,7 @@ function splash(event:PointerEvent){
 <template>
   <svg class="scene-art" viewBox="0 0 720 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
     <defs>
+      <clipPath id="garden-pond"><path :d="eastBank"/><path :d="westBank"/></clipPath>
       <linearGradient id="rain-streak" x2="0" y2="1">
         <stop stop-color="#ddffff" stop-opacity="0"/><stop offset="1" stop-color="#ddffff" stop-opacity=".82"/>
       </linearGradient>
@@ -69,7 +73,7 @@ function splash(event:PointerEvent){
       <path class="rain" :d="'M0-26l-4 '+[10,16,25][level]" stroke="url(#rain-streak)" :stroke-width=".48+i%3*.22"
         :style="{animationDelay:-i*.173+'s',animationDuration:([1.83,1.15,.77][level]+i%4*.09)+'s','--rest-y':(i*47%332+24)+'px'}"/>
     </g>
-    <g v-for="i in 12" :key="'drop'+i" :transform="'translate('+(357+i*59%210)+' '+(220+i*37%104)+')'">
+    <g v-for="i in 12" :key="'drop'+i" :transform="'translate('+(117+i*59%252)+' '+(153+i*37%149)+')'">
       <ellipse class="ripple" rx="25" ry="6" stroke="#d2fff5" stroke-width=".88" fill="none"
         :style="{animationDelay:-i*1.63+'s',animationDuration:([4.1,3.2,2.1][level]+i%4*.22)+'s'}"/>
     </g>
@@ -78,16 +82,18 @@ function splash(event:PointerEvent){
     </g>
 
     <g v-if="active">
-      <g v-for="w in ripples" :key="w.id" :transform="'translate('+w.x+' '+w.y+')'" class="water-mark" :class="{last:w.id===waveId}">
-        <g class="water-touch">
-          <ellipse v-for="r in [19,33,52]" :key="r" :rx="r" :ry="r*.26" stroke="#d5fbff" stroke-width="1.4" fill="none"/>
+      <g clip-path="url(#garden-pond)">
+        <g v-for="w in ripples" :key="w.id" :transform="'translate('+w.x+' '+w.y+')'" class="water-mark" :class="{last:w.id===waveId}">
+          <g class="water-touch">
+            <ellipse v-for="r in [19,33,52]" :key="r" :rx="r" :ry="r*.26" stroke="#d5fbff" stroke-width="1.4" fill="none"/>
+          </g>
         </g>
       </g>
-      <path class="scene-handle track pond" d="M348 185L411 185Q491 231 706 220Q634 252 577 344H348Z" fill="transparent" @pointerdown="splash"/>
+      <path class="scene-handle track pond" :d="eastBank" fill="transparent" @pointerdown="splash"/>
+      <path class="scene-handle track west-bank" :d="westBank" fill="transparent" @pointerdown="splash"/>
       <g class="scene-handle bell" @click="toggle">
-        <circle cx="503" cy="74" r="36" fill="transparent"/>
-        <circle cx="503" cy="74" r="18" :stroke="on?'#ffee97':'#ffe6ac85'" stroke-width="2" fill="none"/>
-        <path v-if="on" d="M482 64Q476 74 482 84M524 64Q530 74 524 84M476 59Q467 74 476 89M530 59Q539 74 530 89" fill="none" stroke="#ffdf94" stroke-width="2.4" stroke-linecap="round"/>
+        <rect x="440" y="12" width="65" height="94" fill="transparent"/>
+        <path :class="{overlight:!on}" d="M448 46Q441 56 448 66M495 46Q502 56 495 66M442 41Q433 56 442 71M501 41Q510 56 501 71" fill="none" stroke="#ffdf94" stroke-width="2" stroke-linecap="round"/>
       </g>
     </g>
   </svg>
@@ -107,6 +113,10 @@ function splash(event:PointerEvent){
 </template>
 
 <style scoped>
+.west-bank { display:none; }
+@media (height > 510px), (width < 35rem) {
+  @container (max-width:49rem) { .west-bank { display:inline; } }
+}
 .water-touch{animation:spread .95s ease-out forwards}
 @keyframes spread{from{transform:scale(.1);opacity:1}to{transform:scale(1.48);opacity:0}}
 .still .water-mark:not(.last){display:none}

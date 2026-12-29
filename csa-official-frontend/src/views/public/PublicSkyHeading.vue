@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PaintedScene from '@/art/PaintedScene.vue'
+import Surface from '@/art/Surface.vue'
 import { keyboardBurst, pointerPreferences } from '@/lib/pointer-preferences'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import PublicSpaceBackdrop from './PublicSpaceBackdrop.vue'
@@ -145,7 +145,7 @@ onUnmounted(() => {
       <CometScene ref="panorama" v-else-if="motif === 'meteors'" :active="visible" />
       <DishScene ref="panorama" v-else-if="motif === 'circuit'" />
       <ArchiveScene ref="panorama" v-else-if="motif === 'layers'" :active="visible" />
-      <PaintedScene v-else class="arctic-sky" name="magnetic-veil"/>
+      <Surface v-else class="arctic-sky" name="brand/csa-magnetic-veil" />
     </div>
     <div class="heading-inner">
       <div class="heading-copy">
@@ -177,6 +177,9 @@ onUnmounted(() => {
 }
 .public-sky-heading .sky-cue:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
 .public-sky-heading .sky-cue:focus-visible span {opacity:1}
+/* Keyboard focus identifies the objects inside a wide, touch-friendly button. */
+.heading-panorama :deep(.subject-focus) { fill: none; stroke: #fff4cf; stroke-width: 3; opacity: 0; }
+.public-sky-heading:has(.sky-cue:focus-visible) :deep(.subject-focus) { opacity: .82; }
 @media(hover:hover){.public-sky-heading .sky-cue:hover span{opacity:1}}
 @media(max-width:620px){
   .public-sky-heading .sky-cue {inset:3% 2% auto auto;height:32%;width:56%}
@@ -189,7 +192,6 @@ onUnmounted(() => {
 .public-sky-heading .sky-cue span{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.public-sky-heading .sky-cue{display:none}}
 
-.arctic-sky {position:absolute;inset:0;object-position:76% center;}
 .public-sky-heading {
   --glow: #72d0c0;
   --heading-ink: #fbf7eb;
@@ -210,17 +212,19 @@ onUnmounted(() => {
   z-index: -1;
   mask-image: linear-gradient(to bottom, transparent 3%, #0003 11%, #000b 23%, #000 35%, #000 57%, #000d 69%, #0006 84%, transparent 97%);
 }
-.heading-panorama::before, .heading-panorama::after {
+.arctic-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--position);
+  transform: scale(1.035);
+}
+.heading-panorama::after {
   position: absolute;
   inset: 0;
   content: '';
-}
-.heading-panorama::before {
-  background:transparent;
-  transform: scale(1.035);
-}
-.public-sky-heading:is([data-motif='network'], [data-motif='meteors'], [data-motif='circuit'], [data-motif='layers']) .heading-panorama::before { content: none; }
-.heading-panorama::after {
   background:
     linear-gradient(90deg, #060d18df, #070f1cb0 30%, #08102027 58%, transparent 79%),
     linear-gradient(0deg, #08111d75, transparent 32%);
@@ -253,7 +257,6 @@ onUnmounted(() => {
   background: linear-gradient(93deg, #eaf0f3f5 5%, #e7eff1e0 31%, #e2eaf369 56%, #dce7f00c 79%);
 }
 .public-sky-heading[data-motif='shield'] {
-
   --glow: #aeebcc;
   --position: 55% 49%;
   --mobile-position: 74% 44%;
@@ -300,7 +303,7 @@ onUnmounted(() => {
   --heading-note: #36576b;
   color-scheme: light;
 }
-:root[data-theme='light'] .heading-panorama::before {
+:root[data-theme='light'] .arctic-sky {
   filter: contrast(.72) saturate(.86) brightness(1.46);
 }
 :root[data-theme='light'] .heading-panorama::after {
@@ -318,8 +321,8 @@ onUnmounted(() => {
   filter: saturate(.76) brightness(.51) drop-shadow(0 1px 5px #ffffff9c);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .heading-panorama::before { animation: observatory-pan 32s ease-in-out infinite alternate; }
-  .public-sky-heading[data-visible='false'] .heading-panorama::before { animation-play-state: paused; }
+  .arctic-sky { animation: observatory-pan 32s ease-in-out infinite alternate; }
+  .public-sky-heading[data-visible='false'] .arctic-sky { animation-play-state: paused; }
   .heading-copy { animation: heading-arrival .65s ease-out both; }
 }
 @keyframes observatory-pan {
@@ -345,7 +348,7 @@ onUnmounted(() => {
   .heading-copy { max-width: 100%; }
   .heading-copy h1 { font-size: clamp(2rem, 7.6vw, 2.85rem); }
   .heading-copy p { margin-top: .45rem; font-size: .89rem; }
-  .heading-panorama::before { background-position: var(--mobile-position); }
+  .arctic-sky { object-position: var(--mobile-position); }
   .heading-panorama::after {
     background: linear-gradient(0deg, #081020f2 5%, #081020ab 43%, #08102026 68%, transparent 78%);
   }

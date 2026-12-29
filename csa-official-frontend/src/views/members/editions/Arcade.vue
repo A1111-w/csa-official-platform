@@ -7,7 +7,7 @@ defineProps<{cover?:boolean}>()
   <div v-if="cover" class="cover arcade">
     <div class="machine">
       <div class="marquee"><slot name="office" /> <span aria-hidden="true">◀◀ TWO POINTERS ▶▶</span></div>
-      <div class="crt"><PaintedScene class="jacket" name="cheng-siyuan"/>
+      <div class="crt"><PaintedScene small class="jacket" name="cheng-siyuan"/>
         <div class="scan" aria-hidden="true"></div>
         <div class="high-score"><slot name="name" /> <slot name="quote" /></div>
         <div class="fish"><slot name="actor" /></div>
@@ -50,6 +50,10 @@ defineProps<{cover?:boolean}>()
 .cover.arcade .crt {
   position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:53% 47%; align-items:center;
   padding:0 5.5%; border:5px solid #0a0115; outline:1px solid var(--edge); border-radius:4% / 8%;
+}
+.cover.arcade .crt > .jacket { position:absolute; inset:0; z-index:-3; object-position:right 62%; }
+.cover.arcade .crt::after {
+  content:""; position:absolute; inset:0; z-index:-2; pointer-events:none; border-radius:inherit;
   background:linear-gradient(95deg,#0b0632f5, #1c043abe 43%,#26004433);
   box-shadow:inset 0 0 40px #090115,inset 0 0 5px var(--blue);
 }
@@ -120,5 +124,5 @@ defineProps<{cover?:boolean}>()
   .journal.arcade,.journal.arcade .game-mail { grid-template-columns:100%; }
   .profile .journal.arcade .exercise { padding-top:2.7rem; }
 }
-.cover.arcade .crt > .jacket { position:absolute; inset:0; opacity:.35; mix-blend-mode:screen; z-index:-2; object-position:right 62%; }
+@container member-page (max-width:54rem) { .cover.arcade .crt > .jacket { object-position:right center; } }
 </style>

@@ -412,10 +412,20 @@ export default BambooOracle
   transform-origin: 50% 85%;
   border: 0;
   padding: 0.15rem;
-  transition: translate 0.34s;
   position: relative;
 }
+.reeds button:active {
+  translate: none;
+}
+/* The painted reed rises inside a stationary target, including the raised tip. */
+.reeds button:is(:hover, :focus-visible, .lift)::before {
+  content: '';
+  position: absolute;
+  inset: -1.55rem 0 0;
+}
 .reeds span {
+  pointer-events: none;
+  transition: translate 0.34s;
   color: #7e2514;
   width: 2.5rem;
   height: 100%;
@@ -429,12 +439,8 @@ export default BambooOracle
     inset 0 0 0 4px #b3551c,
     inset 0 0 0 5px #e1a449;
 }
-.reeds button:hover,
-.reeds button.lift {
+.reeds button:is(:hover, :focus-visible, .lift) span {
   translate: 0 -1.55rem;
-}
-.reeds button:hover span,
-.reeds button.lift span {
   box-shadow:
     0 0 18px #ffae4f85,
     inset 0 0 0 4px #c35e15;

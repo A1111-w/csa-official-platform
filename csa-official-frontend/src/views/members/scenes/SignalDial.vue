@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { aerialBase, aerialTip } from '@/art/instruments'
 import { clamp, turn, useGesture } from './gesture'
 import type { SceneProps } from './index'
 
@@ -22,7 +21,10 @@ const wave = computed(() => Array.from({length:201},(_,i) => {
 function seek() {
   dial.value = (stations.find(s => s.dial > dial.value) ?? stations[0]).dial
 }
-const tip=computed(()=>aerialTip(dial.value))
+const aerialBase=[459,79]
+const tip=computed(()=>[425-(dial.value-880)*.304,61-(dial.value-880)*.143])
+// Brass sockets on the top row have unequal spacing in perspective.
+const sockets=[[470,198],[523,197],[580,195],[616,194],[653,194]]
 const aerial=computed(()=>'M'+aerialBase.join(' ')+'L'+tip.value.join(' '))
 const {grab}=useGesture(props)
 function snap() {
@@ -90,22 +92,23 @@ function extend(event:PointerEvent){
     <g v-if="active">
       <g class="scene-handle track antenna" stroke-linecap="round" @pointerdown="extend">
         <path :d="aerial" stroke="transparent" stroke-width="38"/>
-        <path :d="aerial" stroke="#422318" stroke-width="5"/>
-        <path :d="aerial" stroke="#ffe6b7" stroke-width="2.3"/>
-        <path d="M459 79L437 68" stroke="#7f482c" stroke-width="7"/>
-        <path d="M459 78L437 67" stroke="#ebb469" stroke-width="3.8"/>
-        <circle :cx="aerialBase[0]" :cy="aerialBase[1]" r="7" fill="#da9956" stroke="#704226" stroke-width="2"/>
-        <circle :cx="tip[0]" :cy="tip[1]" r="7" :fill="tuned?'#aaffe0':'#ffbd5e'" stroke="#4c3022" stroke-width="1.8"/>
+        <path :d="aerial" stroke="#49281e" stroke-width="3.7"/>
+        <path :d="aerial" stroke="#ecc894" stroke-width="1.3"/>
+        <path d="M459 79L437 68" stroke="#7f482c" stroke-width="5"/>
+        <path d="M459 78L437 67" stroke="#ebb469" stroke-width="2.8"/>
+        <circle :cx="aerialBase[0]" :cy="aerialBase[1]" r="4.3" fill="#da9956" stroke="#704226" stroke-width="2"/>
+        <circle :cx="tip[0]" :cy="tip[1]" r="4.5" :fill="tuned?'#aaffe0':'#ffbd5e'" stroke="#4c3022" stroke-width="1.8"/>
         <circle :cx="tip[0]-2" :cy="tip[1]-2" r="2" fill="#fffaeb"/>
       </g>
       <path :transform="'translate('+(410+.715*(dial-880))+' '+(147-.09*(dial-880))+')'" d="M0 -20V20" stroke="#ffe9a9" stroke-width="1.6"/>
       <path class="scene-handle track receiver" fill="transparent" d="M404 117L562 94V161L401 178Z" @pointerdown="scan"/>
       <circle class="scene-handle drag dial" cx="631" cy="111" r="41" fill="transparent" @pointerdown="twist"/>
       <g v-for="(label,i) in ['1','2','3','−','+']" :key="label" class="scene-handle preset"
-        :transform="'translate('+(426+40*i)+' '+(220-6*i)+')'" @click="dial=i<3?stations[i].dial:clamp(dial+(i===3?-1:1),880,1080)">
-        <circle r="20" fill="transparent"/>
-        <circle r="13" :fill="i<3 && tuned===stations[i]?'#9bff99':'#211f1b'" stroke="#fcbb65" stroke-width="1.3"/>
-        <text y="5" text-anchor="middle" :fill="i<3 && tuned===stations[i]?'#163624':'#ffd796'" font-size="15" font-weight="700">{{label}}</text>
+        :transform="'translate('+sockets[i].join(' ')+')'" @click="dial=i<3?stations[i].dial:clamp(dial+(i===3?-1:1),880,1080)">
+        <rect :x="i<2?-25:-18" y="-20" :width="i<2?50:36" height="40" fill="transparent"/>
+        <circle r="14" :class="{overlight:i>=3||tuned!==stations[i]}" fill="url(#tube-lamp)"/>
+        <text y="3.5" text-anchor="middle" fill="#ffe7b4" stroke="#21140c" stroke-width="2.3"
+          paint-order="stroke" font-size="11" font-family="Arial,sans-serif" font-weight="700">{{ label }}</text>
       </g>
     </g>
   </svg>
@@ -116,13 +119,13 @@ function extend(event:PointerEvent){
       <input v-model.number="dial" type="range" min="880" max="1080" aria-label="调节频率" :aria-valuetext="(dial/10).toFixed(1)+' MHz'"/>
       <button type="button" aria-label="调高频率" :disabled="dial===1080" @click="dial++">+</button>
     </div>
-    <p role="status" class="feedback">{{ tuned?.message ?? (nearest < 6 ? '快对上了，用加减号再微调几格。' : '转旋钮或拉天线调频，点 1、2、3 选台。') }}</p>
+    <p role="status" class="feedback">{{ tuned?.message ?? (nearest < 6 ? '快对上了，用加减号再微调几格。' : '拉天线或转旋钮调频，点插孔上的 1、2、3 选台。') }}</p>
     <button class="go" type="button" @click="seek">搜下一个台</button>
   </div>
 </template>
 
 <style scoped>
-.preset:hover circle:nth-child(2),.antenna:hover circle { stroke:#fff6bf; }
+.antenna:hover circle { stroke:#fff6bf; }
 .wave { animation:signal 1.9s linear infinite; filter:drop-shadow(0 0 3px #8efd9b); }
 .scanner { animation:scan 2.1s linear infinite; }
 @keyframes signal { to { transform:translateX(-50px); } }

@@ -11,7 +11,7 @@ import AsideChat from './AsideChat.vue'
 import ForgeWorkshop from './scenes/ForgeWorkshop.vue'
 import ForgeScene from './ForgeScene.vue'
 import PaintedScene from '@/art/PaintedScene.vue'
-import RelicIcon from './RelicIcon.vue'
+import RelicSprite from './scenes/RelicSprite.vue'
 import { useGesture } from './scenes/gesture'
 import license from '@/assets/forge/OFL.txt?url'
 
@@ -168,7 +168,7 @@ onBeforeUnmount(() => {
           <div class="skills" role="group" aria-label="技术秘籍">
             <button v-for="(item,i) in scrolls" :key="item.tech" type="button" class="skill" aria-haspopup="dialog"
               :aria-label="'查看 '+item.tech+' 技能'" @click="showScroll(i)">
-              <span :class="['icon','r'+i]"><RelicIcon :item="i"/></span>{{ item.tech }}
+              <span class="icon"><RelicSprite :item="i"/></span>{{ item.tech }}
             </button>
             <button type="button" class="skill smith-open" aria-haspopup="dialog" :aria-label="equipped?'打开铸剑炉，已装备'+equipped.name:'打开铸剑炉'" @click="smith?.open()">
               <span class="icon sword" :style="{ '--rune':equipped?.hue ?? 36 }">
@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
           <i aria-hidden="true" class="sparkle lock"></i>
           <button type="button" class="dismiss" aria-label="关闭宝箱" @click="toggleChest">×</button>
           <button ref="openLoot" type="button" class="offer" aria-haspopup="dialog" @click="showScroll(0)">
-            <span class="treasure" aria-hidden="true"><RelicIcon :item="3"/></span>
+            <span class="treasure" aria-hidden="true"><RelicSprite :item="3"/></span>
             <span class="loot">
               <strong>开服宝箱</strong>
               <small>内含三卷技术秘籍</small>
@@ -195,7 +195,7 @@ onBeforeUnmount(() => {
           </button>
         </aside>
         <button v-else ref="reopen" type="button" class="restore" @click="toggleChest">
-          <span class="icon r3"><RelicIcon :item="3"/></span>打开宝箱
+          <span class="icon"><RelicSprite :item="3"/></span>打开宝箱
         </button>
       </div>
       <div class="line" aria-hidden="true"><span></span></div>
@@ -235,7 +235,7 @@ onBeforeUnmount(() => {
         <div class="chapters" role="group" aria-label="选择技术">
           <button v-for="(item,i) in scrolls" :key="item.tech" type="button"
             :aria-pressed="skillIndex===i" @click="skillIndex=i">
-            <span :class="['icon','r'+i]"><RelicIcon :item="i"/></span>{{ item.tech }}
+            <span class="icon"><RelicSprite :item="i"/></span>{{ item.tech }}
           </button>
         </div>
         <div class="notes" aria-live="polite">

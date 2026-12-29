@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import PaintedScene from '@/art/PaintedScene.vue'
+import Surface from '@/art/Surface.vue'
 import { computed, ref } from 'vue'
-import { skyMinute,colorMode } from '@/lib/appearance'
+import { colorMode, skyMinute } from '@/lib/appearance'
 import { homeSkyPaused } from '@/lib/pointer-preferences'
 import { solarTheme } from './home/solar-theme'
 import { useVisible } from './home/use-visible'
@@ -14,7 +14,12 @@ const skyTint = computed(() => solarTheme(skyMinute.value).style['--sky-color'])
 <template>
   <div ref="backdrop" class="public-space" :class="{ still: !visible || homeSkyPaused }" aria-hidden="true" :style="{ '--atlas-sky-tint': skyTint }">
     <div class="public-space-viewport">
-      <PaintedScene class="galactic-ribbon" :name="colorMode==='light'?'ring-horizon-dawn':'observatory-sky'"/>
+      <Surface
+        lazy
+        class="galactic-ribbon"
+        :name="colorMode === 'light' ? 'scenes/day-alpine-observatory' : 'brand/csa-observatory-sky'"
+        :data-scene="colorMode === 'light' ? 'ring-horizon-dawn' : 'observatory-sky'"
+      />
       <div class="atlas-stars"></div>
     </div>
   </div>
@@ -22,8 +27,7 @@ const skyTint = computed(() => solarTheme(skyMinute.value).style['--sky-color'])
 
 <style scoped>
 .public-space {
-
-  --ribbon-opacity: .25;
+  --ribbon-opacity: .38;
   --star: #e1f3ff;
   --star-warm: #f8c69a;
   position: absolute;
@@ -52,7 +56,10 @@ const skyTint = computed(() => solarTheme(skyMinute.value).style['--sky-color'])
 }
 .galactic-ribbon {
   inset: -3%;
-  width:106%;height:106%;object-position:var(--landscape-position, 65% 38%);
+  width: 106%;
+  height: 106%;
+  object-fit: cover;
+  object-position: var(--landscape-position, 65% 38%);
   opacity: var(--ribbon-opacity);
   mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 81%, transparent);
 }
@@ -68,8 +75,7 @@ const skyTint = computed(() => solarTheme(skyMinute.value).style['--sky-color'])
     radial-gradient(circle at 94% 57%, var(--star) 0 1.3px, transparent 2.2px);
 }
 :root[data-theme='light'] .public-space {
-
-  --ribbon-opacity: .21;
+  --ribbon-opacity: .79;
   --landscape-position: 61% 59%;
   --star: #698d97;
   --star-warm: #a07a50;
@@ -79,7 +85,7 @@ const skyTint = computed(() => solarTheme(skyMinute.value).style['--sky-color'])
 }
 :root[data-theme='light'] .public-space-viewport::after { opacity: .09; }
 @media (max-width: 680px) {
-  .galactic-ribbon { background-position: var(--landscape-position, 73% 48%); }
+  .galactic-ribbon { object-position: var(--landscape-position, 73% 48%); }
   :root[data-theme='light'] .public-space { --landscape-position: 68% 55%; }
 }
 @media (prefers-reduced-motion: no-preference) {

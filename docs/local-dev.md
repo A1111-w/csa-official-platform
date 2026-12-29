@@ -1,5 +1,9 @@
 # 本地启动和联调手册
 
+## 008 绘图检查
+
+普通开发不依赖旧版图片目录。请保留 `public/material` 中的带摘要文件和 `src/art/surface-index.json`。首次加载可见的是基础层，检查最终画面前等待完整的绘制标记。运行 `npm run build:csa` 同时验证两种精度。[重建与检查](scene-rendering.md)
+
 ## 两个网页入口
 
 Vue 工程在 `csa-official-frontend`。安装依赖后用 `npm run dev` 启动开发服务。部署到 `/csa/` 前运行 `npm run build:csa`，预览时使用同一挂载路径并提供 SPA 回退。个人轨道站在 `orbit-home`，可按[根站说明](../orbit-home/README.md)独立预览。回归检查使用本地响应，不依赖生产库。

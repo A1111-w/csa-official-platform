@@ -22,7 +22,7 @@ const event = (id: number) => '/competitions?event=-' + id
 // Only the association's editorial entries have these signed IDs. A name or a cover never identifies an account.
 const stories = {
   [-1]: {
-    slug: 'wang-yuwei', theme: 'orbit', headline: '白天修 BUG，晚上给 BUG 写小传。',
+    slug: 'wang-yuwei', theme: 'orbit', headline: '写了一晚上的特效，室友只问到底报上没。',
     chapter: '江湖小传', invitation: '一刀斩 BUG', play: '铸剑炉试剑',
     about: [
       '来都来了，先砍两刀。那个会飘的宝箱要是挡着你了，点叉就行。放心，真能关。我小时候在这种网页上点过太多假的叉了。',
@@ -43,7 +43,7 @@ const stories = {
     ],
   },
   [-2]: {
-    slug: 'lin-zhiyuan', theme: 'grove', headline: '先别关电脑，借我看一眼你没过的那版。',
+    slug: 'lin-zhiyuan', theme: 'grove', headline: '借我看一眼你没过的那版。过了的我有。',
     chapter: '周练散场前', invitation: '换个条件找数字', play: '猜数点灯',
     about: [
       '叫我知远就行。做了会长以后，我收投影线的手艺好得飞快。每回周练散场，线刚在胳膊上绕完第一圈，后排就有人喊「等会儿，我好像知道哪儿错了」。',
@@ -63,7 +63,7 @@ const stories = {
     ],
   },
   [-3]: {
-    slug: 'chen-yingxue', theme: 'glass', headline: '手小，手机大。所以按钮能不能再往下挪一点？',
+    slug: 'chen-yingxue', theme: 'glass', headline: '手小，手机大。按钮能再往下挪一点吗？',
     chapter: '我的拇指有意见', invitation: '试试最后一个名额', play: '给手机贴贴纸',
     about: [
       '相册里搜「周六」，跳出来一排长得一模一样的报名页。中间夹了两张猫。猫是给朋友看的，剩下的我自己在公交车上来回划。',
@@ -84,7 +84,7 @@ const stories = {
     ],
   },
   [-4]: {
-    slug: 'zhou-baichuan', theme: 'peak', headline: '你这句「肯定没问题」，我想拿两个 3 试试。',
+    slug: 'zhou-baichuan', theme: 'peak', headline: '这句「肯定没问题」，我想拿两个 3 试试。',
     chapter: '反例收藏夹', invitation: '挑出最小反例', play: '打包上山',
     about: [
       '周柏川。算法部，带训练。反例收藏夹第一个受害者是我。',
@@ -105,7 +105,7 @@ const stories = {
     ],
   },
   [-5]: {
-    slug: 'xu-peining', theme: 'bridge', headline: '「没数据」还是「没连上」？我先把耳机摘了。',
+    slug: 'xu-peining', theme: 'bridge', headline: '收到请回复。别回 200，回我到底报上没。',
     chapter: '联调频道，请讲', invitation: '切换接口返回值', play: '拧一下调频钮',
     about: [
       '「你醒了吗？」',
@@ -125,7 +125,7 @@ const stories = {
     ],
   },
   [-6]: {
-    slug: 'he-yishan', theme: 'dusk', headline: '如果笔记本里少了一页，多半是被我折成鹤了。',
+    slug: 'he-yishan', theme: 'dusk', headline: '错题本少了几页。它们现在有翅膀了。',
     chapter: '错题本长翅膀了', invitation: '翻一张队列卡', play: '折只纸鹤',
     about: [
       '捡到这只纸鹤的朋友，展信好呀。',
@@ -146,7 +146,7 @@ const stories = {
     ],
   },
   [-7]: {
-    slug: 'luo-yuhang', theme: 'array', headline: '写完 README，先假装自己失忆了。',
+    slug: 'luo-yuhang', theme: 'array', headline: '请给我一台什么都没装过的电脑。',
     chapter: '新建文件夹，启动！', invitation: '找出漏写的步骤', play: '给望远镜调焦',
     about: [
       '罗昱航，项目部。电脑里有个文件夹叫「这次真的从头来」，里面还有一个叫「这次真的是」。',
@@ -165,7 +165,7 @@ const stories = {
     ],
   },
   [-8]: {
-    slug: 'gu-mingche', theme: 'tide', headline: '下雨天，我和导航经常各走各的。',
+    slug: 'gu-mingche', theme: 'tide', headline: '最短路经过南门。橘猫也在南门。巧了。',
     chapter: '绕点路也挺好', invitation: '给校园下一场雨', play: '窗边听雨',
     about: [
       '我室友一直以为我挺爱去图书馆的。后来有天下雨，他跟我一起走，看我从东门进去，穿过连廊，西门出来，一本书也没摸。',
@@ -185,7 +185,7 @@ const stories = {
     ],
   },
   [-9]: {
-    slug: 'shen-jiahe', theme: 'dawn', headline: '不用鼠标也能逛完，我才舍得合上电脑。',
+    slug: 'shen-jiahe', theme: 'dawn', headline: '鼠标借你。我想试试能不能只用键盘回家。',
     chapter: '键盘散步指南', invitation: '用 Tab 走一遍', play: '敲一段旋律',
     about: [
       '哒，哒，哒。停。再往回一格。',
@@ -205,7 +205,7 @@ const stories = {
     ],
   },
   [-10]: {
-    slug: 'tang-yuqing', theme: 'ember', headline: '打开题单前雄心壮志，打开以后只想躺平。懂。',
+    slug: 'tang-yuqing', theme: 'ember', headline: '别给我发一百题。发一道，再给我二十分钟。',
     chapter: '先做一道就好', invitation: '按空闲时间挑题', play: '挑战默数五秒',
     about: [
       '晚上九点四十。计划刷三道题，实际进度嘛，给题单换了个字体，给文件夹换了个颜色，顺便打听了一下夜宵摊几点收。',
@@ -225,7 +225,7 @@ const stories = {
     ],
   },
   [-11]: {
-    slug: 'jiang-shuning', theme: 'port', headline: '这家纸做的小店，今天也接受奇怪的点单。',
+    slug: 'jiang-shuning', theme: 'port', headline: '工坊今日供应，半成品、热拿铁、临时队友。',
     chapter: '工坊营业中', invitation: '拼一份工坊题目', play: '来杯特调',
     about: [
       '进来坐呀。书包搁这儿就行，靠窗那把椅子上有胶带……咦，胶带呢？',
@@ -246,7 +246,7 @@ const stories = {
     ],
   },
   [-12]: {
-    slug: 'cheng-siyuan', theme: 'arc', headline: '先别急着写 O(n²)，借我两颗珠子。',
+    slug: 'cheng-siyuan', theme: 'arc', headline: '这个平方先用铅笔写，待会儿可能得擦。',
     chapter: '把循环拨给我看', invitation: '数一数指针移动', play: '拨珠凑个数',
     about: [
       '我先认领一下。算法部互评的时候，在人家代码旁边写了个巨大的 O(n²)，还画了两道下划线的，是我。',

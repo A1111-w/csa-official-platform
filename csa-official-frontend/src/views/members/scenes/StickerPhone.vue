@@ -6,11 +6,16 @@ import type { SceneProps } from './index'
 const props=defineProps<SceneProps>()
 const stamps = ['猫爪','樱花','闪电']
 // Centres of the three paper squares on the tilted phone.
-const startPositions = [[538,140],[481,138],[514,183]]
+const startPositions = [[552,152],[473,170],[507,187]]
+// The glass marbles and blossom on the desk double as sticker dispensers.
+const sources = [[356,274],[675,71],[642,246]]
 const places = ref(startPositions.map(pt=>[...pt]))
 const {grab}=useGesture(props)
 const carried=ref<{index:number,x:number,y:number}>()
-const position=(x:number,y:number)=>[clamp(x,453,554),clamp(y,124,211)]
+function position(x:number,y:number) {
+  const top=clamp(y,85,237)
+  return [clamp(x,481-top*.11,577-top*.07),top]
+}
 function reposition(event:PointerEvent,index:number) {
   const original=[...places.value[index]]
   grab(event,{
@@ -36,7 +41,7 @@ function take(event:PointerEvent,index:number) {
     tap:()=>add(index),
     move:({x,y})=>{carried.value={index,x,y}},
     release:({x,y})=>{
-      if(x>=430&&x<=579&&y>=95&&y<=238)add(index,position(x,y))
+      if(x>=464-y*.11&&x<=596-y*.07&&y>=55&&y<=260)add(index,position(x,y))
       carried.value=undefined
     },
     cancel:()=>{carried.value=undefined},
@@ -50,7 +55,7 @@ function take(event:PointerEvent,index:number) {
       <path d="M0 0Q-3-10 5-9L8-6 10-7Q14 3 0 0" :fill="['#ffd1c4','#fe9cad','#fff3e1'][i%3]"
         class="petal" :style="{animationDelay:-i*1.7+'s',animationDuration:(6+i%4)+'s'}"/>
     </g>
-    <g v-for="(stamp,i) in order" :key="i+'-'+stamp" :transform="'translate('+places[i].join(' ')+') rotate('+[-9,6,-6][i]+')'"
+    <g v-for="(stamp,i) in order" :key="i+'-'+stamp" :transform="'translate('+places[i].join(' ')+') rotate('+[-9,6,-6][i]+') scale('+[1.15,.73,.76][i]+')'"
       class="scene-handle drag stuck" @pointerdown="reposition($event,i)">
       <circle r="25" fill="transparent"/>
       <g class="print" :fill="inks[ink]" stroke="white" stroke-width="2" stroke-linejoin="round">
@@ -67,20 +72,21 @@ function take(event:PointerEvent,index:number) {
     </g>
     <g fill="#fffce4"><path v-for="(x,i) in [371,450,579,628]" :key="x" :transform="'translate('+x+' '+[247,165,88,254][i]+')'"
       d="M0-13Q0 0 9 0Q0 0 0 13Q0 0-9 0Q0 0 0-13" class="twinkle" :style="{animationDelay:-i*.84+'s'}"/></g>
-    <g v-if="active" transform="translate(637 103)">
-      <g v-for="(mark,i) in stamps" :key="mark" :transform="'translate(0 '+i*70+')'"
+    <g v-if="active">
+      <g v-for="(mark,i) in stamps" :key="mark" :transform="'translate('+sources[i].join(' ')+')'"
         class="scene-handle drag sticker-bin" @pointerdown="take($event,i)">
-        <g :id="'sticker-'+i">
-        <circle r="30" fill="#fff9fe" stroke="#ffffff" stroke-width="3"/>
-        <g v-if="i===0" fill="#e77499">
-          <ellipse v-for="j in 3" :key="j" :cx="(j-2)*12" :cy="j===2?-12:-8" rx="5" ry="6"/>
-          <path d="M-14 9Q0-12 14 9Q17 20 0 16Q-17 20-14 9"/>
-        </g>
-        <g v-else-if="i===1" fill="#fb98bb">
-          <path v-for="j in 5" :key="j" :transform="'rotate('+j*72+')'" d="M0 4C-17-5-9-24 0-17C9-24 17-5 0 4Z"/>
-          <circle r="6" fill="#ffda60"/>
-        </g>
-        <path v-else d="M2-19 -14 4 -2 4 -7 19 16-5 5-5 13-19Z" fill="#ffce46" stroke="#b57c35" stroke-width="2"/>
+        <circle r="41" fill="transparent"/>
+        <g :id="'sticker-'+i" class="sticker-ink">
+          <circle r="22" fill="#fff9fe" fill-opacity=".32" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>
+          <g v-if="i===0" fill="#e77499">
+            <ellipse v-for="j in 3" :key="j" :cx="(j-2)*12" :cy="j===2?-12:-8" rx="5" ry="6"/>
+            <path d="M-14 9Q0-12 14 9Q17 20 0 16Q-17 20-14 9"/>
+          </g>
+          <g v-else-if="i===1" fill="#fb98bb">
+            <path v-for="j in 5" :key="j" :transform="'rotate('+j*72+')'" d="M0 4C-17-5-9-24 0-17C9-24 17-5 0 4Z"/>
+            <circle r="6" fill="#ffda60"/>
+          </g>
+          <path v-else d="M2-19 -14 4 -2 4 -7 19 16-5 5-5 13-19Z" fill="#ffce46" stroke="#b57c35" stroke-width="2"/>
         </g>
       </g>
     </g>
@@ -98,9 +104,10 @@ function take(event:PointerEvent,index:number) {
 </template>
 
 <style scoped>
-.sticker-bin:hover circle { stroke:#b24280; }
+.sticker-bin .sticker-ink { transform:scale(.78); filter:drop-shadow(1px 1px .8px #4c0b4777); transition:transform .16s; }
+.sticker-bin:hover .sticker-ink { transform:scale(1); }
+.sticker-bin:active .sticker-ink { transform:scale(.7); }
 .carried { pointer-events:none;filter:drop-shadow(2px 5px 4px #61075060); }
-.stuck .print { scale:1.2; }
 .stuck:active .print {filter:drop-shadow(0 5px 4px #61075070)}
 i { width:1rem; height:1rem; border-radius:50%; border:2px solid white; }
 .petal { animation:petal-fall 8s linear infinite; transform-box:fill-box; transform-origin:center; }

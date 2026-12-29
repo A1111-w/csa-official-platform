@@ -55,9 +55,9 @@
 }
 .seal { writing-mode:vertical-rl; transform:rotate(10deg); border:2px solid #ffce86; border-radius:4px; padding:.23em .09em; color:#ffeac1; background:#a62214; font:400 clamp(1.2rem,1.95vw,2.15rem)/1 var(--brush); letter-spacing:.12em; box-shadow:0 0 0 2px #98210c,0 0 18px #f3702d6e; }
 .forge .slogan { font:500 clamp(1rem,1.34vw,1.55rem)/1.7 var(--serif); letter-spacing:.055em; text-shadow:0 1px 5px #000,0 2px 10px #000; }
-.commands { gap:clamp(1.1rem,2.2vw,2.3rem); margin:clamp(1.25rem,2vw,2.85rem) 0 0; }
+.commands { gap:clamp(1.1rem,2.2vw,2.3rem); margin:clamp(1.6rem,2.6vw,3.65rem) 0 0; }
 .forge .duel-hint {
-  margin:.66rem 0 1.45rem; color:#ffdf9e; font:500 .86rem/1.5 system-ui,sans-serif;
+  display:flex; align-items:center; margin:0; height:clamp(1.6rem,2.6vw,3.65rem); color:#ffdf9e; font:500 .86rem/1.5 system-ui,sans-serif;
   letter-spacing:.07em; text-shadow:0 1px 4px #000,0 1px 9px #041115;
 }
 .forge .attack,.forge .try {
@@ -75,10 +75,12 @@
 .visit span { font-size:1.3rem; }
 .skills { gap:clamp(.5rem,1.25vw,1.55rem); margin-left:-.42rem; }
 .forge .skill { display:flex; flex-direction:column; align-items:center; gap:.65rem; min-width:clamp(4.7rem,6vw,7.4rem); font:600 .85rem/1.4 Georgia,serif; text-shadow:0 1px 6px #000; color:#ffedbf; }
-.icon,.treasure { display:block; aspect-ratio:1; }
-.forge .icon svg.relic,.forge .treasure svg.relic { width:100%; height:100%; stroke:none; }
-.forge .icon {overflow:hidden}
+.icon,.treasure { display:block; aspect-ratio:1; overflow:hidden; }
 .stage { touch-action:pan-y pinch-zoom; }
+@media (hover:hover) {
+  .forge .duel-hint { opacity:0; transition:opacity .2s; }
+  .battle:is(:hover,:focus-within) .duel-hint { opacity:1; }
+}
 .battle { cursor:crosshair; }
 /* Empty space at the end of each line lies over the sword. Keep just text
    and controls above it so swipes there reach the painting. */
@@ -244,8 +246,8 @@
   .forge .slogan { font-size:clamp(.83rem,3.6vw,1.08rem); text-wrap:balance; }
   .forge .office { font-size:.88rem; gap:.9rem; padding-left:0; text-shadow:0 0 7px #000,0 2px 5px #000; }
   .office::before,.office::after { display:none; }
-  .commands { justify-content:center; gap:1.2rem; margin:1.05rem 0 0; }
-  .forge .duel-hint { font-size:.81rem; margin:.48rem 0 1rem; }
+  .commands { justify-content:center; gap:1.2rem; margin:1.35rem 0 0; }
+  .forge .duel-hint { font-size:.81rem; height:1.55rem; }
   .forge .attack { width:clamp(10rem,48vw,14rem); height:3.48rem; font-size:1.02rem; }
   .forge .visit { gap:.4rem; font-size:.98rem; }
   .skills { justify-content:space-evenly; width:min(100%,22rem); margin:0; }

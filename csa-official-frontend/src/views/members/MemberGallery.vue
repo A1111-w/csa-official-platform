@@ -94,7 +94,7 @@ function stopRestoring() { restore = undefined }
     <header class="intro">
       <div>
         <h1>成员主页</h1>
-        <p>翻翻大家的主页，听场雨、弹段旋律，或者去找创始人铸把剑。</p>
+        <p>想找人组队，还是找个球搭子？用空格把方向和爱好连起来搜，试试「C++ 羽毛球」。</p>
       </div>
       <div class="links">
         <RouterLink class="button build" to="/members/studio">搭建我的主页 <span aria-hidden="true">↗</span></RouterLink>
@@ -106,7 +106,7 @@ function stopRestoring() { restore = undefined }
       <div class="find">
         <label>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="6.9"/><path d="m15 15 6 6"/></svg>
-          <input ref="field" enterkeyhint="search" v-model="search" type="search" maxlength="96" aria-label="搜索成员主页" placeholder="搜姓名、兴趣或玩法，如「听雨」" />
+          <input ref="field" enterkeyhint="search" v-model="search" type="search" maxlength="96" aria-label="搜索成员主页" placeholder="搜姓名、语言、方向、比赛或爱好" />
         </label>
         <button v-if="search" type="button" class="clear-filter" tabindex="0" aria-label="清空搜索" @click="clearFilter">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg>
@@ -121,7 +121,12 @@ function stopRestoring() { restore = undefined }
         :aria-label="'查看' + member.name + '的个人主页'" class="postcard" tabindex="0" :data-portrait="story?.slug"
         :aria-describedby="story ? 'intro-' + story.slug : undefined">
         <div class="horizon">
-          <PaintedScene :name="picture" :class="{founder:member.id===-1}"/>
+          <span class="record" v-if="story">
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M2 7v4m3.5-7v10M9 2v14m3.5-11v8M16 7v4"/>
+            </svg>{{ records[story.slug].title }}
+          </span>
+          <PaintedScene small :name="picture" :class="{founder:member.id===-1}"/>
         </div>
         <div class="identity">
           <div>
@@ -130,9 +135,14 @@ function stopRestoring() { restore = undefined }
           </div>
           <span aria-hidden="true" class="arrow">↗</span>
         </div>
-        <p class="tags" v-if="story">{{records[story.slug].language}} · {{records[story.slug].pastime}} · {{records[story.slug].event}}</p>
+        <p class="interests" v-if="story">
+          <span>{{ records[story.slug].field }}</span><span>{{ records[story.slug].language }}</span><span>{{ records[story.slug].pastime }}</span>
+        </p>
         <p v-if="member.headline" :id="story ? 'intro-' + story.slug : undefined" class="motto">{{ member.headline }}</p>
-        <div v-if="story" class="invitation"><PortraitMark :slug="story.slug" />{{ story.play }} · {{catalogue[story.slug].title}} <span aria-hidden="true">↗</span></div>
+        <div v-if="story" class="invitation">
+          <PortraitMark :slug="story.slug" />{{ story.play }}
+          <span class="other-play">{{ catalogue[story.slug].title }}</span><span aria-hidden="true">↗</span>
+        </div>
         <span v-if="member.mode==='blog'" class="kind">个人博客</span>
       </RouterLink>
     </div>
@@ -143,7 +153,6 @@ function stopRestoring() { restore = undefined }
 </template>
 
 <style scoped>
-.postcard .tags { color:var(--muted); font-size:.84rem; margin:.5rem 1.25rem 0; overflow-wrap:anywhere; }
 .gallery { max-width:calc(82rem + 2 * var(--atlas-gutter)); margin:auto; padding:clamp(2.3rem,5.5vw,5.4rem) var(--atlas-gutter) 5rem; }
 .intro,.tools,.identity,.find { display:flex; align-items:center; gap:1rem; }
 .intro,.tools,.identity { justify-content:space-between; }
@@ -151,11 +160,10 @@ function stopRestoring() { restore = undefined }
 .intro h1 { margin:0; font-size:clamp(2.15rem,4.6vw,4.2rem); line-height:1.2; letter-spacing:-.035em; }
 .intro p { color:var(--muted); margin:.7rem 0 0; font-size:1.02rem; }
 .build { flex-shrink:0; border-radius:99px; min-height:3rem; padding-inline:1.38rem; gap:1rem; }
-.tools { margin:clamp(1.5rem,3vw,2.8rem) 0 1.65rem; }
+.tools { margin:1.15rem 0 1.65rem; padding-top:.5rem; }
 .links { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1.35rem; }
 .links a:not(.build) { display:inline-flex; gap:.3rem; font-weight:600; font-size:.92rem; align-items:center; min-height:44px; }
 .total { color:var(--muted); font-size:.88rem; font-variant-numeric:tabular-nums; }
-.tools { border-top:1px solid var(--border); padding-top:1.35rem; }
 .find { gap:.7rem; width:min(100%,27rem); padding:0 1rem; background:var(--surface); border:1px solid var(--border); color:var(--muted); border-radius:2rem; }
 .find label { display:flex; align-items:center; gap:inherit; min-width:0; flex:1; }
 .find input::-webkit-search-cancel-button { appearance:none; }
@@ -169,7 +177,18 @@ function stopRestoring() { restore = undefined }
 .postcards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1rem,2vw,1.65rem); }
 .postcard { display:flex; flex-direction:column; position:relative; overflow:hidden; background:var(--surface); border-radius:1.1rem; border:1px solid var(--border); color:var(--text); padding-bottom:1.18rem; overflow-wrap:anywhere; transition:border-color .25s,transform .25s,box-shadow .25s; }
 .postcard:is(:hover,:focus-visible) { text-decoration:none; border-color:var(--pen,var(--accent)); transform:translateY(-3px); box-shadow:var(--shadow); }
-.horizon { overflow:hidden; aspect-ratio:2.25/1; background:var(--paper,var(--soft)); }
+.record {
+  display:inline-flex; position:absolute; z-index:1; bottom:.76rem; left:.86rem; align-items:center; gap:.42rem;
+  color:white; background:#081323c9; border:1px solid #fff4; border-radius:1.3rem; backdrop-filter:blur(8px);
+  font:550 .77rem/1.34 system-ui,sans-serif; padding:.33rem .69rem;
+}
+.record svg { color:color-mix(in srgb,var(--spot,#ffdf99),white 55%); }
+.interests {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.45rem .72rem; margin:.88rem 1.42rem 0;
+  font:600 .84rem/1.4 system-ui,sans-serif; color:var(--pen,var(--accent));
+}
+.interests span + span { border-left:1px solid var(--border); padding-left:.72rem; }
+.horizon { position:relative; overflow:hidden; aspect-ratio:2.25/1; background:var(--paper,var(--soft)); }
 .horizon .founder { object-position:65% 9%; }
 .horizon canvas { width:100%; height:100%; object-fit:cover; display:block; transition:transform .65s; }
 .postcard:is(:hover,:focus-visible) canvas { transform:scale(1.055); }
@@ -177,7 +196,9 @@ function stopRestoring() { restore = undefined }
 .identity h2 { font-size:1.35rem; margin:0; line-height:1.35; }
 .duty { font-size:.84rem; margin:.28rem 0 0; color:var(--muted); }
 .motto { line-height:1.77; margin:.74rem 1.42rem 1rem; font-size:.97rem; color:var(--text); text-wrap:pretty; }
-.invitation { margin:auto 1.42rem 0; padding-top:.85rem; border-top:1px solid var(--border); display:flex; align-items:center; gap:.56rem; font-size:.86rem; font-weight:600; color:var(--pen); }
+.invitation { margin:auto 1.42rem 0; padding-top:.85rem; border-top:1px solid var(--border); display:flex; align-items:center; flex-wrap:wrap; gap:.35rem .5rem; font-size:.86rem; font-weight:600; color:var(--pen); }
+.other-play::before { content:"·"; color:var(--muted); padding-right:.5rem; }
+.invitation > span:last-child { margin-left:auto; }
 .arrow { flex:none; display:grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:50%; background:var(--tint,var(--soft)); color:var(--pen,var(--accent)); font-size:1.25rem; }
 .postcard[data-portrait]:is(:hover,:focus-visible) .arrow { background:var(--spot); color:var(--paper); }
 .kind { position:absolute; top:.8rem; right:.9rem; color:white; background:#091725b8; border:1px solid #ffffff50; padding:.16rem .58rem; border-radius:2rem; font-size:.78rem; }
@@ -194,6 +215,7 @@ function stopRestoring() { restore = undefined }
   .total { font-size:.82rem; }
   .build { padding-inline:1.08rem; gap:.6rem; }
   .identity { padding:.98rem 1.1rem 0; }
+  .interests { margin-inline:1.1rem; }
   .motto { margin:.62rem 1.1rem 0; }
   .postcard[data-portrait] .motto { margin-bottom:.7rem; }
   .invitation { margin-inline:1.1rem; padding-top:.7rem; }

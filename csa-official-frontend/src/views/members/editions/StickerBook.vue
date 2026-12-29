@@ -6,7 +6,7 @@ defineProps<{cover?:boolean}>()
 <template>
   <div v-if="cover" class="cover sticker">
     <div class="snap">
-      <div class="snap-frame"><PaintedScene class="jacket" name="chen-yingxue"/><span class="tape" aria-hidden="true"></span><slot name="actor" />
+      <div class="snap-frame"><PaintedScene small class="jacket" name="chen-yingxue"/><span class="tape" aria-hidden="true"></span><slot name="actor" />
         <div class="snap-line" aria-hidden="true">Yingxue <span>♥</span> &amp; Miao</div>
       </div>
       <svg class="doodle" aria-hidden="true" viewBox="0 0 120 130" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">

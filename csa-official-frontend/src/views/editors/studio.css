@@ -70,6 +70,14 @@
   }
 }
 }
+@media (min-width: 681px) {
+  #main .studio-page > header.studio-heading[data-at-top] { animation: none; }
+  #main .studio-page > header.studio-heading[data-at-top=true] { background-color: transparent; }
+  #main .studio-page > header.studio-heading[data-at-top=false] {
+    background-color: var(--op-bg);
+    box-shadow: 0 1px var(--op-border);
+  }
+}
 #main .studio-heading .studio-title, #main .studio-page .resume-intro, #main .resume-intro span,
 #main .studio-page .studio-actions, #main .studio-page .studio-label-line,
 #main .studio-page .studio-card-head, #main .studio-page h2, #main .studio-page a {

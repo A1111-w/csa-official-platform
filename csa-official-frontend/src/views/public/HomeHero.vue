@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import PaintedScene from '@/art/PaintedScene.vue'
+import Surface from '@/art/Surface.vue'
+import { usePanoramaSampling } from './scenes/panorama-sampling'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import DaylightFlock from './home/DaylightFlock.vue'
@@ -9,6 +10,8 @@ import PointerEffectOptions from './PointerEffectOptions.vue'
 import { homeSkyPaused as paused, keyboardBurst, pointerPreferences } from '@/lib/pointer-preferences'
 import { solarTheme } from './home/solar-theme'
 import { chooseTime, colorMode, previewMinute, skyMinute as minute } from '@/lib/appearance'
+
+const samplePanorama = usePanoramaSampling()
 
 defineProps<{ signedIn: boolean }>()
 
@@ -22,6 +25,11 @@ const reduceMotion = ref(false)
 const sceneAvailable = ref(false)
 const constellation = ref(false)
 const theme = computed(() => solarTheme(minute.value))
+// On phones the dawn layer only fills the top 49%. The night landscape
+// remains visible under the lower wash even at midday.
+const compactViewport = window.matchMedia?.('(max-width: 720px)')
+const compact = ref(compactViewport?.matches ?? false)
+function resizeLandscape() { compact.value = compactViewport?.matches ?? false }
 const moving = computed(() => !paused.value && !reduceMotion.value)
 const motionState = computed(() => reduceMotion.value ? 'reduced' : paused.value ? 'paused' : 'playing')
 
@@ -145,6 +153,7 @@ watch(moving, () => {
 })
 
 onMounted(() => {
+  compactViewport?.addEventListener?.('change', resizeLandscape)
   document.addEventListener('visibilitychange', handleVisibility)
   document.addEventListener('pointerdown', outsideDown, true)
   document.addEventListener('pointerup', outsideUp, true)
@@ -187,6 +196,7 @@ function resizeScene() {
 }
 
 onUnmounted(() => {
+  compactViewport?.removeEventListener?.('change', resizeLandscape)
   paused.value = false
   stopAnimation()
   resizeObserver?.disconnect()
@@ -216,9 +226,11 @@ onUnmounted(() => {
     >
       <div class="hero-art" aria-hidden="true">
         <div class="hero-landscape">
-            <PaintedScene class="sky-night" name="home-night"/>
-            <PaintedScene class="sky-day" name="home-day"/>
+          <Surface v-if="compact || theme.daylight < 1" class="sky-night" name="brand/csa-ring-horizon-midnight" label="home-night" />
+          <div class="sky-day">
+            <Surface v-if="theme.daylight > 0" class="sunrise" name="brand/csa-sunrise-light" @ready="samplePanorama" label="home-day" />
           </div>
+        </div>
         <canvas ref="starLayer" class="hero-stars"></canvas>
         <canvas ref="canvas" class="hero-planets" data-horizon-scene></canvas>
         <HorizonStation />
@@ -293,8 +305,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.hero-landscape .sky-day,.hero-landscape .sky-night {object-position:var(--sky-x) var(--sky-framing);}
-@media(max-width:720px){.hero-landscape .sky-day {height:49%;}}
 .hero {
   --sky-ice: #c6f6f1;
   --sky-gutter: clamp(1rem, 5vw, 5rem);
@@ -339,25 +349,29 @@ onUnmounted(() => {
 .hero-landscape {
   --sky-x: 50%;
   isolation: isolate;
-
   background:
-
     radial-gradient(ellipse at 78% 80%, #395584 0%, transparent 45%),
     linear-gradient(168deg, #071424 18%, #102440 65%, #203654 92%);
+  filter: brightness(calc((var(--night-light) + var(--daylight) * (var(--horizon-light) - var(--night-light))) * var(--exposure)));
 }
-.hero-landscape .sky-night, .hero-landscape .sky-day, .hero-landscape::after { position: absolute; inset: 0; content: ''; }
-.hero-landscape .sky-day {
+.sky-night, .sky-day, .hero-landscape::after, .sky-day::after { position: absolute; inset: 0; }
+.sky-night, .sunrise { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sky-night { object-position: var(--sky-x) var(--sky-framing); }
+/* The day tint and its landscape crossfade together. The sunrise sits lower
+   in the source panorama, so its vertical crop is offset from the night sky. */
+.sky-day {
   background:
-    linear-gradient(160deg, transparent 32%, color-mix(in srgb, var(--sky-color) 17%, transparent) 94%),
-
     radial-gradient(ellipse at 83% 55%, #ffefc2 0%, #fbd8b069 19%, transparent 44%),
     linear-gradient(163deg, #609eae 8%, #92c4c9 44%, #f2dbbe 78%, #aec4c9 100%);
   opacity: var(--photo-daylight);
 }
-.hero-landscape {
-  filter: brightness(calc((var(--night-light) + var(--daylight) * (var(--horizon-light) - var(--night-light))) * var(--exposure)));
+.sunrise { object-position: var(--sky-x) calc(var(--sky-framing) + 10%); }
+.sky-day::after {
+  content: '';
+  background: linear-gradient(160deg, transparent 32%, color-mix(in srgb, var(--sky-color) 17%, transparent) 94%);
 }
 .hero-landscape::after {
+  content: '';
   background: linear-gradient(162deg, var(--sky-color) 0%, transparent 55%, var(--sky-color) 102%);
   mix-blend-mode: color;
   opacity: calc(.42 + .37 * var(--warmth));
@@ -381,6 +395,12 @@ onUnmounted(() => {
   width: max-content;
   max-width: min(55%, 45rem);
   color: #faf8f4;
+}
+.hero-content > :is(h1, p) {
+  pointer-events: auto;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
 }
 .hero-campus {
   display: flex;
@@ -617,7 +637,7 @@ onUnmounted(() => {
 @media (max-width: 720px) {
   .hero-sky { align-items: end; min-height: clamp(35rem, 77svh, 42rem); }
   .hero-landscape { --sky-x: 82%; }
-  .hero-landscape .sky-day { --sky-x: 82%; bottom: 51%; mask-image: linear-gradient(#000 83%, transparent); }
+  .sky-day { bottom: 51%; mask-image: linear-gradient(#000 83%, transparent); }
   .hero-mask { background: linear-gradient(to bottom, transparent 27%, #1129380a 38%, #0b2438bd 61%, #09192be0 81%); }
   .hero[data-color-mode='light'] .hero-mask {
     background: linear-gradient(to bottom, transparent 30%, #e7efe945 38%, #e7f0eafa 48%, #e7efeaeb 78%, #e7efea9c 100%);

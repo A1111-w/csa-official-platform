@@ -4,3 +4,6 @@
 /csa-official-frontend/**/*.woff2 binary
 /csa-official-frontend/**/*.mp3 binary
 /orbit-home/**/*.mp3 binary
+# Generated numerical controls. Keep full precision and byte-stable names.
+/csa-official-frontend/public/material/*.json text eol=lf -diff linguist-generated=true
+/orbit-home/assets/material/*.json text eol=lf -diff linguist-generated=true

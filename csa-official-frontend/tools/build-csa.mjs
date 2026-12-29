@@ -1,6 +1,7 @@
 // Standalone build for the public /csa/ mount. Vite resolves all modules
 // from the checkout. No release archive or import map is needed.
 import { build } from 'vite'
+import { verifySurfaces } from './verify-surfaces.mjs'
 import { fileURLToPath, URL } from 'node:url'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -31,6 +32,7 @@ const desk=JSON.parse(readFileSync(join(music,'tracks.json'),'utf8'))
 const songs=JSON.parse(readFileSync(join(music,'scenes.json'),'utf8'))
 for(const track of Object.values(desk))assert(files.includes('brand/desk-music/'+track.file),track.file)
 for(const {file} of [...Object.values(songs.front),...Object.values(songs.portraits)]) assert(files.includes(file),file)
+await verifySurfaces(output)
 const sources=files.filter(file=>file.endsWith('.mp3'))
 assert.equal(sources.length,34)
 console.log('CSA release',files.length,'files, 34 music tracks, 0 built-in bitmaps')

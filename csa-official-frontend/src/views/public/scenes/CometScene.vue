@@ -1,17 +1,23 @@
 <script setup lang="ts">
+import Surface from '@/art/Surface.vue'
+import { usePanoramaSampling } from './panorama-sampling'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   artHeight, artWidth, cometPosition, coolingDuration, createTrail, cycleDuration,
   flightPath, flights, paintTrail, rimReflection, trailHeight, trailTop,
 } from './comet-trail'
 
+const samplePanorama = usePanoramaSampling()
+
 const props = withDefaults(defineProps<{ active?: boolean }>(), { active: true })
 const scene = ref<HTMLElement | null>(null)
 const plane = ref<HTMLElement | null>(null)
 const trail = ref<HTMLCanvasElement | null>(null)
 const rocks = ref<SVGSVGElement[]>([])
-const rings = [[496,337,53,86],[575,320,69,112],[699,289,89,148],[911,260,107,181],[1198,233,128,206]]
-const reflection = ref<HTMLElement | null>(null)
+const rings = [[505,337,9,17], [589,313,15,26], [723,285,25,41], [972,258,61,94], [1340,230,142,179]]
+const reflection = ref<HTMLCanvasElement | null>(null)
+let rim: HTMLCanvasElement | undefined
+let glint: CanvasRenderingContext2D | null = null
 let context: CanvasRenderingContext2D | null = null
 let resize: ResizeObserver | undefined
 let preference: MediaQueryList | undefined
@@ -25,6 +31,35 @@ let resumedAt: number | null = null
 
 function phase(now = performance.now()) {
   return (elapsed + (resumedAt === null ? 0 : now - resumedAt)) % cycleDuration
+}
+
+function receiveRim(canvas: HTMLCanvasElement) {
+  rim = canvas
+  paint(preference?.matches ? stillTime : phase())
+}
+
+// Keep the reflected flare on the front half of each metal ring. Only
+// redraw the small area under the light, in panorama coordinates.
+function illuminate(el: HTMLCanvasElement, light: ReturnType<typeof rimReflection>) {
+  el.style.opacity = String(light.intensity)
+  if (!glint || !rim || light.intensity <= 0) return
+  const { width, height } = el
+  const x = light.x - width / 2, y = light.y - height / 2
+  el.style.left = `${x / artWidth * 100}%`
+  el.style.top = `${y / artHeight * 100}%`
+  glint.clearRect(0, 0, width, height)
+  glint.save()
+  glint.drawImage(rim, -x, -y)
+  glint.globalCompositeOperation = 'source-in'
+  glint.translate(width / 2, height / 2)
+  glint.scale(.034 * artWidth, .09 * artHeight)
+  const flare = glint.createRadialGradient(0, 0, 0, 0, 0, 1)
+  flare.addColorStop(0, '#ffce91')
+  flare.addColorStop(.38, '#f8a265a8')
+  flare.addColorStop(1, '#f8a26500')
+  glint.fillStyle = flare
+  glint.fillRect(-2, -2, 4, 4)
+  glint.restore()
 }
 
 function paint(time: number) {
@@ -48,9 +83,7 @@ function paint(time: number) {
     const intensity = rim.intensity * pose.heat
     if (intensity > brightest.intensity) brightest = { ...rim, intensity }
   }
-  rimLight.style.setProperty('--rim-x', `${brightest.x / artWidth * 100}%`)
-  rimLight.style.setProperty('--rim-y', `${brightest.y / artHeight * 100}%`)
-  rimLight.style.opacity = String(brightest.intensity)
+  illuminate(rimLight, brightest)
 }
 
 function fit() {
@@ -99,6 +132,7 @@ watch(() => props.active, synchronize)
 onMounted(() => {
   if (!trail.value || typeof CanvasRenderingContext2D === 'undefined') return
   context = trail.value.getContext('2d')
+  glint = reflection.value?.getContext('2d') ?? null
   if (!context) return
   preference = window.matchMedia('(prefers-reduced-motion: reduce)')
   preference.addEventListener('change', synchronize)
@@ -128,42 +162,25 @@ defineExpose({replay})
   <div ref="scene" class="comet-scene" aria-hidden="true">
     <div ref="plane" class="comet-plane">
       <svg class="comet-circuit" viewBox="0 0 1920 685">
-        <defs>
-          <linearGradient id="race-night" x2=".4" y2="1">
-            <stop stop-color="#050a21"/><stop offset=".6" stop-color="#223461"/><stop offset="1" stop-color="#915075"/>
-          </linearGradient>
-          <linearGradient id="race-metal" x2=".7" y2="1">
-            <stop stop-color="#ffd49a"/><stop offset=".3" stop-color="#b57d64"/><stop offset=".74" stop-color="#30385d"/><stop offset="1" stop-color="#afdce8"/>
-          </linearGradient>
-          <radialGradient id="race-planet" cx=".38" cy=".1" r=".86">
-            <stop stop-color="#ecb998"/><stop offset=".52" stop-color="#b05d62"/><stop offset="1" stop-color="#131638"/>
-          </radialGradient>
-        </defs>
-        <rect width="1920" height="685" fill="url(#race-night)"/>
-        <circle v-for="i in 252" :key="i" :cx="i*187%1919" :cy="i*i*419%676" :r=".7+(i%5)*.44" fill="#fff4d1" :opacity=".3+i%4*.2"/>
-        <circle cx="1742" cy="642" r="316" fill="url(#race-planet)"/>
-        <ellipse v-for="j in 7" :key="'orbit'+j" cx="1742" cy="624" :rx="492+17*j" :ry="99+j*2" transform="rotate(-15 1742 624)" fill="none" :stroke="j%3?'#fdb48277':'#bccbea6b'" stroke-width="4"/>
-        <g v-for="([x,y,rx,ry],i) in rings" :key="'gate'+i" :transform="'translate('+(x-rx)+' '+y+') rotate(-8)'" fill="none">
-          <ellipse :rx="rx" :ry="ry" stroke="#141932" stroke-width="24"/>
-          <ellipse :rx="rx" :ry="ry" stroke="url(#race-metal)" stroke-width="16"/>
-          <ellipse :rx="rx-6" :ry="ry-8" stroke="#ffc985" stroke-width="2.7"/>
+        <foreignObject width="1920" height="685">
+          <Surface name="scenes/comet-circuit" @ready="samplePanorama" />
+        </foreignObject>
+        <g v-for="([x, y, rx, ry]) in rings" :key="x" class="subject-focus">
+          <ellipse :cx="x" :cy="y" :rx="rx" :ry="ry" />
         </g>
       </svg>
       <canvas ref="trail" class="comet-trail" :style="{ top: `${trailTop / artHeight * 100}%`, height: `${trailHeight / artHeight * 100}%` }"></canvas>
       <svg v-for="(flight, i) in flights" :key="flight.delay" ref="rocks" :data-flight="i" class="comet-rock" viewBox="0 0 88 52">
-        <path d="M1 32L11 15 32 6 57 3 76 10 86 23 81 41 62 50 20 46Z" fill="#71353b" stroke="#ffb278" stroke-width="2"/>
-        <path fill="#da6a39" d="M5 31L33 8 56 4 34 24Z"/>
-        <path fill="#371f34" d="M22 46L43 26 78 25 62 49Z"/>
-        <path fill="#faba74" d="M44 24L58 5 73 12 81 20Z"/>
-        <path fill="none" stroke="#ffcb76" stroke-width="2" d="M10 29L33 20 48 29 68 25 77 39"/>
+        <foreignObject width="88" height="52">
+          <Surface name="scenes/comet-rock" />
+        </foreignObject>
       </svg>
       <svg class="comet-ring-front" viewBox="0 0 1920 685">
-        <g v-for="([x,y,rx,ry],i) in rings" :key="i" :transform="'translate('+(x-rx)+' '+y+') rotate(-8)'" fill="none">
-          <path :d="'M0 '+(-ry)+'A'+rx+' '+ry+' 0 0 1 0 '+ry" stroke="url(#race-metal)" stroke-width="16"/>
-          <path :d="'M0 '+(-ry+5)+'A'+(rx-6)+' '+(ry-5)+' 0 0 1 0 '+(ry-5)" stroke="#ffd989" stroke-width="2"/>
-        </g>
+        <foreignObject width="1920" height="685">
+          <Surface name="scenes/comet-ring-front" @ready="receiveRim" />
+        </foreignObject>
       </svg>
-      <div ref="reflection" class="comet-ring-glow"></div>
+      <canvas ref="reflection" class="comet-ring-glow" width="132" height="124" />
     </div>
   </div>
 </template>
@@ -180,11 +197,8 @@ defineExpose({replay})
 .comet-circuit, .comet-ring-front { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .comet-trail { position: absolute; left: 0; width: 100%; }
 .comet-rock { position: absolute; top: 0; left: 0; width: 4.5833333%; height: auto; opacity: 0; }
-.comet-ring-glow {
-  position: absolute; inset: 0; opacity: 0;
-  background: radial-gradient(ellipse 3.4% 9% at var(--rim-x, 0%) var(--rim-y, 0%), #ffce91, #f8a265a8 38%, transparent);
-  mix-blend-mode:screen;
-}
+.comet-plane foreignObject canvas { display: block; width: 100%; height: 100%; }
+.comet-ring-glow { position: absolute; opacity: 0; width: calc(100% * 132 / 1920); height: calc(100% * 124 / 685); }
 :root[data-theme='light'] .comet-circuit,
 :root[data-theme='light'] .comet-ring-front { filter: contrast(.78) saturate(.83) brightness(1.3); }
 @media (max-width: 620px) {

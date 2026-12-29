@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { useKeyMotion } from './key-motion'
 import { keyboardClick, useGesture } from './gesture'
 import type { SceneProps } from './index'
 import { strikeKey, useSound } from '@/views/members/scenes/sound'
@@ -8,6 +9,8 @@ import { keys, backToFront } from '@/art/keycaps'
 
 const props = defineProps<SceneProps>()
 const keyboard = ref<HTMLDivElement>()
+const illustration = ref<SVGSVGElement>()
+const { down, press, release, pulse, clear } = useKeyMotion(illustration,props)
 const notes = ref<{ key:number, at:number }[]>([])
 const note = ref(-1)
 const tick = ref(0)
@@ -20,9 +23,11 @@ const audio = useSound(props, () => {
   clearTimeout(playTimer)
   note.value = -1
   playing.value = false
+  clear()
 })
 function hit(key: number) {
   note.value = key
+  pulse(key)
   tick.value++
   clearTimeout(lightTimer)
   lightTimer = setTimeout(() => { note.value = -1 }, 380)
@@ -43,6 +48,7 @@ function shortcut(e: KeyboardEvent) {
   if (!e.altKey && !e.ctrlKey && !e.metaKey && !e.repeat && /^[1-5]$/.test(e.key)) {
     e.preventDefault()
     record(Number(e.key)-1)
+    press(Number(e.key)-1)
   }
 }
 // Scope number shortcuts to this open game, including the initially
@@ -50,7 +56,14 @@ function shortcut(e: KeyboardEvent) {
 watch(keyboard, (el, _, cleanup) => {
   const panel = el?.closest<HTMLElement>('#play-space')
   panel?.addEventListener('keydown', shortcut)
-  cleanup(() => panel?.removeEventListener('keydown', shortcut))
+  function up(e:KeyboardEvent) {
+    if (Number(e.key)-1 === down.value) release()
+  }
+  window.addEventListener('keyup',up)
+  cleanup(() => {
+    panel?.removeEventListener('keydown', shortcut)
+    window.removeEventListener('keyup',up)
+  })
 })
 function playIllustration(i: number) {
   keyboard.value?.querySelectorAll('button')[i]?.focus({ preventScroll:true })
@@ -60,11 +73,27 @@ function playIllustration(i: number) {
 // despite pointer capture. Only a non-pointer click needs a separate note.
 const {grab}=useGesture(props)
 function glide(event:PointerEvent,index:number) {
+  if(event.button!==0 || !event.isPrimary)return
   let last=index
+  // The cap moves on contact. An intended scroll can still cancel before
+  // the first note is recorded. A held note must not wait for release.
+  let started=false
+  function attack() {
+    if(started || !props.active || !props.visible)return
+    started=true
+    playIllustration(index)
+    press(index)
+  }
+  press(index)
+  const waiting=event.pointerType==='touch'?window.setTimeout(attack,95):undefined
+  function lift() {
+    if(waiting!==undefined)window.clearTimeout(waiting)
+    release()
+  }
   let x=event.clientX, y=event.clientY
   grab(event,{
     horizontal:true,
-    start:()=>playIllustration(index),
+    start:attack, tap:lift, release:lift, cancel:lift,
     move:point=>{
       const dx=point.clientX-x, dy=point.clientY-y
       const steps=Math.min(32,Math.ceil(Math.hypot(dx,dy)/10))
@@ -75,6 +104,7 @@ function glide(event:PointerEvent,index:number) {
         if(pitch!==last && keys[pitch]){
           last=pitch
           playIllustration(pitch)
+          press(pitch)
         }
       }
       x=point.clientX; y=point.clientY
@@ -98,7 +128,7 @@ function listen() {
 </script>
 
 <template>
-  <svg class="scene-art melody-art" viewBox="0 0 1680 840" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <svg ref="illustration" class="scene-art melody-art" viewBox="0 0 1680 840" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
     <g v-if="active">
       <defs>
         <radialGradient id="melody-light" cx=".47" cy=".43" r=".69">
@@ -106,41 +136,24 @@ function listen() {
           <stop offset=".8" stop-color="#ffca45" stop-opacity=".74"/>
           <stop offset="1" stop-color="#ffb831" stop-opacity=".9"/>
         </radialGradient>
-        <linearGradient id="key-body" x2="1" y2=".12">
-          <stop stop-color="#fff6ef"/><stop offset=".5" stop-color="#d5cfd2"/><stop offset=".58" stop-color="#beb9bf"/><stop offset=".62" stop-color="#e0dce5"/><stop offset="1" stop-color="#fffbef"/>
-        </linearGradient>
-        <linearGradient id="key-blue" x2="1" y2=".1">
-          <stop stop-color="#4766ed"/><stop offset=".51" stop-color="#09288d"/><stop offset=".61" stop-color="#041d71"/><stop offset=".64" stop-color="#214bc5"/><stop offset="1" stop-color="#4869f9"/>
-        </linearGradient>
-        <linearGradient id="key-top" x2=".45" y2="1">
-          <stop stop-color="#fff9ee"/><stop offset=".45" stop-color="#fffdfa"/><stop offset="1" stop-color="#f9ebe4"/>
-        </linearGradient>
-        <linearGradient id="key-azure" x2="1" y2=".47">
-          <stop stop-color="#2a57e3"/><stop offset=".44" stop-color="#528cff"/><stop offset="1" stop-color="#2147cc"/>
-        </linearGradient>
+        <mask id="melody-bird">
+          <rect width="1680" height="840" fill="white"/>
+          <path :d="keys[2].crane" fill="black"/>
+        </mask>
       </defs>
       <g v-for="cap in backToFront" :key="cap.id" class="scene-handle melody-key"
-        :data-key="cap.id+1" :data-pitch="cap.id" :class="{lit:note===cap.id, blue:cap.id===2}"
+        :data-key="cap.id+1" :data-pitch="cap.id" :class="{lit:note===cap.id||down===cap.id, blue:cap.id===2}"
         @pointerdown="glide($event,cap.id)" @mousedown.prevent @click="keyboardClick($event) && playIllustration(cap.id)">
-        <path class="key-hit" :d="cap.body" :fill="cap.crane?'url(#key-blue)':'url(#key-body)'"/>
-        <path class="key-hit" :d="cap.top" :fill="cap.crane?'url(#key-azure)':'url(#key-top)'"
-          :stroke="cap.crane?'#74f5ff':'#fff9f3'" :stroke-width="cap.crane?5:2.5"/>
-        <path class="key-cap" :d="cap.top"/>
+        <path class="key-hit" :d="cap.body" fill="transparent"/>
+        <path class="key-hit" :d="cap.top" fill="transparent"/>
         <g v-if="cap.crane" class="key-crane">
-          <path d="M1162 351l100 19 9-12 34 23-45 6 5-10-105-20Z" fill="#fff"/>
-          <ellipse cx="1189" cy="361" rx="56" ry="11" transform="rotate(10 1189 361)" fill="#13257955"/>
-          <path d="M1187 329l18 29 17 3m-20-39 13 20 15 2" fill="none" stroke="#fabb51" stroke-width="4" stroke-linejoin="round"/>
-          <path class="key-hit" :d="cap.crane" fill="#e9a319"/>
-          <path d="M1129 206L1207 267 1224 312Z" fill="#ffeb65"/>
-          <path d="M1118 229L1192 307 1234 318Z" fill="#ffd337"/>
-          <path d="M1118 229L1212 311 1171 308Z" fill="#f9bc0c"/>
-          <path d="M1118 229L1184 275 1234 318 1207 305Z" fill="#fff18d"/>
-          <path d="M1123 340L1212 311 1234 318Z" fill="#ffeb6f"/>
-          <path d="M1234 318L1255 253 1227 278Z" fill="#ffd02e"/>
-          <path d="M1255 253L1267 253 1297 274 1259 263Z" fill="#fff394"/>
+          <path class="key-hit" :d="cap.crane" fill="transparent"/>
         </g>
-        <text class="key-label" :transform="'translate('+cap.label[0]+' '+cap.label[1]+') rotate('+cap.label[2]+')'"
-          :font-size="cap.label[3]" y=".35em" text-anchor="middle">{{ cap.id+1 }}</text>
+        <g class="key-ink">
+          <path class="key-cap" :d="cap.top" :mask="cap.crane?'url(#melody-bird)':undefined"/>
+          <text class="key-label" :transform="'translate('+cap.label[0]+' '+cap.label[1]+') rotate('+cap.label[2]+')'"
+             :font-size="cap.label[3]" y=".35em" text-anchor="middle">{{ cap.id+1 }}</text>
+        </g>
       </g>
       <g v-if="note>=0" :key="tick" class="melody-cue" :transform="'translate('+keys[note].cue.join(' ')+')'">
         <g class="melody-rise">
@@ -152,10 +165,10 @@ function listen() {
     </g>
   </svg>
   <div v-if="active" class="instruments melody-panel">
-    <p>轻点或滑过琴键，也可按数字 1–5。</p>
+    <p>点插画里的琴键，或按数字键 1–5。</p>
     <div ref="keyboard" class="keyboard" role="group" aria-label="演奏琴键">
       <button v-for="(key,i) in keys" :key="key.name" type="button" :aria-label="key.name+' '+(i+1)" :aria-keyshortcuts="String(i+1)"
-        :class="{ lit:note===i }" :data-pitch="i" @pointerdown="glide($event,i)" @click="keyboardClick($event) && record(i)">{{ i+1 }}<small>{{ key.name }}</small></button>
+        :class="{ lit:note===i||down===i }" :data-pitch="i" @pointerdown="glide($event,i)" @click="keyboardClick($event) && record(i)">{{ i+1 }}<small>{{ key.name }}</small></button>
     </div>
     <p class="readout" role="status">{{ notes.map(n => n.key+1).join(' · ') || '先试试 1 · 2 · 3 · 5' }}</p>
     <div class="choices">
@@ -171,9 +184,7 @@ function listen() {
 .profile .keyboard button { display:grid; gap:0; background:linear-gradient(#fff,#eaf4ff); border:1px solid #7c9bce; border-radius:.55rem; color:#14265d; padding:.5rem 0; box-shadow:0 4px 0 #89a5d4; font-size:1.05rem; }
 .keyboard small,.instruments small { color:inherit; }
 .profile .keyboard button.lit { background:#ffdf63; box-shadow:0 2px 0 #c89937; transform:translateY(2px); }
-.melody-key { transition:transform .13s ease-out; }
-.melody-key.lit { transform:translateY(6px); transition:none; }
-.key-crane { pointer-events:none; }
+.key-ink, .key-crane { pointer-events:none; }
 .melody-key, .key-hit, #play-space .keyboard button { user-select:none; cursor:pointer; touch-action:pan-y pinch-zoom; -webkit-tap-highlight-color:transparent; }
 .key-hit { pointer-events:all; }
 .key-cap, .key-label, .melody-cue { pointer-events:none; }
@@ -192,6 +203,9 @@ function listen() {
 .melody-key.lit .key-cap, .melody-key:active .key-cap {
   opacity:1; filter:drop-shadow(0 0 13px #ffb81991); transition:none;
 }
+.melody-key.lit.blue .key-cap, .melody-key.blue:active .key-cap {
+  fill:#d6f7ff1a;stroke:#e7fffe;filter:drop-shadow(0 0 8px #69efff);
+}
 .melody-key.lit .key-label { fill:#643707; }
 .melody-key.lit.blue .key-label { fill:#ffec87; }
 .melody-cue { filter:drop-shadow(0 4px 6px #183b8440); }
@@ -208,8 +222,7 @@ function listen() {
 }
 @media (prefers-reduced-motion:reduce) {
   .melody-rise { animation:none; }
-  .key-cap, .melody-key { transition:none; }
-  .melody-key.lit { transform:none; }
+  .key-cap { transition:none; }
 }
 </style>
 
@@ -221,6 +234,11 @@ function listen() {
     left:calc(50cqw - var(--scene-width) * .32);
     mask-image:linear-gradient(90deg,transparent,#000 25%,#000 calc(100% - clamp(0px,100cqw - var(--scene-width),5%)),transparent),
       linear-gradient(transparent,#000 6%,#000 94%,transparent);
+  }
+}
+@media (height > 510px), (orientation:portrait) {
+  @container (max-width:49rem) {
+    .profile[data-portrait="shen-jiahe"] .portrait.playing { --art-width:110cqw; }
   }
 }
 @container (max-width:49rem) {

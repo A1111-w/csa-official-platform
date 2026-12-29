@@ -4,13 +4,23 @@ import Icon from '../editors/StudioIcon.vue'
 import StudioHelp from '../editors/StudioHelp.vue'
 import '../editors/studio.css'
 import { formatBlock, type Mark } from '../editors/markdown'
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAuthStore } from '@/store/useAuthStore'
 import { resumeService, RESUME_STATUS, type ResumeData, type ResumeGitSyncData } from '@/services/resume'
 import { formatDateTime } from '@/lib/format'
 import { ApiError } from '@/types/api'
 import ResumeReading from '@/views/ResumeReading.vue'
 import { notify } from '@/lib/notify'
+
+// The stationary page header lets the drafting scene show through even
+// when motion is reduced. Give it a solid background as soon as it pins.
+const atTop = ref(true)
+function trackHeader() { atTop.value = window.scrollY <= 0 }
+onMounted(() => {
+  trackHeader()
+  window.addEventListener('scroll', trackHeader, { passive: true })
+})
+onBeforeUnmount(() => window.removeEventListener('scroll', trackHeader))
 
 const auth = useAuthStore(), canAccess = computed(() => (auth.user?.roleLevel ?? -1) >= 2)
 const resume = ref<ResumeData | null>(null), gitSync = ref<ResumeGitSyncData | null>(null)
@@ -241,7 +251,7 @@ async function syncRepository() {
 
 <template>
   <section class="page studio-page cv-page">
-    <header class="studio-heading">
+    <header class="studio-heading" :data-at-top="atTop">
       <div class="studio-identity">
         <div class="studio-title">
           <h1>我的简历</h1><DeskMark lead="My" accent="Résumé"/>

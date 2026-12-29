@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#091018">
   <meta name="description" content="a111 的个人轨道站，记录校园协作、后端开发与 AI 应用项目。">
   <title>a111 · 个人轨道站</title>
-  <link rel="stylesheet" href="/style.css?v=ffecbc9e75ba">
+  <link rel="preload" as="fetch" crossorigin href="/assets/material/island.json">
+  <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/assets/profile.css?v=4fe77944dacb">
   <link rel="stylesheet" href="/assets/sky-radio/player-36d24b92a976.css">
   <script defer src="/assets/sky-radio/player-314c5db6aeb1.js"></script>
@@ -33,6 +34,65 @@
     .intro .wordmark { width:86% }
     .intro .lead { text-wrap:balance }
     @media (max-width:760px) { .intro h1 strong { width:min(75%,310px) } }
+    .topbar .past-entry { gap: 5px; white-space: nowrap; }
+    .topbar .past-entry svg { color: #cbb8ff; }
+    .topbar .past-entry:is(:hover,:focus-visible) { color: #d7c8ff; }
+    #projects { padding-bottom: clamp(42px,5vw,66px); }
+    .past-work { padding-bottom: clamp(48px,6vw,80px); }
+    .project-card.market {
+      --identity: #ccbaff;
+      display: grid; grid-template-columns: 31% minmax(0,1fr) auto;
+      align-items: center; gap: clamp(22px,3vw,44px);
+      padding-right: clamp(20px,3vw,42px);
+    }
+    .market-art {
+      display: grid; place-items: center; align-self: stretch; isolation: isolate;
+      position: relative; overflow: hidden; min-height: 198px;
+      background: radial-gradient(ellipse at 46% 50%,#fff9ee,#eee9ff 70%,#dfd7fa);
+    }
+    .market-art::before {
+      content: ""; position: absolute; z-index: -1; width: 123%; height: 65%; border-radius: 50%;
+      border: 1px dashed #8c79cc64; transform: rotate(-17deg);
+    }
+    .market-art canvas { display: block; width: min(91%,295px); height: auto; }
+    .market-copy { padding: 28px 0; }
+    .market-copy p:last-child { font-size: .98rem; color: #adbec4; line-height: 1.85; max-width: 29em; text-wrap: balance; margin: 0; }
+    .market .open-label { white-space: nowrap; }
+    @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+      .market-art canvas { transition: transform .32s ease; }
+      .market:is(:hover,:focus-visible) .market-art canvas { transform: translateY(-3px) scale(1.03); }
+    }
+    @media (max-width: 1120px) {
+      .topbar nav { gap: clamp(17px,2.1vw,23px); }
+    }
+    @media (max-width: 780px) {
+      .project-card.market { grid-template-columns: 34% 1fr; gap: 0 22px; }
+      .market-art { grid-row: 1 / 3; }
+      .market-copy { padding: 19px 0 10px; }
+      .market-copy p:last-child { font-size: .93rem; }
+      .market .open-label { align-self: start; padding-bottom: 18px; }
+    }
+    @media (max-width: 600px) {
+      .topbar .past-entry svg { display: none; }
+      .project-card.market { display: flex; flex-direction: column; align-items: stretch; padding: 0; }
+      .market-art { min-height: 0; height: clamp(145px,45vw,210px); }
+      .market-art canvas { height: 100%; max-height: clamp(145px,45vw,210px); width: auto; max-width: 100%; object-fit: contain; }
+      .market-copy { padding: 19px 18px 14px; }
+      .market .open-label { align-self: stretch; margin: 0 18px; padding: 10px 0 13px; border-top: 1px solid var(--line); justify-content: flex-end; }
+    }
+    @media (max-width: 440px) {
+      .topbar .nav-frame { gap: 9px; }
+      .topbar nav { font-size: .81rem; gap: 12px; }
+    }
+    @media (max-width: 385px) {
+      .topbar .brand span:nth-child(2) { display: none; }
+      .topbar nav { margin-inline: auto; }
+    }
+    @media (max-width: 325px) {
+      .topbar nav { gap: 8px; font-size: .76rem; }
+      .topbar .nav-frame { gap: 6px; width: 94%; }
+    }
+    #projects .project-preview .cover { aspect-ratio: 1440 / 648; transform: none; }
   </style>
 </head>
 <body class="orbit-page">
@@ -48,7 +108,7 @@
         <span class="station-name">个人轨道站</span>
       </a>
       <nav aria-label="主导航">
-        <a href="#projects">作品</a><a href="/tools/">工具</a><a class="career-entry" href="/career/">求职主页<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3 M3 3h10v10"/></svg></a>
+        <a href="#projects">作品</a><a href="/tools/">工具</a><a class="past-entry" href="/books/me" target="_blank" rel="noopener" title="华立校园市集">过去项目<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg></a><a class="career-entry" href="/career/">求职主页<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3 M3 3h10v10"/></svg></a>
         <a class="github" href="https://github.com/A1111-w" target="_blank" rel="noopener">GitHub
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3 M3 3h10v10"/></svg>
         </a>
@@ -114,8 +174,8 @@
         </div>
         <div class="scene" id="scene">
           <div class="station">
-            <canvas id="island" width="960" height="640" aria-hidden="true"></canvas>
-              <canvas id="equipment" width="960" height="640" aria-hidden="true"></canvas>
+            <canvas id="island" width="1536" height="1024" aria-hidden="true"></canvas>
+              <canvas id="equipment" width="1536" height="1024" aria-hidden="true"></canvas>
             <i class="beacon" aria-hidden="true"></i><i class="beacon" aria-hidden="true"></i><i class="beacon" aria-hidden="true"></i>
             <i class="crystal" aria-hidden="true"></i>
           </div>
@@ -155,7 +215,7 @@
             <div class="quick" id="quick">
               <button type="button" data-question="介绍一下计协官网">计协官网</button>
               <button type="button" data-question="WhatsApp AI 客服是怎么工作的？">AI 客服</button>
-              <button type="button" data-question="两个项目有什么区别？">项目对比</button>
+              <button type="button" data-question="两个项目有什么区别？">精选项目对比</button>
               <button type="button" data-question="介绍一下作者">认识 a111</button>
             </div>
             <form id="chat-form"><label for="question" class="sr">你的问题</label><input id="question" maxlength="400" autocomplete="off" required placeholder="问一个关于本站的问题…"><button type="submit" aria-label="发送问题">发送</button></form>
@@ -165,7 +225,7 @@
       <div class="cards">
         <article class="project csa" aria-label="计协官网">
         <a class="project-card csa" href="/csa/" target="_blank" rel="noopener">
-          <div class="project-preview"><canvas class="cover" data-project="csa" role="img" aria-label="计算机协会日间天文台" width="1440" height="520"></canvas></div>
+          <div class="project-preview"><canvas class="cover" data-project="csa" width="1440" height="648" role="img" aria-label="广州华立学院计算机协会官网首页"></canvas></div>
           <div class="card-body">
             <p class="project-kind">校园协作平台</p><h3>计协官网</h3>
             <p>给广州华立学院计算机协会做的线上空间。新成员可以在这里找队友、报比赛，也能搭一个自己的主页。</p>
@@ -179,7 +239,7 @@
         </article>
         <article class="project wa" aria-label="WhatsApp AI 客服">
         <a class="project-card wa" href="/support/" target="_blank" rel="noopener">
-          <div class="project-preview"><canvas class="cover" data-project="support" role="img" aria-label="AI 客服工作台" width="1440" height="520"></canvas></div>
+          <div class="project-preview"><canvas class="cover" data-project="support" width="1440" height="648" role="img" aria-label="WhatsApp AI 客服登录页，含游客参观入口"></canvas></div>
           <div class="card-body">
             <p class="project-kind">对话与运营系统</p><h3>WhatsApp AI 客服</h3>
             <p>为海外销售搭的客服系统。AI 从知识库里找答案，帮忙确认商品、报价和收货信息，客服随时可以接手。</p>
@@ -192,6 +252,25 @@
         </a>
         </article>
       </div>
+    </section>
+    <section id="past-projects" class="past-work frame" aria-labelledby="past-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">PAST WORK</p><h2 id="past-title">过去项目<span class="mint">.</span></h2></div>
+        <span class="section-line" aria-hidden="true"></span>
+      </div>
+      <article class="project market" aria-label="华立校园市集">
+        <a class="project-card market" href="/books/me" target="_blank" rel="noopener">
+          <div class="market-art" aria-hidden="true">
+            <canvas class="cover" data-project="market" width="1536" height="1024" aria-hidden="true"></canvas>
+          </div>
+          <div class="market-copy">
+            <p class="project-kind">校园闲置交易</p>
+            <h3>华立校园市集</h3>
+            <p>给华立同学做的二手市集。用完的课本可以挂上去，想买的先收藏，再和卖家聊。</p>
+          </div>
+          <span class="open-label">进入市集 <span aria-hidden="true">↗</span></span>
+        </a>
+      </article>
     </section>
   </main>
   <footer><div class="frame"><a class="brand footer-brand" href="#main">a111<span class="mint">.</span></a><span>个人轨道站</span><a href="#main">回到顶部</a></div></footer>

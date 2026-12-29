@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import PaintedScene from '@/art/PaintedScene.vue'
+import Surface from '@/art/Surface.vue'
+import { usePanoramaSampling } from './scenes/panorama-sampling'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { renderIntroduction } from '@/lib/association-introduction'
@@ -9,6 +10,8 @@ import MemberCards from './MemberCards.vue'
 import LeadershipList from './LeadershipList.vue'
 import PublicSkyHeading from './PublicSkyHeading.vue'
 import './activity-actions.css'
+
+const samplePanorama = usePanoramaSampling()
 
 const departments = [
   { name: '项目部', icon: 'departments', description: '围绕校园需求拆分功能，把页面、接口和验证串成可交付的小项目。' },
@@ -96,7 +99,8 @@ onUnmounted(() => { alive = false })
       <section class="about-story" aria-labelledby="association-introduction">
         <div class="section-rule"><h2 id="association-introduction">协会介绍</h2></div>
         <div class="story-body">
-          <PaintedScene class="story-image" name="project-lab" />
+          <Surface lazy class="story-image" name="brand/csa-project-lab" @ready="samplePanorama" role="img"
+            aria-hidden="false" aria-label="同学围桌讨论开发思路的项目协作场景" />
           <div class="prose" v-html="html" />
         </div>
       </section>
@@ -155,7 +159,7 @@ onUnmounted(() => { alive = false })
 .about-spread > .error { grid-column: 1 / -1; }
 .about-story, .about-people { min-width: 0; }
 .story-body { margin-top: 1rem; overflow: hidden; border: 1px solid var(--border); border-radius: .9rem; background: var(--surface); }
-.story-image { display: block; width: 100%; aspect-ratio: 2.4; object-fit: cover; object-position: center 50%; }
+.story-image { display: block; width: 100%; height: auto; aspect-ratio: 2.4; object-fit: cover; object-position: center 50%; }
 .prose { padding: clamp(1rem, 2.5vw, 1.7rem); overflow-wrap: anywhere; }
 .prose :deep(p) { margin: 0 0 .95em; line-height: 1.85; color: var(--muted); }
 .prose :deep(p:first-child) { font-size: clamp(1rem, 1.36vw, 1.18rem); font-weight: 600; color: var(--text); }

@@ -177,9 +177,13 @@ function orbitalPlane(t, dx, dy) {
 
 function sky(t) {
   const scale = bounds.width / 1536;
-  // Keep the world and its pointer targets locked. Stars and the pilot
-  // provide parallax without displacing any buttons under a finger.
-  outpost.paint(t);
+  // Keep the receiver, interactive parts and orbital foreground in the
+  // same coordinate space as the original floating observatory.
+  const dx=3*Math.sin(t/1900)+13*camera.x;
+  const dy=9*Math.cos(t/1450)-6+10*camera.y;
+  station.style.transform="translate("+(dx*scale).toFixed(2)+"px,"+(dy*scale).toFixed(2)+"px)";
+  outpost.pads.style.transform="translate("+Math.round(dx*scale)+"px,"+Math.round(dy*scale)+"px)";
+  outpost.paint(t, onOrbit(Math.PI + t * turn / 43000));
   ctx.save();
   ctx.scale(scale, scale);
   ctx.save();
@@ -194,7 +198,7 @@ function sky(t) {
   glint(650,937,2,"#b9dbe9");
   glint(1430,845,2.35,"#ffc698");
   ctx.restore();
-  orbitalPlane(t, 0, 0);
+  orbitalPlane(t, dx, dy);
   ctx.restore();
 }
 
@@ -376,7 +380,6 @@ space.addEventListener("click", e => {
   if (!activeMotion()) return;
   const view = space.getBoundingClientRect();
   burst(e.clientX-view.left, e.clientY-view.top);
-  flightFlash = elapsed;
 });
 astronaut.addEventListener("pointerenter", e => { hoveringPilot = e.pointerType !== "touch"; });
 astronaut.addEventListener("pointerleave", () => { hoveringPilot = false; });

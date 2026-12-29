@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import Surface from '@/art/Surface.vue'
+import { usePanoramaSampling } from './panorama-sampling'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { banks, flybyPeriod, openingTime, reflectionAt, type MirrorBank } from './solar-reflection'
+
+const samplePanorama = usePanoramaSampling()
 
 const props = withDefaults(defineProps<{ active?: boolean }>(), { active: true })
 const flight = ref<SVGGElement | null>(null)
@@ -72,15 +76,11 @@ defineExpose({replay})
   <div class="mirror-scene" aria-hidden="true">
     <div class="mirror-plate">
       <svg class="mirror-photo" viewBox="0 0 1920 640" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="glass-dusk" x2=".2" y2="1"><stop stop-color="#070c25"/><stop offset=".57" stop-color="#23426c"/><stop offset="1" stop-color="#995c4e"/></linearGradient>
-          <linearGradient id="glass-metal" x2=".95" y2=".55"><stop stop-color="#e8d6b3"/><stop offset=".14" stop-color="#7197b8"/><stop offset=".67" stop-color="#18475f"/><stop offset="1" stop-color="#8cbfce"/></linearGradient>
-        </defs>
-        <rect width="1920" height="640" fill="url(#glass-dusk)"/>
-        <circle v-for="i in 400" :key="i" :cx="i*613%1920" :cy="i*i*29%635" :r=".5+i%5*.38" fill="#e3e7ef" :opacity="i%3 ? .48 : .92"/>
-        <g v-for="pane in panes" :key="pane.outline">
-          <polygon :points="pane.outline" fill="#11263c" stroke="#bbbbca" stroke-width="4" transform="translate(2 14)"/>
-          <polygon :points="pane.outline" fill="url(#glass-metal)" stroke="#f4d495" stroke-width="4"/>
+        <foreignObject width="1920" height="640">
+          <Surface name="brand/csa-mirror-constellation" @ready="samplePanorama" />
+        </foreignObject>
+        <g v-for="pane in panes" :key="pane.outline" class="subject-focus">
+          <polygon :points="pane.outline" />
         </g>
       </svg>
       <svg class="mirror-optics" viewBox="0 0 1920 640" preserveAspectRatio="none" focusable="false">
@@ -160,6 +160,7 @@ defineExpose({replay})
   transform: translate(-55%, -51%); isolation: isolate;
 }
 .mirror-photo, .mirror-optics { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mirror-photo canvas { display: block; width: 100%; height: 100%; }
 .mirror-optics { mix-blend-mode: screen; }
 .meteor-pose, .meteor-wake { transform-box: view-box; transform-origin: 0 0; }
 .facet-return[data-bank='upper'] { opacity: .83; }
