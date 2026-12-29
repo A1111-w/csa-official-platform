@@ -1,29 +1,46 @@
 # 维护 CSA 的分层场景
 
-## 使用与分层
+## 从页面开始检查
 
-用户可以在[个人轨道站](http://103.236.84.90:18080/)开舱、转天线、收发信号和切换电源。在[官网](http://103.236.84.90:18080/csa/)打开星空设置可以查看一天中不同的光照。进入[成员目录](http://103.236.84.90:18080/csa/members)可逐人体验 12 个主互动和 12 个延伸活动。
+| 入口 | 操作 | 源码 |
+| --- | --- | --- |
+| [个人轨道站](http://103.236.84.90:18080/) | 调天线、发信号，再打开近看窗口、拖动模型、点舱门。关闭窗口后设备和信号状态应一致 | `orbit-home/station.js`、`closeup.js`、`optics/` |
+| [计协首页](http://103.236.84.90:18080/csa/) | 在星空设置预览昼夜。点击日间云层、夜间行星，再滚动到协会动态和贡献榜 | `src/views/public/HomeHero.vue`、`home/sky-light.ts`、`home/chapter-light.ts` |
+| [成员目录](http://103.236.84.90:18080/csa/members) | 从目录进入 12 个主互动及 12 个延伸活动，检查点击、滚动、键盘和关闭后的焦点 | `src/views/members/PortraitProfile.vue`、`scenes/`、`keepsakes/` |
+| 成员编辑与活动封面 | 快速切换主题并模拟断网，恢复联网后检查图像与选中主题 | `src/art/PaintedScene.vue`、`src/views/public/ActivityCover.vue` |
+| 工作台 | 检查五类背景、明暗主题及窄屏滚动。审核、比赛、提案、部门与贡献仍沿用原来的数据和权限 | `WorkspaceScenery.vue`、`member-scenery.css` |
 
-绘制时以 007 之前的项目美术为参考。每个表面保留原始坐标和尺寸。它们是从原图采样得到的多分辨率颜色数据。程序用前一层的顶点插值，只在需要修正的位置应用已记录的颜色。数据保留到原生分辨率，能够还原原始纹理。它们不是通用的三维模型，也不能自动推算物件背面。轨道站开舱后露出的内壁、按键运动时露出的背景、交互路径与状态需要单独编写。
+## 原画、实时光照与交互
 
-原图细节与交互逻辑分开处理。修改操作无需重做整张画面。导航、表单、键盘焦点、上传、问答和音乐仍走各自的原有逻辑。
+009 保留 008 的物件坐标，改由浏览器加载原版压缩美术。个人首页直接使用浮岛与项目预览，`#equipment` 承担局部绘制。打开近看时用真实三维表面、相机和光照还原空间，拾取射线遵守遮挡关系。原画中不可见的背面与内部由几何构造补足。天线、塔台、穹顶、控制室、舱门和晶体均使用同一份状态。关闭后会释放三维资源。无可用 WebGL2 时保留平面视图、缩放与设备按钮。见[根站操作与构建](../orbit-home/README.md)。
 
-## 维护入口
+CSA 的日夜底图、山脊和独立场景按原坐标合成。WebGL2 只在需要时提供局部反光与散射。GSAP 读取普通滚动进度，驱动标题与贡献条的装饰。暂停动效或系统要求减少动态效果时保留文字、焦点和输入。见[首页日夜说明](vue-home-hero.md)。
 
-| 需要调整 | 文件及检查重点 |
-| --- | --- |
-| 个人轨道站 | `orbit-home/station.js` 使用 1536×1024 坐标。设备与点击范围使用同一变换，检查实际按住、左右极限、取消、信号结果与供电后状态 |
-| 根站项目与加载 | `orbit-home/previews.js` 与 `assets/material`。第一个主题是浮岛，另三份对应项目卡片。入口及脚本都引用版本化资源时要一起替换 |
-| CSA 图层加载 | `src/art/gradient.js`、`surfaces.ts` 和 `surface.worker.ts` 分别负责控制点重建、可见请求与缓存、后台计算。绘制事件只在完整表面就绪时发出 |
-| 昼夜与天文台 | `src/views/public/HomeHero.vue` 和 `home/HorizonStation.vue`。换时段时核对山体轮廓与日夜远景层次。玻璃、天线、彗星和镜阵分别在 `scenes` 中处理 |
-| 成员 | `src/art/PaintedScene.vue` 负责大图和小图的选择。`src/views/members/scenes` 中的 SVG 与物件共用坐标。琴键的行程、遮挡与露出的窄边见 `key-motion.ts` |
-| 工作台 | `WorkspaceScenery.vue` 与 `member-scenery.css` 负责五种预置。`ResumeView.vue` 按滚动状态控制标题栏透明度，`studio.css` 保留窄屏自然滚动 |
-| 图片内容 | 上传内容、非内置的轮播、富文本和会员自定义页面由原路径提供，不能替换为预置场景或修改权限规则 |
+成员琴键使用独立的弹簧行程。不同键盘键和指针分别记录，松手仅释放对应触点。先绘制露出的桌面，再从后向前合成各键与纸鹤。接缝附近按后键边缘的斜率补出被前键挡住的部分。移动中仅更新变动区域，全部回位时重绘一次当前尺寸的原始图层。算盘、收音机和雨景在自身坐标系中处理受力、吸附及波纹。见[三处成员互动](change-records/2026-12-29-hybrid-instruments.md)。
 
-## 构建
+## 图像加载与恢复
 
-在 `csa-official-frontend` 下安装锁定依赖。`npm run build:csa` 会复查完整颜色摘要、基础层采样和资源引用。常规构建不需要旧版发布包、图片目录、线上账号或后端密钥。页面从 `/csa/material/` 取包含生成参数的 JSON。每个表面有独立文件名和摘要，首个分隔换行之前是四分之一宽高的预览控制点。提供静态文件的服务应保留内容和换行，允许同源 worker 与 fetch，并让版本化文件使用缓存。
+`src/art/surfaces.ts` 从 `surface-index.json` 查找带摘要的文件名和原始宽高。并发请求复用同一解码任务。已解码图像采用最近最少使用策略，按八百万像素预算计算缓存占用，像素操作用的额外画布也计入预算。仍被可见组件持有的对象由组件负责释放。上传图、外链、富文本和自定义页面继续走原有内容路径。
 
-需要重新标定时，可从该仓库 `53d2c12` 的前端归档或已授权的参考目录获取原始输入。开发目录中的 `tools/compile-surfaces.mjs` 通过本地 Chromium 离线采样，使用 `node tools/compile-surfaces.mjs <参考前端目录> <独立输出目录>` 重新生成。用 `node tools/compile-surfaces.mjs --one <输入> <输出.json>` 可处理根站单个表面。两份 `gradient.js` 必须使用相同实现。编译后的控制点包含原素材的视觉信息，沿用对应素材的授权。勿把用户私有上传加入控制点。
+- `data-surface` 指向目标图层。`data-drawn` 表示画面已绘制，`data-fallback` 说明正在使用的替代图层，`data-missing` 表示未取得可用画面。切换目标时清理旧图，迟到的异步结果不得覆盖新选择。
+- 展示图加载失败会重试一次。可用时优先显示同主题缩略图，内置活动封面可以改用默认图。恢复联网或再次切到该活动时可重试。日夜大图失败后也可再次调整时段恢复。互动序列保留自己的重播逻辑。
+- 手机上普通成员页根据画幅与像素密度选择 720 或 1680 版本。截图对照应固定时钟、视口、设备像素比和动效偏好，等图层完成再拍。另用正常动效逐项实操。
 
-把源文件、生成目录和参考摘要一起提交。修改源尺寸、显示密度、懒加载或画幅时，同时复查正常动效和减少动效，测清晰度及触摸落点。只比文件数或点击成功次数不能代替同视口画面的检查。参阅[本次验收与回退](change-records/2026-12-29-faithful-scenes.md)。
+## 构建和更新
+
+在 `csa-official-frontend` 运行 `npm ci` 和 `npm run build:csa`。静态文件由 `/csa/assets/plates/` 提供。77 份 WebP 在仓库中总计 8,497,282 字节。旧版归档中的原始路径和摘要保存在 `tools/surface-sources.json`，构建逐个校验源摘要和字节数，限制总量低于 9 MiB。更换素材时同时更新文件名、尺寸、两份清单和相应命中坐标。切勿把私人上传收入素材清单。
+
+运行 `npm run build:orbit -- ../orbit-release` 可把根站打到新目录。脚本会沿本地模块的导入关系生成带内容摘要的地址。保留根站旧播放器路径及既有反向代理。部署和回退见[发布手册](deployment.md)与[009 验收记录](change-records/2026-12-29-hybrid-scenes.md)。
+
+## 快速回归
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run test:e2e -- e2e/orbit-station.spec.ts e2e/orbit-inspection.spec.ts
+npm run test:e2e -- e2e/hybrid-sky.spec.ts e2e/vue-home-design.spec.ts
+npm run test:e2e -- e2e/key-travel.spec.ts e2e/hybrid-instruments.spec.ts e2e/scene-gestures.spec.ts
+```
+
+浏览器检查需要本地 Chromium。登录和写入用例使用隔离服务及临时账号。正式站点仅做公开静态资源回读和页面验证。

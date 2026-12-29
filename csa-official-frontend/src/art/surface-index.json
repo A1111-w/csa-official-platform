@@ -1,386 +1,386 @@
 {
   "brand/csa-comet-circuit": [
-    "csa-comet-circuit-a1072112d9d0.json",
+    "csa-comet-circuit-c44d85b55a98.webp",
     1920,
     685
   ],
   "brand/csa-compute-bridge": [
-    "csa-compute-bridge-50046bc93eec.json",
+    "csa-compute-bridge-68bf15d268c3.webp",
     1672,
     941
   ],
   "brand/csa-horizon-landscape": [
-    "csa-horizon-landscape-e651c428dafa.json",
+    "csa-horizon-landscape-ec6338231dde.webp",
     1520,
     855
   ],
   "brand/csa-magnetic-veil": [
-    "csa-magnetic-veil-a5a14b29a583.json",
+    "csa-magnetic-veil-4c02ec75ceef.webp",
     1920,
     711
   ],
   "brand/csa-mirror-constellation": [
-    "csa-mirror-constellation-4006ec9055f3.json",
+    "csa-mirror-constellation-edfe7099bd61.webp",
     1920,
     640
   ],
   "brand/csa-observatory-sky": [
-    "csa-observatory-sky-768b643727f2.json",
+    "csa-observatory-sky-452a41219435.webp",
     2048,
     768
   ],
   "brand/csa-optical-archive": [
-    "csa-optical-archive-6e1f78061cab.json",
+    "csa-optical-archive-f3454096211b.webp",
     1920,
     685
   ],
   "brand/csa-orbital-port": [
-    "csa-orbital-port-ff72b016c74f.json",
+    "csa-orbital-port-14fbee93c70c.webp",
     1536,
     1024
   ],
   "brand/csa-project-lab": [
-    "csa-project-lab-fe05fa177dd9.json",
+    "csa-project-lab-678113d3c56b.webp",
     1536,
     1024
   ],
   "brand/csa-ring-horizon-dawn": [
-    "csa-ring-horizon-dawn-58600bee7636.json",
+    "csa-ring-horizon-dawn-25ce1ac3445a.webp",
     2022,
     778
   ],
   "brand/csa-ring-horizon-midnight": [
-    "csa-ring-horizon-midnight-49cf4abe3bcc.json",
+    "csa-ring-horizon-midnight-7107c4195444.webp",
     2022,
     778
   ],
   "brand/csa-signal-array": [
-    "csa-signal-array-ff721d275dfb.json",
+    "csa-signal-array-cdd3c053e7bd.webp",
     1920,
     685
   ],
   "brand/csa-sunrise-light": [
-    "csa-sunrise-light-bd6ed04888b3.json",
+    "csa-sunrise-light-6c196afc59b2.webp",
     1672,
     941
   ],
   "brand/events/api-workshop": [
-    "api-workshop-9761d489c487.json",
+    "api-workshop-454b1a9f531f.webp",
     1120,
     747
   ],
   "brand/events/git-collaboration": [
-    "git-collaboration-830a1e3cad03.json",
+    "git-collaboration-8c19ff4247fd.webp",
     1120,
     747
   ],
   "brand/events/project-showcase": [
-    "project-showcase-40549ce903a6.json",
+    "project-showcase-29668e33f056.webp",
     1120,
     747
   ],
   "brand/events/responsive-workshop": [
-    "responsive-workshop-c5b9be01a991.json",
+    "responsive-workshop-b1de1e032d71.webp",
     1120,
     747
   ],
   "brand/events/winter-team-up": [
-    "winter-team-up-0bda121434a6.json",
+    "winter-team-up-415e8ac2ed18.webp",
     1120,
     747
   ],
   "member-sky/overview-1584": [
-    "overview-1584-3ac74314b727.json",
+    "overview-1584-d66543354c3e.webp",
     1584,
     528
   ],
   "portraits/shen-jiahe-1680": [
-    "shen-jiahe-1680-0b0947e561d0.json",
+    "shen-jiahe-1680-2f89f975e48c.webp",
     1680,
     840
   ],
   "portraits/shen-jiahe-720": [
-    "shen-jiahe-720-11d7d61e58be.json",
+    "shen-jiahe-720-72d51bf114cf.webp",
     720,
     360
   ],
   "scenes/archive-impact": [
-    "archive-impact-3b429904b1c1.json",
+    "archive-impact-b3eb7d53d219.webp",
     324,
     328
   ],
   "scenes/archive-reassembly": [
-    "archive-reassembly-c63631962bd2.json",
+    "archive-reassembly-17bf23fdd624.webp",
     1344,
     2400
   ],
   "scenes/archive-surface": [
-    "archive-surface-81cc0c7f31e4.json",
+    "archive-surface-650851942dad.webp",
     288,
     144
   ],
   "scenes/archive-w": [
-    "archive-w-eb34ccd11ee7.json",
+    "archive-w-e78f9956c18c.webp",
     100,
     80
   ],
   "scenes/comet-circuit": [
-    "comet-circuit-cbf8fdf16a3d.json",
+    "comet-circuit-b93a7337ef83.webp",
     1920,
     685
   ],
   "scenes/comet-ring-front": [
-    "comet-ring-front-6a3f2f19601a.json",
+    "comet-ring-front-b6de52a5ff2d.webp",
     1920,
     685
   ],
   "scenes/comet-rock": [
-    "comet-rock-757592e46f26.json",
+    "comet-rock-e820a7334896.webp",
     88,
     52
   ],
   "scenes/day-alpine-observatory": [
-    "day-alpine-observatory-b64d73034ce8.json",
+    "day-alpine-observatory-46e8066d31f4.webp",
     1520,
     855
   ],
   "scenes/radar-landscape": [
-    "radar-landscape-5dfcc387c45c.json",
+    "radar-landscape-0324385dd628.webp",
     1920,
     685
   ],
   "scenes/radar-reflector": [
-    "radar-reflector-87aefd2a932d.json",
+    "radar-reflector-290bf28400da.webp",
     383,
     267
   ],
   "scenes/sdo-hmi-20240509-121038": [
-    "sdo-hmi-20240509-121038-19f7e3ee5327.json",
+    "sdo-hmi-20240509-121038-f27f915f28ac.webp",
     768,
     768
   ],
   "atlas-day-sky": [
-    "atlas-day-sky-7bb8332ed959.json",
+    "atlas-day-sky-28c76e38dd2f.webp",
     1600,
     486
   ],
   "cover-swatches/comet-circuit": [
-    "comet-circuit-405e5ab9d0d0.json",
+    "comet-circuit-ebc3210c2842.webp",
     336,
     120
   ],
   "cover-swatches/compute-bridge": [
-    "compute-bridge-83ebf415f0f9.json",
+    "compute-bridge-550a3c63e4a9.webp",
     214,
     120
   ],
   "cover-swatches/horizon-landscape": [
-    "horizon-landscape-e9d945b78992.json",
+    "horizon-landscape-cceab169610c.webp",
     214,
     120
   ],
   "cover-swatches/magnetic-veil": [
-    "magnetic-veil-e5bd8152b7bd.json",
+    "magnetic-veil-263776852454.webp",
     324,
     120
   ],
   "cover-swatches/mirror-constellation": [
-    "mirror-constellation-7262d26736fa.json",
+    "mirror-constellation-04e0d02160f3.webp",
     360,
     120
   ],
   "cover-swatches/observatory-sky": [
-    "observatory-sky-7b16374c1751.json",
+    "observatory-sky-d48f3c63b156.webp",
     320,
     120
   ],
   "cover-swatches/optical-archive": [
-    "optical-archive-8c607d7ccaf0.json",
+    "optical-archive-28e29671a445.webp",
     336,
     120
   ],
   "cover-swatches/orbital-port": [
-    "orbital-port-0af3dd2c4a94.json",
+    "orbital-port-8b1927380976.webp",
     180,
     120
   ],
   "cover-swatches/ring-horizon-dawn": [
-    "ring-horizon-dawn-d126e178d4c2.json",
+    "ring-horizon-dawn-691efd779399.webp",
     312,
     120
   ],
   "cover-swatches/ring-horizon-midnight": [
-    "ring-horizon-midnight-7f8c59aa11b9.json",
+    "ring-horizon-midnight-f7c2bb5bb109.webp",
     312,
     120
   ],
   "cover-swatches/signal-array": [
-    "signal-array-ca8dbc53aebd.json",
+    "signal-array-a126a48265c5.webp",
     336,
     120
   ],
   "cover-swatches/sunrise-light": [
-    "sunrise-light-a2a8cabed89f.json",
+    "sunrise-light-4c1565c2d9cb.webp",
     214,
     120
   ],
   "forge/dragon-swordsman": [
-    "dragon-swordsman-5b27c40ea654.json",
+    "dragon-swordsman-58bcc3397d84.webp",
     1672,
     941
   ],
   "forge/relics": [
-    "relics-9b29158a8d4b.json",
+    "relics-4042bf2e70bf.webp",
     1254,
     1254
   ],
   "member-sky/ai-1584": [
-    "ai-1584-5f758d184b56.json",
+    "ai-1584-de08ae29bbd2.webp",
     1584,
     528
   ],
   "member-sky/ai-792": [
-    "ai-792-a7ddfbbc0ec8.json",
+    "ai-792-d3a10b39c8b3.webp",
     792,
     264
   ],
   "member-sky/overview-792": [
-    "overview-792-ed3164fab859.json",
+    "overview-792-2ab944658833.webp",
     792,
     264
   ],
   "member-sky/profile-1584": [
-    "profile-1584-7cf736216e19.json",
+    "profile-1584-47aa6c78138a.webp",
     1584,
     528
   ],
   "member-sky/profile-792": [
-    "profile-792-9b80d48d2b0e.json",
+    "profile-792-182545037f77.webp",
     792,
     264
   ],
   "member-sky/resources-1584": [
-    "resources-1584-7aeecf5227c1.json",
+    "resources-1584-7812b4bca797.webp",
     1584,
     528
   ],
   "member-sky/resources-792": [
-    "resources-792-8c8f9284d547.json",
+    "resources-792-9743814c4d7a.webp",
     792,
     264
   ],
   "member-sky/resume-1584": [
-    "resume-1584-e52013a05d8b.json",
+    "resume-1584-5c1dd8d10ea2.webp",
     1584,
     528
   ],
   "member-sky/resume-792": [
-    "resume-792-0284d5d1d632.json",
+    "resume-792-7b0f7206b77e.webp",
     792,
     264
   ],
   "portraits/chen-yingxue-1680": [
-    "chen-yingxue-1680-7f526b92288d.json",
+    "chen-yingxue-1680-3be2f9c2f551.webp",
     1680,
     840
   ],
   "portraits/chen-yingxue-720": [
-    "chen-yingxue-720-bbf466a8516b.json",
+    "chen-yingxue-720-f5c3307fb449.webp",
     720,
     360
   ],
   "portraits/cheng-siyuan-1680": [
-    "cheng-siyuan-1680-7a6b6c8ad948.json",
+    "cheng-siyuan-1680-56ccc85a80e2.webp",
     1680,
     840
   ],
   "portraits/cheng-siyuan-720": [
-    "cheng-siyuan-720-e4f172145546.json",
+    "cheng-siyuan-720-5b96b3314bb6.webp",
     720,
     360
   ],
   "portraits/dragon-swordsman-720": [
-    "dragon-swordsman-720-c0f208e334e1.json",
+    "dragon-swordsman-720-21021a98a8c7.webp",
     720,
     406
   ],
   "portraits/gu-mingche-1680": [
-    "gu-mingche-1680-452b15f09034.json",
+    "gu-mingche-1680-07a672128b60.webp",
     1680,
     840
   ],
   "portraits/gu-mingche-720": [
-    "gu-mingche-720-3f1af26f6fac.json",
+    "gu-mingche-720-c0c7abd596d9.webp",
     720,
     360
   ],
   "portraits/he-yishan-1680": [
-    "he-yishan-1680-d1e5a0f50af3.json",
+    "he-yishan-1680-ee0514558578.webp",
     1680,
     840
   ],
   "portraits/he-yishan-720": [
-    "he-yishan-720-b8d0907b5708.json",
+    "he-yishan-720-dc7a712ab20c.webp",
     720,
     360
   ],
   "portraits/jiang-shuning-1680": [
-    "jiang-shuning-1680-19046e5fff71.json",
+    "jiang-shuning-1680-c8b36b0b6ea5.webp",
     1680,
     840
   ],
   "portraits/jiang-shuning-720": [
-    "jiang-shuning-720-54195da33bee.json",
+    "jiang-shuning-720-844680969e5f.webp",
     720,
     360
   ],
   "portraits/lin-zhiyuan-1680": [
-    "lin-zhiyuan-1680-9c3d8e034ed0.json",
+    "lin-zhiyuan-1680-6c192f23a65d.webp",
     1680,
     840
   ],
   "portraits/lin-zhiyuan-720": [
-    "lin-zhiyuan-720-46f387f67ebf.json",
+    "lin-zhiyuan-720-0ae33518d91d.webp",
     720,
     360
   ],
   "portraits/luo-yuhang-1680": [
-    "luo-yuhang-1680-047430c15d0d.json",
+    "luo-yuhang-1680-90c31786a538.webp",
     1680,
     840
   ],
   "portraits/luo-yuhang-720": [
-    "luo-yuhang-720-144d9a1d81f1.json",
+    "luo-yuhang-720-45c13cda77fc.webp",
     720,
     360
   ],
   "portraits/tang-yuqing-1680": [
-    "tang-yuqing-1680-8603ed32c260.json",
+    "tang-yuqing-1680-16ae5f5fde3e.webp",
     1680,
     840
   ],
   "portraits/tang-yuqing-720": [
-    "tang-yuqing-720-4345cd68678e.json",
+    "tang-yuqing-720-7ae1f4634822.webp",
     720,
     360
   ],
   "portraits/xu-peining-1680": [
-    "xu-peining-1680-525ea7533d63.json",
+    "xu-peining-1680-bd958ecf2e60.webp",
     1680,
     840
   ],
   "portraits/xu-peining-720": [
-    "xu-peining-720-c47587555be7.json",
+    "xu-peining-720-f7642239c62e.webp",
     720,
     360
   ],
   "portraits/zhou-baichuan-1680": [
-    "zhou-baichuan-1680-4da59882ce2d.json",
+    "zhou-baichuan-1680-79cf95f17b63.webp",
     1680,
     840
   ],
   "portraits/zhou-baichuan-720": [
-    "zhou-baichuan-720-d5f3a15ca5f0.json",
+    "zhou-baichuan-720-1d0a1915332e.webp",
     720,
     360
   ]

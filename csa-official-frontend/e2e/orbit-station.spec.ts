@@ -1,29 +1,19 @@
 import { test,expect } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
-import { extname,resolve,sep } from 'node:path'
+import { stationFixture } from './orbit-fixture'
 
-const site=fileURLToPath(new URL('../../orbit-home/',import.meta.url))
-const mime:Record<string,string>={'.js':'text/javascript','.css':'text/css','.html':'text/html','.mp3':'audio/mpeg','.json':'application/json'}
 for(const width of [390,1440]){
   test('pixel station has six operable devices and retains navigation at '+width,async({browser})=>{
     const context=await browser.newContext({viewport:{width,height:844},hasTouch:width===390,reducedMotion:'no-preference'})
     const page=await context.newPage()
-    const unexpected:string[]=[]
-    await page.route('**/*',async route=>{
-      const url=new URL(route.request().url())
-      const target=resolve(site,url.pathname==='/'?'index.html':url.pathname.slice(1))
-      if(url.hostname!=='orbit.invalid' || !target.startsWith(resolve(site)+sep) || !mime[extname(target)]){
-        unexpected.push(url.pathname)
-        return route.abort()
-      }
-      await route.fulfill({body:await readFile(target),contentType:mime[extname(target)]})
-    })
+    const unexpected=await stationFixture(page)
     await page.goto('https://orbit.invalid/')
     await expect(page.locator('#island')).toHaveAttribute('data-surface','island')
     const hint=page.locator('#station-readout')
     await expect(page.locator('.station-pad')).toHaveCount(6)
-    await expect(page.locator('img')).toHaveCount(0)
+    await expect(page.locator('img')).toHaveCount(4)
+    await expect(page.locator('#island')).toHaveAttribute('data-resolved','1536x1024')
+    const requested=await page.evaluate(()=>performance.getEntriesByType('resource').map(item=>item.name))
+    expect(requested.filter(s=>/\/(?:optics|vendor|material)\//.test(s))).toEqual([])
     const tip=await page.locator('.station-tip').boundingBox()
     const pause=await page.locator('#motion').boundingBox()
     expect(tip!.x>=pause!.x+pause!.width || tip!.x+tip!.width<=pause!.x ||

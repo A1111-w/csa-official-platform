@@ -1,106 +1,101 @@
 import table from './surface-index.json'
-import { renderGradientMesh, readGradientMesh } from './gradient'
 
+// All built-in art is local, fingerprinted and selected from this allow-list.
+// Keep decoded browser images as the cache. Only callers doing pixel work
+// (e.g. separating a keycap or a lens) need an extra full-resolution canvas.
 const index = table as Record<string, (string | number)[]>
-const inflight = new Map<string, Promise<HTMLCanvasElement>>()
-const resident = new Map<string, HTMLCanvasElement>()
-const maxPixels = 9_000_000
+interface Layer {
+  image: HTMLImageElement
+  canvas?: HTMLCanvasElement
+}
+const inflight = new Map<string, Promise<Layer>>()
+const resident = new Map<string, Layer>()
+const maxPixels = 8_000_000
 let pixels = 0
-let worker: Worker | undefined
-let mainThread = false
-let sequence = 0
-const jobs = new Map<number, { resolve: (a: Uint8ClampedArray<ArrayBuffer>) => void, reject: () => void }>()
-
-function stopWorker() {
-  mainThread = true
-  worker?.terminate()
-  worker = undefined
-  for (const job of jobs.values()) job.reject()
-  jobs.clear()
+export function hasSurface(name:string) { return Object.hasOwn(index, name) }
+export function dimensions(name:string): [number,number] {
+  if (!hasSurface(name)) return [720,360]
+  const [,w,h] = index[name]
+  return [Number(w),Number(h)]
 }
-async function paint(model: unknown) {
-  if (!mainThread && typeof Worker !== 'undefined') {
-    try {
-      if (!worker) {
-        worker = new Worker(new URL('./surface.worker.ts', import.meta.url), { type:'module' })
-        worker.onerror = stopWorker
-        worker.onmessageerror = stopWorker
-        worker.onmessage = ({ data }) => {
-          const job = jobs.get(data.id)
-          jobs.delete(data.id)
-          if (data.error) job?.reject()
-          else job?.resolve(data.colors)
-        }
-      }
-      const id = ++sequence
-      return await new Promise<Uint8ClampedArray<ArrayBuffer>>((resolve, reject) => {
-        jobs.set(id, { resolve, reject })
-        worker!.postMessage({ id, model })
-      })
-    } catch {
-      stopWorker()
-    }
+export function surfaceUrl(name:string) {
+  if (!hasSurface(name)) throw Error('Unknown surface')
+  return import.meta.env.BASE_URL+'assets/plates/'+index[name][0]
+}
+
+async function decode(name:string, priority:RequestPriority):Promise<Layer> {
+  const image = new Image()
+  image.decoding = 'async'
+  image.fetchPriority = priority
+  const url = surfaceUrl(name)
+  if (typeof image.decode === 'function') {
+    image.src = url
+    await image.decode()
+  } else {
+    await new Promise<void>((resolve,reject) => {
+      image.onload = () => resolve()
+      image.onerror = () => reject(Error('Image unavailable'))
+      image.src = url
+    })
   }
-  return renderGradientMesh(model)
+  const [w,h]=dimensions(name)
+  if (image.naturalWidth !== w || image.naturalHeight !== h) throw Error('Unexpected surface dimensions')
+  return {image}
 }
 
-export function hasSurface(name: string) { return Object.hasOwn(index, name) }
-export function dimensions(name: string): [number, number] {
-  const row = index[name]
-  return row ? [Number(row[1]), Number(row[2])] : [720, 360]
+function releaseOldLayers() {
+  while (pixels > maxPixels && resident.size > 1) {
+    const [key, layer] = resident.entries().next().value!
+    const image=layer.image
+    pixels -= image.naturalWidth * image.naturalHeight * (layer.canvas ? 2 : 1)
+    resident.delete(key)
+  }
 }
-
-type FirstPass = (source: HTMLCanvasElement) => void
-
-async function request(name: string, onDraft?: FirstPass) {
-  const response = await fetch(import.meta.env.BASE_URL + 'material/' + index[name][0], { credentials:'omit' })
-  return readGradientMesh(response, onDraft ? (colors: ImageData) => {
-    const initial = document.createElement('canvas')
-    initial.width = colors.width
-    initial.height = colors.height
-    initial.getContext('2d')?.putImageData(colors,0,0)
-    onDraft(initial)
-  } : undefined)
-}
-
-async function build(name: string, onDraft?: FirstPass) {
-  const [w,h] = dimensions(name)
-  // Autoretry visible art once. Large optional animation sequences have
-  // their own poster and explicit replay path, so avoid a second transfer.
-  const model = await (onDraft
-    ? request(name, onDraft).catch(() => request(name, onDraft))
-    : request(name))
-  if (model.width !== w || model.height !== h) throw Error('Wrong surface dimensions')
-  const data = await paint(model)
-  const plate = document.createElement('canvas')
-  plate.width=w
-  plate.height=h
-  const ctx = plate.getContext('2d')
-  if (!ctx) throw Error('2D canvas unavailable')
-  ctx.putImageData(new ImageData(data, w, h), 0, 0)
-  return plate
-}
-
-export function loadSurface(name: string, onDraft?: FirstPass): Promise<HTMLCanvasElement> {
-  if (!hasSurface(name)) return Promise.reject(Error('Unknown surface'))
-  const existing = resident.get(name)
-  if (existing) {
+function getLayer(name:string, priority:RequestPriority, retry:boolean): Promise<Layer> {
+  if(!hasSurface(name))return Promise.reject(Error('Unknown surface'))
+  const old=resident.get(name)
+  if (old) {
     resident.delete(name)
-    resident.set(name, existing)
-    return Promise.resolve(existing)
+    resident.set(name,old)
+    return Promise.resolve(old)
   }
-  const running = inflight.get(name)
-  if (running) return running
-  const ready = build(name, onDraft).then(plate => {
-    resident.set(name, plate)
-    pixels += plate.width * plate.height
-    while (pixels > maxPixels && resident.size > 1) {
-      const [oldest, surface] = resident.entries().next().value!
-      resident.delete(oldest)
-      pixels -= surface.width * surface.height
-    }
-    return plate
-  }).finally(() => inflight.delete(name))
-  inflight.set(name, ready)
-  return ready
+  const pending=inflight.get(name)
+  if (pending) return pending
+  const task=decode(name,priority).catch(reason=>{
+    // A visible plate can retry once. Optional motion sequences keep their
+    // own still frame and a user-controlled retry button.
+    if (!retry) throw reason
+    return decode(name,priority)
+  }).then(layer=>{
+    resident.set(name,layer)
+    pixels += layer.image.naturalWidth * layer.image.naturalHeight
+    releaseOldLayers()
+    return layer
+  }).finally(()=>inflight.delete(name))
+  inflight.set(name,task)
+  return task
+}
+
+// Draw straight from the browser decoder. No JSON, inflate, pixel transfers
+// or reference canvas allocation for display-only backgrounds.
+export async function surfaceImage(name:string, priority:RequestPriority='auto') {
+  return (await getLayer(name,priority,true)).image
+}
+
+export async function loadSurface(name: string): Promise<HTMLCanvasElement> {
+  const layer=await getLayer(name,'auto',false)
+  if (layer.canvas) return layer.canvas
+  const image=layer.image
+  const canvas=document.createElement('canvas')
+  canvas.width=image.naturalWidth
+  canvas.height=image.naturalHeight
+  const g=canvas.getContext('2d')
+  if(!g)throw Error('2D canvas unavailable')
+  g.drawImage(image,0,0)
+  layer.canvas=canvas
+  if(resident.get(name)===layer) {
+    pixels += canvas.width * canvas.height
+    releaseOldLayers()
+  }
+  return canvas
 }

@@ -12,6 +12,10 @@
   user-select:none; -webkit-tap-highlight-color:transparent;
 }
 .bm-machine .bm-remote:hover { color:#fff; }
+/* Fixed hit cells, independently translating bead bodies. */
+.bm-machine .bm-roller, .bm-machine .bm-grip { pointer-events:none; }
+.bm-machine .bm-grip { display:block; width:100%; height:100%; }
+#play-space .bm-rails button span { translate:var(--bm-shift,none); }
 .bm-machine .bm-shine {
   fill:none; stroke-width:3; stroke-linecap:round; stroke-dasharray:18 240;
   filter:blur(2px); animation:bm-slide 3.2s infinite alternate;

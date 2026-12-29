@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 3000",
     "build": "vue-tsc --noEmit && vite build",
+    "build:orbit": "node tools/build-orbit.mjs",
+    "build:three": "node tools/build-three.mjs",
     "build:csa": "vue-tsc --noEmit && node tools/build-csa.mjs",
     "start": "vite preview --host 127.0.0.1 --port 3000",
     "typecheck": "vue-tsc --noEmit",
@@ -20,7 +22,9 @@
     "acorn": "8.19.0",
     "axios": "1.21.0",
     "dompurify": "3.4.17",
+    "gsap": "3.15.1",
     "pinia": "3.0.4",
+    "three": "0.188.0",
     "vue": "3.5.45",
     "vue-router": "4.6.4"
   },

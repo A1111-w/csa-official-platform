@@ -1,10 +1,21 @@
 # Vue 版部署说明
 
-## 008 资源发布
+## 009 根站与计协的两个前端
+
+[009 发布页](https://github.com/A1111-w/csa-official-platform/releases/tag/v2026.12.29.1)分别提供根站压缩包、含 `web/` 目录的 CSA 包和 SHA-256 清单。重新构建时在 `csa-official-frontend` 使用锁定依赖，运行 `npm run build:csa` 与 `npm run build:orbit -- ../orbit-release`。根站发布目录须为新目录。只有更新引擎时才运行 `npm run build:three` 并复核同级 `orbit-home/vendor`。
+
+1. 记录当前两个入口、CSA 版本、后端摘要和求职入口。校验新包摘要，备份旧入口、构建源文件与静态输出。
+2. 根站先安装 `assets/orbit-station/` 的版本化资源。保留原有播放器路径、项目代理、求职站及助手接口。CSA 发布包挂在 `/csa/`，保留 API、上传代理与深层链接回退，保持可回退的上一版。新构建的图像位于 `/csa/assets/plates/`。
+3. 静态模块需返回 JavaScript MIME 类型，WebP 以 `image/webp` 交付。脚本和图像缺失时不得用 SPA 入口冒充成功的静态响应。确认两个入口及异步依赖可读后检查三维操作、昼夜、成员输入与音乐。无需发布或重启 Java。
+4. 回退时成套恢复对应入口与所引用的资源，复核版本、摘要和健康状态。暂时保留新旧两套不可变资源，便于已打开的页面完成后续请求。旧版网格相关规则只适用于 008。
+
+[运行与验收](scene-rendering.md) · [009 交付记录](change-records/2026-12-29-hybrid-scenes.md)
+
+## 008 资源发布（历史）
 
 [发布页](https://github.com/A1111-w/csa-official-platform/releases/tag/v2026.12.29)提供根站静态文件和含 `web/` 的 CSA 包。服务器须给 `/csa/material/*.json`、`/csa/assets/*` 及根站的版本化资源返回真实内容。先放置材质和脚本再切换 HTML，保留上一版供已打开的页面继续请求。基础层与细节层共用一份分段响应，请勿在 CDN 对 JSON 重新序列化或删除换行。仅发布前端，无需重启 API。核对方法见[维护说明](scene-rendering.md)。
 
-## 007 静态前端版本
+## 007 静态前端版本（历史）
 
 根站与 CSA 独立发布。将 `orbit-home` 作为根站静态内容，保留原有 `/api/guide`、求职、项目、工具反向代理。CSA 工程运行 `npm ci` 和 `npm run build:csa` 后把 `dist` 的内容放在 `/csa/`，将 SPA 深层链接回退到该目录的 index.html，保留 `/csa/api/` 与上传文件代理。旧站内封面地址作为数据读取，不再依赖位图响应。先发布静态资源再切入口，验证后保留可回退的前一版。不要把增量源码和生成目录混在一起，不需要导入数据或重启 API。
 

@@ -32,15 +32,16 @@ export function solarTheme(minute: number) {
   const daylight = mix(from.daylight, to.daylight)
   const daypart: Daypart = minute < 330 || minute >= 1200 ? 'night' : minute < 600 ? 'dawn' : minute < 1020 ? 'day' : 'dusk'
   const label = [Math.floor(minute / 60), minute % 60].map(n => String(n).padStart(2, '0')).join(':')
+  const framing = mix(from.framing, to.framing)
   return {
-    daypart, daylight, label, phase: from.name,
+    daypart, daylight, label, phase: from.name, framing: framing / 100,
     style: {
       '--daylight': daylight.toFixed(3),
       '--photo-daylight': (1 - (1 - daylight) ** 2).toFixed(3),
       '--sky-color': `rgb(${color.join(' ')})`,
       '--warmth': mix(from.warmth, to.warmth).toFixed(3),
       '--exposure': mix(from.exposure, to.exposure).toFixed(3),
-      '--sky-framing': `${mix(from.framing, to.framing).toFixed(2)}%`,
+      '--sky-framing': `${framing.toFixed(2)}%`,
     },
   }
 }

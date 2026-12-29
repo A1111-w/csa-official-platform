@@ -561,3 +561,52 @@ test.describe('mobile activity covers', () => {
     expect(fixture.unexpected).toEqual([])
   })
 })
+
+test('a preset cover falls back and recovers on its next turn', async ({ page }) => {
+  await mockPublicHome(page)
+  await page.route('**/api/public/carousel/list',route=>route.fulfill({json:{code:200,data:[
+    {id:1,title:'示例展览',imgUrl:'/brand/events/project-showcase.webp',targetUrl:null},
+    {id:2,title:'开发讲座',imgUrl:'/brand/events/api-workshop.webp',targetUrl:null}
+  ]}}))
+  let failures=0
+  await page.route('**/assets/plates/project-showcase-*.webp',route=>{
+    if(++failures<=2)return route.abort()
+    return route.continue()
+  })
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('./')
+  const deck=page.locator('.carousel')
+  await deck.scrollIntoViewIfNeeded()
+  const art=deck.locator('.carousel-art[aria-hidden=false] canvas')
+  await expect(art).toHaveAttribute('data-fallback','brand/csa-compute-bridge')
+  await deck.getByRole('button',{name:'下一张轮播图'}).click()
+  await expect(art).toHaveAttribute('data-drawn','api-workshop')
+  await deck.getByRole('button',{name:'上一张轮播图'}).click()
+  await expect(art).toHaveAttribute('data-drawn','project-showcase')
+  await expect(art).not.toHaveAttribute('data-fallback',/.+/)
+  expect(failures).toBeGreaterThanOrEqual(3)
+})
+
+test('a failed day plate recovers when moving the clock within daytime', async ({page})=>{
+  await mockPublicHome(page)
+  await page.clock.setFixedTime(new Date('2026-12-27T22:00:00+08:00'))
+  await page.emulateMedia({reducedMotion:'reduce'})
+  let attempts=0
+  await page.route('**/assets/plates/csa-sunrise-light-*.webp',route=>{
+    if(++attempts<=2)return route.abort()
+    return route.continue()
+  })
+  await page.goto('./')
+  const slider=page.locator('#home-hero-time')
+  const set=(n:number)=>slider.evaluate((input,value)=>{
+    ;(input as HTMLInputElement).value=String(value)
+    input.dispatchEvent(new Event('input',{bubbles:true}))
+  },n)
+  await set(780)
+  const sunrise=page.locator('.hero canvas.sunrise')
+  await expect(sunrise).toHaveAttribute('data-missing','true')
+  await set(790)
+  await expect(sunrise).toHaveAttribute('data-drawn','home-day')
+  await expect(sunrise).not.toHaveAttribute('data-missing','true')
+  expect(attempts).toBe(3)
+})

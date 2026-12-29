@@ -3,462 +3,462 @@
     "input": "public/brand/csa-comet-circuit.webp",
     "source": "c44d85b55a980d9bdc523df7ebd36c421fe336a8f5f9d4ac5d4265ad9246adf7",
     "rgba": "68e01eac2cfc6d5d99a47f60a1aa0d739f1242bae0dada1d1fd0e411b6aeb3ff",
-    "knots": 826738
+    "bytes": 110238
   },
   "brand/csa-compute-bridge": {
     "input": "public/brand/csa-compute-bridge.webp",
     "source": "68bf15d268c3e8c7215b9c54337829dab60f81ccaf91d96c5f12338cd735664f",
     "rgba": "8d561b9a51f3e23c5af43becd87a73f6ab3f1534d87342e352f8d6f038500641",
-    "knots": 1140189
+    "bytes": 164478
   },
   "brand/csa-horizon-landscape": {
     "input": "public/brand/csa-horizon-landscape.webp",
     "source": "ec6338231dde4c0853af56fd36a220c86f4423aaf64f443197aaa383c0f2bca9",
     "rgba": "c5da30179febc33958fb16e4505b6c733aba4b9d9d28e50e173716cd1d3edafc",
-    "knots": 1080044
+    "bytes": 195326
   },
   "brand/csa-magnetic-veil": {
     "input": "public/brand/csa-magnetic-veil.webp",
     "source": "4c02ec75ceefb97735a6bf90b78fce257428c128e7161d522db840b11eb48acd",
     "rgba": "2072c808ffe8b255301a48fe25fd7428018d162ec4c621e3eb9e230b129abbeb",
-    "knots": 823314
+    "bytes": 110674
   },
   "brand/csa-mirror-constellation": {
     "input": "public/brand/csa-mirror-constellation.webp",
     "source": "edfe7099bd61070910dd1fa26a5c507fa03dddc0696a03ee8d5f58e68bf3dacd",
     "rgba": "1d74b7c8cd32413cd3e7afd4175e62177ec66115a990d2603e78a110410a3389",
-    "knots": 869124
+    "bytes": 140816
   },
   "brand/csa-observatory-sky": {
     "input": "public/brand/csa-observatory-sky.webp",
     "source": "452a41219435656ae4b1d01cef976eddb031b71fefe1efad1e1d3d2ceb3efe75",
     "rgba": "18be9a2ad94b1fe9b07c34042d1d8398cd81634966cf19205e704ab3dec83bac",
-    "knots": 1116448
+    "bytes": 288408
   },
   "brand/csa-optical-archive": {
     "input": "public/brand/csa-optical-archive.webp",
     "source": "f3454096211b534da06effc0f2cf35c8c13ae427ec5b17f056cae8d44316f53d",
     "rgba": "b5daaf4c5b7ea5d6822f3bfbef31837c15c4863b5c6a39f1e4ef20410c0b12e7",
-    "knots": 972505
+    "bytes": 177138
   },
   "brand/csa-orbital-port": {
     "input": "public/brand/csa-orbital-port.webp",
     "source": "14fbee93c70c557d6c74351e0264846a347e219c4bb2aea9e6198f141cf85c1c",
     "rgba": "d9e43618252501fd4f7106186df405c1a7d9f7a2dd17bc48f8ab1762c4611713",
-    "knots": 1362774
+    "bytes": 231250
   },
   "brand/csa-project-lab": {
     "input": "public/brand/csa-project-lab.webp",
     "source": "678113d3c56b605bde021c3da54f10f6e415569bc3ced2179b54bd08a83872f1",
     "rgba": "01f553d3753fad4457aa013a9f115f8ead02e64331eea0abf3f77fa76e5c6611",
-    "knots": 1239725
+    "bytes": 102076
   },
   "brand/csa-ring-horizon-dawn": {
     "input": "public/brand/csa-ring-horizon-dawn.webp",
     "source": "25ce1ac3445a477fedfc283835277cb863b5383c6aa27f75331e7c1fe16a68ce",
     "rgba": "ecf4665388b58f21f8ff14435226104f3da0aadd45f115681583d0cce12f57cd",
-    "knots": 1046164
+    "bytes": 159458
   },
   "brand/csa-ring-horizon-midnight": {
     "input": "public/brand/csa-ring-horizon-midnight.webp",
     "source": "7107c4195444eca52943cd24043bfc79d3cbca6a81846d2847eb4e0686ad7152",
     "rgba": "d023749e12e423a4eb60e5433484396264c09de43e6956cb62ea691a52dbd141",
-    "knots": 1187484
+    "bytes": 170306
   },
   "brand/csa-signal-array": {
     "input": "public/brand/csa-signal-array.webp",
     "source": "cdd3c053e7bdf37e01b4244372a50d46618bc35d1c79164304ec5b2d0efbc642",
     "rgba": "dc0d1eca8a8917a37d53812c172f5a03eb350c918fdeff88f9525d7de996131d",
-    "knots": 1021862
+    "bytes": 137150
   },
   "brand/csa-sunrise-light": {
     "input": "public/brand/csa-sunrise-light.webp",
     "source": "6c196afc59b2a8669540ff63bcb9c0436acc01843eac50f6a96d0c0a627fc24b",
     "rgba": "176b41b3d6d89d1e286a1aea867d40e00c1369c346dc1f5c94a61640fb4c7a96",
-    "knots": 918573
+    "bytes": 72908
   },
   "brand/events/api-workshop": {
     "input": "public/brand/events/api-workshop.webp",
     "source": "454b1a9f531f39de72a4816a1ddfb3c660c482222da88aef836ffa76812ee4bb",
     "rgba": "076c55cf642fb4671935ea62d4cae454187acf418409034a79890084aeb70dc1",
-    "knots": 685022
+    "bytes": 94656
   },
   "brand/events/git-collaboration": {
     "input": "public/brand/events/git-collaboration.webp",
     "source": "8c19ff4247fd24dadb6b08d1f497f442f856ae37583b4bf8dbc111522c4f8167",
     "rgba": "fa1900dfbacc313b2db1b867f78c7c003db82247b975049da8088f2c337f6993",
-    "knots": 706310
+    "bytes": 91742
   },
   "brand/events/project-showcase": {
     "input": "public/brand/events/project-showcase.webp",
     "source": "29668e33f0566d23bf78e72dee231db185eb57e3d17f987e8bfa2b16b647f334",
     "rgba": "8bdf620fbfe13f05b1a129917a136f1efb624f792dc63ab85241fe3ba5425beb",
-    "knots": 579270
+    "bytes": 73398
   },
   "brand/events/responsive-workshop": {
     "input": "public/brand/events/responsive-workshop.webp",
     "source": "b1de1e032d71767a680598dede03e49d60cfed7e109f88930ecae165e48d81cc",
     "rgba": "d284a27ee97bf6d38057fffb5794c279993b6b8415843cb2b2239c92d44ce53e",
-    "knots": 669197
+    "bytes": 88088
   },
   "brand/events/winter-team-up": {
     "input": "public/brand/events/winter-team-up.webp",
     "source": "415e8ac2ed186aeaf90fca2e643ec564db20627555978035a53aaede829b5db8",
     "rgba": "8ffa11aa4ce836263a8b572b39201e900f15b504a82404ffc8d542058245d7e5",
-    "knots": 729418
+    "bytes": 127464
   },
   "member-sky/overview-1584": {
     "input": "src/assets/member-sky/overview-1584.webp",
     "source": "d66543354c3efaf914ac9502596b82a50ed3e25244116d00d9e3b96d02648e53",
     "rgba": "f10e062499450653778444b5477b3b8b10d9fae32fa8465ca7e5b9a24e036279",
-    "knots": 531917
+    "bytes": 39632
   },
   "portraits/shen-jiahe-1680": {
     "input": "src/assets/portraits/shen-jiahe-1680.webp",
     "source": "2f89f975e48cfa597c602c19e67c2a51a39853c1eef227b66d99c6a09819c270",
     "rgba": "e608e9c051f97f73829d36db6290424aea034e015272f6e54c4a30851f3fdf2f",
-    "knots": 895405
+    "bytes": 65102
   },
   "portraits/shen-jiahe-720": {
     "input": "src/assets/portraits/shen-jiahe-720.webp",
     "source": "72d51bf114cfd31709f0cd251a0a37149116288fcb282b0abebb1006a2022b46",
     "rgba": "035d11e75a092c2bab137fac024db7e2cd0122821aaa0cccd848d525f9337732",
-    "knots": 174879
+    "bytes": 17184
   },
   "scenes/archive-impact": {
     "input": "src/assets/scenes/archive-impact.webp",
     "source": "b3eb7d53d219880bb9bbe6f41f1d33810ade501a4d6f326912eca6faeafa0690",
     "rgba": "6843005921ecd7c2b39143999f5d40ecc869cef2792bdc46d0e45f6b0b83961c",
-    "knots": 98765
+    "bytes": 77634
   },
   "scenes/archive-reassembly": {
     "input": "src/assets/scenes/archive-reassembly.webp",
     "source": "17bf23fdd624dfc84ffbe665943b70cb8486aee507eaa3f7fc934b2b03276b63",
     "rgba": "d44c33e63c777fa16fcd1092bc963f58e3eaad488e2ef3c6d1a4012f5076681e",
-    "knots": 2119335
+    "bytes": 997464
   },
   "scenes/archive-surface": {
     "input": "src/assets/scenes/archive-surface.webp",
     "source": "650851942dade552a5742ed5d5f8c0d076133c323324ca4b12dc6b8cc1ff562b",
     "rgba": "e82ba39f347120ea0d35e8a88bfb4f3ab2c2d334e29f5e475bafcedd28867aa4",
-    "knots": 31391
+    "bytes": 15048
   },
   "scenes/archive-w": {
     "input": "src/assets/scenes/archive-w.webp",
     "source": "e78f9956c18cf4b079c6a6114782ce63978631df951be6313a0f5e5f7f3dc999",
     "rgba": "ce4164a499b089505a5ab59206e5140e4b0f217775037d284fbed9d75f5b99a6",
-    "knots": 2485
+    "bytes": 3364
   },
   "scenes/comet-circuit": {
     "input": "src/assets/scenes/comet-circuit.webp",
     "source": "b93a7337ef831c13c5e048478f710ea5645a14f55c264a63ddd7d29d7206f675",
     "rgba": "d9c94e9636b307e8d96766685cb19b86a1eed0108b121748221ce74f0f589e4d",
-    "knots": 723601
+    "bytes": 99162
   },
   "scenes/comet-ring-front": {
     "input": "src/assets/scenes/comet-ring-front.webp",
     "source": "b6de52a5ff2d0e0fc76e01018676699f817c03bf6a3c7896aeff0c1fc673862f",
     "rgba": "f2a27c4d1d92a6e11c2f196cc5f93e1b965e46d126ad55792cf2f081f3928455",
-    "knots": 11482
+    "bytes": 28042
   },
   "scenes/comet-rock": {
     "input": "src/assets/scenes/comet-rock.webp",
     "source": "e820a7334896411254f30b43569d27a8918a29b549acd858ca5d016420f88074",
     "rgba": "d0882808e3fa6d8161936764bcb4ac210bd5e72b780252c62fa4a1077a365a65",
-    "knots": 3126
+    "bytes": 6308
   },
   "scenes/day-alpine-observatory": {
     "input": "src/assets/scenes/day-alpine-observatory.webp",
     "source": "46e8066d31f49d33df97f956d3c8fc8159d898b56f7343b57e826a64a3a0d556",
     "rgba": "adec57c9ec7dc68b42492100bd65e9d0f03546060b2bd0ae8dedef3a91da6771",
-    "knots": 888126
+    "bytes": 76364
   },
   "scenes/radar-landscape": {
     "input": "src/assets/scenes/radar-landscape.webp",
     "source": "0324385dd6289d1c61a8cb36d8f7ef3143bc4cb61621a45d4e37d846dde17cf4",
     "rgba": "88ce10fc09fb9b36c0e357277fe8970a1c04f6e17a4070ae0950f78258d47293",
-    "knots": 924304
+    "bytes": 138258
   },
   "scenes/radar-reflector": {
     "input": "src/assets/scenes/radar-reflector.webp",
     "source": "290bf28400daafb4be76767d315c94b2404dac9b6d35b6f12360fcdaf5f0e5bb",
     "rgba": "04fee80e0588fd5754ba929436ddc95eea30a3467cfbfb23991a3e832c063e31",
-    "knots": 61511
+    "bytes": 76422
   },
   "scenes/sdo-hmi-20240509-121038": {
     "input": "src/assets/scenes/sdo-hmi-20240509-121038.webp",
     "source": "f27f915f28ac7beb9e058cb2033cc6de6ad065bc5db4bb2c1a7f1ec02383b928",
     "rgba": "d36ad568fd94423c613cae539a0c086482f2fc272c652ac9b90506fe3edf9946",
-    "knots": 422877
+    "bytes": 273546
   },
   "atlas-day-sky": {
     "input": "src/assets/atlas-day-sky.webp",
     "source": "28c76e38dd2f2c1178190b8ccf335727db885a8175d0402e4a90b68f61fec7ea",
     "rgba": "204c85a5e96a945e41a7afd17d11284430496e5fa68a6ef90240845a46a23bd7",
-    "knots": 319074
+    "bytes": 30576
   },
   "cover-swatches/comet-circuit": {
     "input": "src/assets/cover-swatches/comet-circuit.webp",
     "source": "ebc3210c2842cf3f94d787dc434f5808e484e5e924055393378c12f3b36ba35c",
     "rgba": "be6ab0f58e3f0f198e2502f968b4ed532fd19dc97227ff2fef8b8e7be34bf005",
-    "knots": 29962
+    "bytes": 4794
   },
   "cover-swatches/compute-bridge": {
     "input": "src/assets/cover-swatches/compute-bridge.webp",
     "source": "550a3c63e4a94233d0f3d98c5b96f574eb383337ef9caf15d72c9d74bf6025c8",
     "rgba": "c32f4c8a447fac57d30c58de43226f9c4b8eae7ad559438b57915b09d9de53b8",
-    "knots": 21711
+    "bytes": 4030
   },
   "cover-swatches/horizon-landscape": {
     "input": "src/assets/cover-swatches/horizon-landscape.webp",
     "source": "cceab169610c68d370d71fb6b06eaf928a37999236159d098fd553e3f4d3cea1",
     "rgba": "89b066ea045c235b5fceed2460baa3014f14be1a7b18b232facd58b96d37fdb9",
-    "knots": 24294
+    "bytes": 5348
   },
   "cover-swatches/magnetic-veil": {
     "input": "src/assets/cover-swatches/magnetic-veil.webp",
     "source": "2637768524543e5ad64cb29120d7aaafb54c889d2b5a65cb456e292e44a8f22a",
     "rgba": "a06011aaec7d4c5ca8e3ab3b1061bd2d758ba8a8801f95030f40d4d9aefc16b7",
-    "knots": 29808
+    "bytes": 3474
   },
   "cover-swatches/mirror-constellation": {
     "input": "src/assets/cover-swatches/mirror-constellation.webp",
     "source": "04e0d02160f3ac8d1e0672acab759c94ef5ebba88dc05590bdd09e09683fa474",
     "rgba": "549f50de2ab286f6efffead6617d2befe150140418c6bd5ba00c030f2f5060f5",
-    "knots": 35551
+    "bytes": 4970
   },
   "cover-swatches/observatory-sky": {
     "input": "src/assets/cover-swatches/observatory-sky.webp",
     "source": "d48f3c63b1564c072e98b2e48059bc956c6c688d894d50a2c80075566e9506ec",
     "rgba": "67f6ec165c5fdda2550c1adb93046446e280b5b3247249f138a6a8dd1deafde8",
-    "knots": 27601
+    "bytes": 3430
   },
   "cover-swatches/optical-archive": {
     "input": "src/assets/cover-swatches/optical-archive.webp",
     "source": "28e29671a44513ab652bf7475587b2d7a1d9073c6e26e7ebceb792f30e33e8e2",
     "rgba": "8f1d8a82a8a8dff5db21085d4976b1e2828e350e993a7f5364ce8a09eb8973ed",
-    "knots": 33483
+    "bytes": 6596
   },
   "cover-swatches/orbital-port": {
     "input": "src/assets/cover-swatches/orbital-port.webp",
     "source": "8b192738097687976b1a14929176f8036474684bf2a1b8258e50ceded7e31ba6",
     "rgba": "32d9621751ba4153f38b947c2da3f9da764f081f5c4744a3f6bc791ba9319752",
-    "knots": 20826
+    "bytes": 4474
   },
   "cover-swatches/ring-horizon-dawn": {
     "input": "src/assets/cover-swatches/ring-horizon-dawn.webp",
     "source": "691efd779399ea2a09616f7573942d5e5953909711ad854e5245134789c12464",
     "rgba": "ae384200af2d51fb95cc68caa22b5f5472514f7191f565410c10802200f3211d",
-    "knots": 32360
+    "bytes": 3388
   },
   "cover-swatches/ring-horizon-midnight": {
     "input": "src/assets/cover-swatches/ring-horizon-midnight.webp",
     "source": "f7c2bb5bb109651e862d1aee81f4b94245748b0b0c0ec55d2228036cd24ac021",
     "rgba": "24e44d33f6532603b454861241f86de1a834d935d59628413ebad1b92afd4643",
-    "knots": 32499
+    "bytes": 3546
   },
   "cover-swatches/signal-array": {
     "input": "src/assets/cover-swatches/signal-array.webp",
     "source": "a126a48265c5c42a9a52fabc24ed4128aac61eb43708977b6d72683f15946c31",
     "rgba": "8b317fd68557f783d24afb14f47a1c2fe3afa882bf337612804dda800a3b8d2a",
-    "knots": 34788
+    "bytes": 3452
   },
   "cover-swatches/sunrise-light": {
     "input": "src/assets/cover-swatches/sunrise-light.webp",
     "source": "4c1565c2d9cb54f79a14690c4fd74de507ee630fb3dc2a6fc12ff4b90453ac46",
     "rgba": "7ad833c10a4174d8e7c331d18e04689795dc67fb715806cee6da7119f6ef60a0",
-    "knots": 22916
+    "bytes": 1630
   },
   "forge/dragon-swordsman": {
     "input": "src/assets/forge/dragon-swordsman.webp",
     "source": "58bcc3397d84e2cab710f7f58e6742d5102410bb3b6cbf82e2278a84a880cb20",
     "rgba": "28bb1506c8587898917d4d476cdda7352830efc1f6e3e893e404704998bfc248",
-    "knots": 1362385
+    "bytes": 427596
   },
   "forge/relics": {
     "input": "src/assets/forge/relics.webp",
     "source": "4042bf2e70bf7331d0ce6aa7cd428aac8c93c328d54ac15e26437f26057324d3",
     "rgba": "2f8e9d64835b2c588a3b34144c37e9c88db42f7baf9e45f0edc10831f9b5450b",
-    "knots": 1437277
+    "bytes": 457652
   },
   "member-sky/ai-1584": {
     "input": "src/assets/member-sky/ai-1584.webp",
     "source": "de08ae29bbd26f704b15c81c1145775612315ed2ad2d2b22e53464796ecc33b2",
     "rgba": "5f6634ee94685845fd404af8f0be66504c6032dc21351f166f0d6a49477dc71a",
-    "knots": 346800
+    "bytes": 31252
   },
   "member-sky/ai-792": {
     "input": "src/assets/member-sky/ai-792.webp",
     "source": "d3a10b39c8b369375d1a9536089c57621ef9122a5d9e75699b67116f46c82bf7",
     "rgba": "82f7a3a74b93f507efeae9ca8caa027d3802f4735d5af04c8a3135cbb27bffc5",
-    "knots": 100080
+    "bytes": 10482
   },
   "member-sky/overview-792": {
     "input": "src/assets/member-sky/overview-792.webp",
     "source": "2ab944658833dc2aed157e1aad39daed7e9b73d7d9f47f43127187d7b6b6f88f",
     "rgba": "fff1082a5cfefa7f32f123dd5763f347828806ca9bf3e0181da7987535e94e1f",
-    "knots": 154128
+    "bytes": 12890
   },
   "member-sky/profile-1584": {
     "input": "src/assets/member-sky/profile-1584.webp",
     "source": "47aa6c78138a28561abce2ba2fb55aae7afff9a91b97a62966531f1b6fb84dad",
     "rgba": "f52301502d11110727dccd4efc0b93cdd2dd5e22698fd1035e5fcecf3ee55248",
-    "knots": 382429
+    "bytes": 17692
   },
   "member-sky/profile-792": {
     "input": "src/assets/member-sky/profile-792.webp",
     "source": "182545037f77c83d93a55d02a40f525c2a0ea2e6838590ab8c81e96020567d08",
     "rgba": "bc8d006cb1e4232358877946f03b0ce065295ebf551ba1aed85998c01e42d6d2",
-    "knots": 121797
+    "bytes": 5716
   },
   "member-sky/resources-1584": {
     "input": "src/assets/member-sky/resources-1584.webp",
     "source": "7812b4bca797f046a8ae5a9fed3505f51cd0f0046614855840f4fc29d98f629f",
     "rgba": "7b7537405a730a47d3915fb40c1235e6efc61d500f7e453c6328f8f07e036e08",
-    "knots": 521677
+    "bytes": 54772
   },
   "member-sky/resources-792": {
     "input": "src/assets/member-sky/resources-792.webp",
     "source": "9743814c4d7a258fb7b156ab7914e36761037a4a0565b40177b0ab8d3ca38d37",
     "rgba": "4e56ae15c6e5c1a28215a9c665af62d800619fb1d4c256b1cb038d8b08ae9381",
-    "knots": 151371
+    "bytes": 19164
   },
   "member-sky/resume-1584": {
     "input": "src/assets/member-sky/resume-1584.webp",
     "source": "5c1dd8d10ea2a617662ea17945037a84884fc5324b4b5c71bd838a413a41442f",
     "rgba": "45f5aa2b0ab8960482b4228ccff20ca0d83c2841cd22122293e642b1e32e930e",
-    "knots": 610827
+    "bytes": 71972
   },
   "member-sky/resume-792": {
     "input": "src/assets/member-sky/resume-792.webp",
     "source": "7b0f7206b77e7d57822cf08250d08f8acf79b86c194cfe4a78e3cdf04227ae17",
     "rgba": "bbee6eaabc54c1c861bee4a96522f14d4644835a50154f3d9445a8faf489fae7",
-    "knots": 150441
+    "bytes": 19576
   },
   "portraits/chen-yingxue-1680": {
     "input": "src/assets/portraits/chen-yingxue-1680.webp",
     "source": "3be2f9c2f551b39df791076c7323ed24888dfd2dd094c6b155ae4315e75058d3",
     "rgba": "db5ccada056cbae73208b83ec894257871ff25b1ed8e7e407ab18c977192d0ef",
-    "knots": 839048
+    "bytes": 84800
   },
   "portraits/chen-yingxue-720": {
     "input": "src/assets/portraits/chen-yingxue-720.webp",
     "source": "f5c3307fb449876edc74968a380dd520a2afad58fe8d883ceccc556cb13953ed",
     "rgba": "9dbb003378448397c514c5772617245b526299f0d28457f0d7e14971f0fc9dee",
-    "knots": 173791
+    "bytes": 24610
   },
   "portraits/cheng-siyuan-1680": {
     "input": "src/assets/portraits/cheng-siyuan-1680.webp",
     "source": "56ccc85a80e2a4463251da257f8d443402095f197f5d0c9d3a792dfe9eb87a23",
     "rgba": "9709680fcac3951e9c00dc587511c9a84e67399770faddbc126f6583f817548e",
-    "knots": 1165882
+    "bytes": 160546
   },
   "portraits/cheng-siyuan-720": {
     "input": "src/assets/portraits/cheng-siyuan-720.webp",
     "source": "5b96b3314bb6362b72f6db9d5591a2b1eddd723222751be0621d01ac64886023",
     "rgba": "a1de65516052ffac0db3cc1b6de026181989729e3d28e13b2de47456ac249fff",
-    "knots": 209658
+    "bytes": 32702
   },
   "portraits/dragon-swordsman-720": {
     "input": "src/assets/portraits/dragon-swordsman-720.webp",
     "source": "21021a98a8c71f2062fb591765c04d2b45f9eb9133a18b67f002ad054bddceb8",
     "rgba": "946d302c767284b03cc3de9148b9a0efa613ba4f62c5a3d4264ad1936ce9bd2f",
-    "knots": 260277
+    "bytes": 76638
   },
   "portraits/gu-mingche-1680": {
     "input": "src/assets/portraits/gu-mingche-1680.webp",
     "source": "07a672128b6016bd6c59a9a09d5ea0820477a99cb0f3057514082d6cac2dcc63",
     "rgba": "7dfc98551b52b0d00455fece0f84df10e97e8af7a293c27de420b2937c03e762",
-    "knots": 1334948
+    "bytes": 376402
   },
   "portraits/gu-mingche-720": {
     "input": "src/assets/portraits/gu-mingche-720.webp",
     "source": "c0c7abd596d9a31f5202888ca08482e4976a7f61c76145023c531a59abb975ce",
     "rgba": "6363429cf55d5bdd318f709952e3aa71730be505781c1d620a8fe33deea4b2a9",
-    "knots": 250855
+    "bytes": 82362
   },
   "portraits/he-yishan-1680": {
     "input": "src/assets/portraits/he-yishan-1680.webp",
     "source": "ee0514558578b24681071e67708f53d7bca4a487ac6fd1bd077b0e5c6461da90",
     "rgba": "329fedc4ab78f7bd0879c2cf4a6b6b71bf88ee47c283b9367bb8de2df2c9f954",
-    "knots": 1323520
+    "bytes": 179814
   },
   "portraits/he-yishan-720": {
     "input": "src/assets/portraits/he-yishan-720.webp",
     "source": "dc7a712ab20cffce811c5182fc44ac9ae9cd7c3be1a47df835e61f6b549f7a63",
     "rgba": "650bb1e9935b46dd044cd53d5bd17cb66eb47af9f42c9ff5ad0be62839bacaba",
-    "knots": 243993
+    "bytes": 40146
   },
   "portraits/jiang-shuning-1680": {
     "input": "src/assets/portraits/jiang-shuning-1680.webp",
     "source": "c8b36b0b6ea5c17c897157ed131427dc9af6b2765ab11f75ee897092a69a7cbc",
     "rgba": "a78064279d5c8d79574358a63aeba3461f653751c14cfeb54eea605cbd6a4845",
-    "knots": 1266760
+    "bytes": 247510
   },
   "portraits/jiang-shuning-720": {
     "input": "src/assets/portraits/jiang-shuning-720.webp",
     "source": "844680969e5fac1494aee78f301d2fa9060efa6cf3c0d47b5386c8077d36ba7c",
     "rgba": "2e1c42a1afcda5d5ed819bdd1f9d577735766e8a798c3b712e2a787773feb3f7",
-    "knots": 237404
+    "bytes": 59156
   },
   "portraits/lin-zhiyuan-1680": {
     "input": "src/assets/portraits/lin-zhiyuan-1680.webp",
     "source": "6c192f23a65d3a2bfed6ee36a4d6964a5f90a84633155983972379e6f5fe8eaf",
     "rgba": "c8cef34ad4b6f84e5f4d27b2b768e9e345648eddaf5212bd8bd9db9b1d189c9c",
-    "knots": 1269973
+    "bytes": 283908
   },
   "portraits/lin-zhiyuan-720": {
     "input": "src/assets/portraits/lin-zhiyuan-720.webp",
     "source": "0ae33518d91daacc283ba06a00f2d56a3de3abf9fb1a27b0e64020af764a8538",
     "rgba": "d0462a680192e3ea15b3445b2d3e69ceee0c528874b10680d9a2e27f211c4b1c",
-    "knots": 225809
+    "bytes": 58304
   },
   "portraits/luo-yuhang-1680": {
     "input": "src/assets/portraits/luo-yuhang-1680.webp",
     "source": "90c31786a53819a2e13d567cd3a44383a00889b8cc19551f75b0042f9756087a",
     "rgba": "a4f32d8c8a14f8793b3391925f1953ae525b1a2d9c21b6da3386585779446ea8",
-    "knots": 1283587
+    "bytes": 254110
   },
   "portraits/luo-yuhang-720": {
     "input": "src/assets/portraits/luo-yuhang-720.webp",
     "source": "45c13cda77fc3cb85e2b849e01b699b83391f1dbcf181043d58faeb8cec14a03",
     "rgba": "be5ce7c7f182d9f78f8ad26c445d3673fae306674b0aa274f6e5536d6831dd67",
-    "knots": 221863
+    "bytes": 42952
   },
   "portraits/tang-yuqing-1680": {
     "input": "src/assets/portraits/tang-yuqing-1680.webp",
     "source": "16ae5f5fde3e197bc1c39eda092f83dc330d1e7762754e3b66dc65c383e13716",
     "rgba": "9b9cc98a80a45489062becef1369a0a7da37887e9027ba354d8c5f30b4d50069",
-    "knots": 1305725
+    "bytes": 244632
   },
   "portraits/tang-yuqing-720": {
     "input": "src/assets/portraits/tang-yuqing-720.webp",
     "source": "7ae1f46348227c072c512457f64890ac0e7a38dfbdcad03493a22180c1b0535c",
     "rgba": "79cd7c4d2b9fb8ed53484e28b5066d82b8183766b04ffad7ab41a0fc2badee52",
-    "knots": 218016
+    "bytes": 35742
   },
   "portraits/xu-peining-1680": {
     "input": "src/assets/portraits/xu-peining-1680.webp",
     "source": "bd958ecf2e6048d10debf8a58ce548748292add1a5e25a5668a814cb55301516",
     "rgba": "cdd4eb7cfb351a909ae745070207dd494ae6763b66a8803e4a5b902fa51b6cd4",
-    "knots": 1022148
+    "bytes": 148998
   },
   "portraits/xu-peining-720": {
     "input": "src/assets/portraits/xu-peining-720.webp",
     "source": "f7642239c62e860b669d865cef5ecb9fa8ea3233f04056e9856112e5a6654aac",
     "rgba": "db447eb8c537bcf737a5d43364b7f3ed1752692f1da8ebd62ab6b1639a185bb9",
-    "knots": 195997
+    "bytes": 35400
   },
   "portraits/zhou-baichuan-1680": {
     "input": "src/assets/portraits/zhou-baichuan-1680.webp",
     "source": "79cf95f17b63ad984df9d90842bdadb17868661fe5fe1ae8d956888b7c1fb611",
     "rgba": "37bf87f34888ba1385eefb82e2bc920cf85a1316aab6e9a8c356bcf671cfdd5d",
-    "knots": 1300995
+    "bytes": 300908
   },
   "portraits/zhou-baichuan-720": {
     "input": "src/assets/portraits/zhou-baichuan-720.webp",
     "source": "1d0a1915332e58b6a3b75bbd19bbc3f98c9482e64d865728d3533f6d23ff74e4",
     "rgba": "7013becae976d75c3092f97750605932f35b9c11aa8b2bf1d5bd16d39cc89a86",
-    "knots": 240522
+    "bytes": 70066
   }
 }

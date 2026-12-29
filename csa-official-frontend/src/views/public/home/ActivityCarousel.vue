@@ -159,7 +159,7 @@ onUnmounted(() => {
           @error.capture="missingCovers.add(slide.item.id)"
         >
           <ActivityArtwork v-if="(slide.item.imgUrl || slide.item.activity?.problems?.length) && !missingCovers.has(slide.item.id)"
-            :carousel="!slide.item.activity" :item="slide.item.activity || { coverImg: slide.item.imgUrl }" />
+            :eager="slide.position === 0" :carousel="!slide.item.activity" :item="slide.item.activity || { coverImg: slide.item.imgUrl }" />
           <PaintedScene v-else class="carousel-fallback" name="compute-bridge"/>
         </div>
       </a>

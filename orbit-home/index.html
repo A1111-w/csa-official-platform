@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#091018">
   <meta name="description" content="a111 的个人轨道站，记录校园协作、后端开发与 AI 应用项目。">
   <title>a111 · 个人轨道站</title>
-  <link rel="preload" as="fetch" crossorigin href="/assets/material/island.json">
+  <link rel="preload" as="image" href="/assets/art/island-5f4359be7431.webp" fetchpriority="high">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/assets/profile.css?v=4fe77944dacb">
   <link rel="stylesheet" href="/assets/sky-radio/player-36d24b92a976.css">
@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/station.css">
   <script defer src="/station.js"></script>
   <script defer src="/previews.js"></script>
+  <script defer src="/closeup.js"></script>
   <script defer src="/site.js"></script>
   <style>
     .topbar .career-entry, .intro .career-entry { color:var(--mint);gap:5px;white-space:nowrap }
@@ -54,13 +55,13 @@
       content: ""; position: absolute; z-index: -1; width: 123%; height: 65%; border-radius: 50%;
       border: 1px dashed #8c79cc64; transform: rotate(-17deg);
     }
-    .market-art canvas { display: block; width: min(91%,295px); height: auto; }
+    .market-art img { display: block; width: min(91%,295px); height: auto; }
     .market-copy { padding: 28px 0; }
     .market-copy p:last-child { font-size: .98rem; color: #adbec4; line-height: 1.85; max-width: 29em; text-wrap: balance; margin: 0; }
     .market .open-label { white-space: nowrap; }
     @media (hover:hover) and (prefers-reduced-motion:no-preference) {
-      .market-art canvas { transition: transform .32s ease; }
-      .market:is(:hover,:focus-visible) .market-art canvas { transform: translateY(-3px) scale(1.03); }
+      .market-art img { transition: transform .32s ease; }
+      .market:is(:hover,:focus-visible) .market-art img { transform: translateY(-3px) scale(1.03); }
     }
     @media (max-width: 1120px) {
       .topbar nav { gap: clamp(17px,2.1vw,23px); }
@@ -76,7 +77,7 @@
       .topbar .past-entry svg { display: none; }
       .project-card.market { display: flex; flex-direction: column; align-items: stretch; padding: 0; }
       .market-art { min-height: 0; height: clamp(145px,45vw,210px); }
-      .market-art canvas { height: 100%; max-height: clamp(145px,45vw,210px); width: auto; max-width: 100%; object-fit: contain; }
+      .market-art img { height: 100%; max-height: clamp(145px,45vw,210px); width: auto; max-width: 100%; object-fit: contain; }
       .market-copy { padding: 19px 18px 14px; }
       .market .open-label { align-self: stretch; margin: 0 18px; padding: 10px 0 13px; border-top: 1px solid var(--line); justify-content: flex-end; }
     }
@@ -174,14 +175,16 @@
         </div>
         <div class="scene" id="scene">
           <div class="station">
-            <canvas id="island" width="1536" height="1024" aria-hidden="true"></canvas>
-              <canvas id="equipment" width="1536" height="1024" aria-hidden="true"></canvas>
+            <img id="island" width="1536" height="1024" src="/assets/art/island-5f4359be7431.webp" fetchpriority="high" alt="漂浮在夜空中的像素观测站，岩层下透出绿色晶体的光">
+            <canvas id="equipment" width="1536" height="1024" aria-hidden="true"></canvas>
             <i class="beacon" aria-hidden="true"></i><i class="beacon" aria-hidden="true"></i><i class="beacon" aria-hidden="true"></i>
             <i class="crystal" aria-hidden="true"></i>
           </div>
           <canvas id="space" aria-hidden="true"></canvas>
             <div class="station-pads" role="group" aria-label="操作悬浮观测站"></div>
-            <span class="station-tip" aria-hidden="true">转转天线，敲敲舱门</span>
+            <button class="station-tip" id="inspect" type="button" aria-haspopup="dialog" aria-controls="observatory">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5M12 12v10"/></svg>近看观测站
+            </button>
             <span id="station-readout" class="station-hint" role="status" hidden></span>
           <button class="astronaut" id="astronaut" type="button" aria-label="与小轨击掌"><canvas class="sprite" width="30" height="32" aria-hidden="true"></canvas><span class="sprite-caption">和小轨击掌</span></button>
           <span id="wave-line" role="status"></span>
@@ -225,7 +228,7 @@
       <div class="cards">
         <article class="project csa" aria-label="计协官网">
         <a class="project-card csa" href="/csa/" target="_blank" rel="noopener">
-          <div class="project-preview"><canvas class="cover" data-project="csa" width="1440" height="648" role="img" aria-label="广州华立学院计算机协会官网首页"></canvas></div>
+          <div class="project-preview"><img class="cover" data-project="csa" width="1440" height="648" alt="广州华立学院计算机协会官网首页" loading="lazy" decoding="async" fetchpriority="low" src="/assets/art/csa-c736b3807589.png"></div>
           <div class="card-body">
             <p class="project-kind">校园协作平台</p><h3>计协官网</h3>
             <p>给广州华立学院计算机协会做的线上空间。新成员可以在这里找队友、报比赛，也能搭一个自己的主页。</p>
@@ -239,7 +242,7 @@
         </article>
         <article class="project wa" aria-label="WhatsApp AI 客服">
         <a class="project-card wa" href="/support/" target="_blank" rel="noopener">
-          <div class="project-preview"><canvas class="cover" data-project="support" width="1440" height="648" role="img" aria-label="WhatsApp AI 客服登录页，含游客参观入口"></canvas></div>
+          <div class="project-preview"><img class="cover" data-project="support" width="1440" height="648" alt="WhatsApp AI 客服登录页，含游客参观入口" loading="lazy" decoding="async" fetchpriority="low" src="/assets/art/support-23aa9443c7b3.png"></div>
           <div class="card-body">
             <p class="project-kind">对话与运营系统</p><h3>WhatsApp AI 客服</h3>
             <p>为海外销售搭的客服系统。AI 从知识库里找答案，帮忙确认商品、报价和收货信息，客服随时可以接手。</p>
@@ -261,7 +264,7 @@
       <article class="project market" aria-label="华立校园市集">
         <a class="project-card market" href="/books/me" target="_blank" rel="noopener">
           <div class="market-art" aria-hidden="true">
-            <canvas class="cover" data-project="market" width="1536" height="1024" aria-hidden="true"></canvas>
+            <img class="cover" data-project="market" width="1536" height="1024" alt="" loading="lazy" decoding="async" fetchpriority="low" src="/assets/art/market-e16bb52cba3c.webp">
           </div>
           <div class="market-copy">
             <p class="project-kind">校园闲置交易</p>
@@ -273,6 +276,32 @@
       </article>
     </section>
   </main>
+  <dialog id="observatory" aria-labelledby="observatory-title" aria-describedby="orbit-help">
+    <header class="inspect-top">
+      <div class="inspect-identity"><span aria-hidden="true"></span><h2 id="observatory-title">悬浮观测站</h2></div>
+      <div class="inspect-tools">
+        <button type="button" id="home-pose" aria-label="重置视角" title="重置视角（Home）"><svg height="20" width="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8.2 8.2 0 1 1 1 6M4 4v6h6"/></svg><span>重置视角</span></button>
+        <button type="button" id="leave-orbit" autofocus aria-label="关闭近看模式" title="关闭（Esc）"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      </div>
+    </header>
+    <div class="inspect-stage" id="inspect-stage">
+      <canvas id="turntable" tabindex="0" role="group" aria-label="观测站视角，方向键旋转，加减号缩放，Home 复位" aria-describedby="orbit-help"></canvas>
+      <div class="inspect-scale">
+        <button type="button" aria-label="放大观测站" id="orbit-zoom-in">+</button>
+        <button type="button" aria-label="缩小观测站" id="orbit-zoom-out">−</button>
+      </div>
+    </div>
+    <div class="inspect-bottom">
+      <p id="orbit-help">拖动旋转，滚轮或双指缩放。点设备操作。</p>
+      <p id="instrument-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div id="instruments" role="group" aria-label="操控设备"></div>
+      <div class="dish-servo">
+        <label for="elevation">天线角度</label><input id="elevation" type="range" min="3" max="63" step="1" value="37">
+        <output for="elevation" id="bearing"></output>
+        <button type="button" id="lock-signal" title="把天线调回最强信号">对准卫星</button>
+      </div>
+    </div>
+  </dialog>
   <footer><div class="frame"><a class="brand footer-brand" href="#main">a111<span class="mint">.</span></a><span>个人轨道站</span><a href="#main">回到顶部</a></div></footer>
 </body>
 </html>

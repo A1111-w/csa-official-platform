@@ -45,10 +45,10 @@ function record(key: number) {
 }
 function shortcut(e: KeyboardEvent) {
   if(!props.active || !props.visible)return
-  if (!e.altKey && !e.ctrlKey && !e.metaKey && !e.repeat && /^[1-5]$/.test(e.key)) {
+  if (!e.altKey && !e.ctrlKey && !e.metaKey && !e.isComposing && !e.repeat && /^[1-5]$/.test(e.key)) {
     e.preventDefault()
     record(Number(e.key)-1)
-    press(Number(e.key)-1)
+    press(Number(e.key)-1,'keyboard:'+(e.code||e.key))
   }
 }
 // Scope number shortcuts to this open game, including the initially
@@ -57,7 +57,7 @@ watch(keyboard, (el, _, cleanup) => {
   const panel = el?.closest<HTMLElement>('#play-space')
   panel?.addEventListener('keydown', shortcut)
   function up(e:KeyboardEvent) {
-    if (Number(e.key)-1 === down.value) release()
+    release('keyboard:'+(e.code||e.key))
   }
   window.addEventListener('keyup',up)
   cleanup(() => {
@@ -74,6 +74,7 @@ function playIllustration(i: number) {
 const {grab}=useGesture(props)
 function glide(event:PointerEvent,index:number) {
   if(event.button!==0 || !event.isPrimary)return
+  const owner='pointer:'+event.pointerId
   let last=index
   // The cap moves on contact. An intended scroll can still cancel before
   // the first note is recorded. A held note must not wait for release.
@@ -82,13 +83,13 @@ function glide(event:PointerEvent,index:number) {
     if(started || !props.active || !props.visible)return
     started=true
     playIllustration(index)
-    press(index)
+    press(index,owner)
   }
-  press(index)
+  press(index,owner)
   const waiting=event.pointerType==='touch'?window.setTimeout(attack,95):undefined
   function lift() {
     if(waiting!==undefined)window.clearTimeout(waiting)
-    release()
+    release(owner)
   }
   let x=event.clientX, y=event.clientY
   grab(event,{
@@ -104,7 +105,7 @@ function glide(event:PointerEvent,index:number) {
         if(pitch!==last && keys[pitch]){
           last=pitch
           playIllustration(pitch)
-          press(pitch)
+          press(pitch,owner)
         }
       }
       x=point.clientX; y=point.clientY
@@ -142,7 +143,7 @@ function listen() {
         </mask>
       </defs>
       <g v-for="cap in backToFront" :key="cap.id" class="scene-handle melody-key"
-        :data-key="cap.id+1" :data-pitch="cap.id" :class="{lit:note===cap.id||down===cap.id, blue:cap.id===2}"
+        :data-key="cap.id+1" :data-pitch="cap.id" :class="{lit:note===cap.id||down(cap.id), blue:cap.id===2}"
         @pointerdown="glide($event,cap.id)" @mousedown.prevent @click="keyboardClick($event) && playIllustration(cap.id)">
         <path class="key-hit" :d="cap.body" fill="transparent"/>
         <path class="key-hit" :d="cap.top" fill="transparent"/>
@@ -168,7 +169,7 @@ function listen() {
     <p>点插画里的琴键，或按数字键 1–5。</p>
     <div ref="keyboard" class="keyboard" role="group" aria-label="演奏琴键">
       <button v-for="(key,i) in keys" :key="key.name" type="button" :aria-label="key.name+' '+(i+1)" :aria-keyshortcuts="String(i+1)"
-        :class="{ lit:note===i||down===i }" :data-pitch="i" @pointerdown="glide($event,i)" @click="keyboardClick($event) && record(i)">{{ i+1 }}<small>{{ key.name }}</small></button>
+        :class="{ lit:note===i||down(i) }" :data-pitch="i" @pointerdown="glide($event,i)" @click="keyboardClick($event) && record(i)">{{ i+1 }}<small>{{ key.name }}</small></button>
     </div>
     <p class="readout" role="status">{{ notes.map(n => n.key+1).join(' · ') || '先试试 1 · 2 · 3 · 5' }}</p>
     <div class="choices">

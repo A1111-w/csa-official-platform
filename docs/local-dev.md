@@ -1,8 +1,8 @@
 # 本地启动和联调手册
 
-## 008 绘图检查
+## 009 绘图检查
 
-普通开发不依赖旧版图片目录。请保留 `public/material` 中的带摘要文件和 `src/art/surface-index.json`。首次加载可见的是基础层，检查最终画面前等待完整的绘制标记。运行 `npm run build:csa` 同时验证两种精度。[重建与检查](scene-rendering.md)
+在 `csa-official-frontend` 下运行 `npm ci`、`npm run build:csa`，按 `/csa/` 提供构建目录。保留 `public/assets/plates`、`src/art/surface-index.json` 和 `tools/surface-sources.json`。在浏览器中等待画布出现 `data-drawn`，检查正常交互和低动效状态。根站本地预览直接使用 `orbit-home`，打包命令是 `npm run build:orbit -- ../orbit-release`。详见[构建和排查](scene-rendering.md)。
 
 ## 两个网页入口
 

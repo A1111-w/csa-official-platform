@@ -6,6 +6,7 @@ import { RouterLink } from 'vue-router'
 import DaylightFlock from './home/DaylightFlock.vue'
 import HorizonStation from './home/HorizonStation.vue'
 import { createPlanetScene } from './home/planet-scene'
+import type { createSkyLight } from './home/sky-light'
 import PointerEffectOptions from './PointerEffectOptions.vue'
 import { homeSkyPaused as paused, keyboardBurst, pointerPreferences } from '@/lib/pointer-preferences'
 import { solarTheme } from './home/solar-theme'
@@ -19,6 +20,7 @@ const sky = ref<HTMLDivElement | null>(null)
 const settingsPanel = ref<HTMLDetailsElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const starLayer = ref<HTMLCanvasElement | null>(null)
+const lightLayer = ref<HTMLCanvasElement | null>(null)
 const flock = ref<InstanceType<typeof DaylightFlock> | null>(null)
 const followsClock = computed(() => previewMinute.value === null)
 const reduceMotion = ref(false)
@@ -34,6 +36,10 @@ const moving = computed(() => !paused.value && !reduceMotion.value)
 const motionState = computed(() => reduceMotion.value ? 'reduced' : paused.value ? 'paused' : 'playing')
 
 let scene: ReturnType<typeof createPlanetScene> = null
+let lighting: ReturnType<typeof createSkyLight> = null
+let deferred = 0
+let importing = false
+let mounted = false
 let resizeObserver: ResizeObserver | undefined
 let intersectionObserver: IntersectionObserver | undefined
 let motionPreference: MediaQueryList | undefined
@@ -45,6 +51,34 @@ let formed = 0
 let visible = true
 let outside: { id: number; x: number; y: number } | undefined
 const framePeriod = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 ? 40 : 1000 / 30
+
+// Do not start or download a second renderer before the original sky is
+// visible. A missing module or WebGL context leaves every 2D input intact.
+function scheduleLight() {
+  const layer = lightLayer.value
+  if (!mounted || !layer || !scene || !visible || document.hidden || !moving.value ||
+      deferred || importing || lighting || layer.dataset.light === 'canvas2d') return
+  if (typeof WebGL2RenderingContext === 'undefined') {
+    layer.dataset.light = 'canvas2d'
+    return
+  }
+  deferred = window.setTimeout(async () => {
+    deferred = 0
+    if (!visible || document.hidden || !moving.value) return
+    importing = true
+    try {
+      const { createSkyLight } = await import('./home/sky-light')
+      if (!mounted || !visible || document.hidden || !moving.value || layer !== lightLayer.value) return
+      lighting = createSkyLight(layer)
+      if (!lighting) layer.dataset.light = 'canvas2d'
+    } catch {
+      layer.dataset.light = 'canvas2d'
+    } finally {
+      importing = false
+      if (layer !== lightLayer.value) scheduleLight()
+    }
+  }, 100)
+}
 
 function previewTime(event: Event) {
   if (event.target instanceof HTMLInputElement) chooseTime(event.target.valueAsNumber)
@@ -76,13 +110,19 @@ function outsideUp(event: PointerEvent) {
 function skyPulse(point: { x: number; y: number }) {
   if (!sky.value || !scene || !visible || !moving.value || !pointerPreferences.value.burst) return
   const bounds = sky.value.getBoundingClientRect()
-  if (theme.value.daylight < .75) scene.illuminate(point.x - bounds.left, point.y - bounds.top, rotationClock)
+  const x = point.x - bounds.left, y = point.y - bounds.top
+  const angle = theme.value.daylight < .75 ? scene.illuminate(x, y, rotationClock) : undefined
+  lighting?.illuminate(x, y, rotationClock, angle)
   if (theme.value.daylight > .25) flock.value?.startle(point.x, point.y)
 }
 
 function paintScene() {
   if (!scene || !visible || document.hidden) return
-  scene.paint({ time: rotationClock, daypart: theme.value.daypart, minute: minute.value, daylight: theme.value.daylight, formed })
+  const { daypart, daylight, framing } = theme.value
+  const key = scene.paint({ time: rotationClock, daypart, minute: minute.value, daylight, formed })
+  if (key && lighting && !reduceMotion.value) {
+    lighting.draw({ view: scene.projection, key, time: rotationClock, minute: minute.value, daylight, framing })
+  }
   if (document.documentElement.dataset.theme === 'light') flock.value?.paint(rotationClock)
 }
 
@@ -109,12 +149,15 @@ function updateScene() {
     paintScene()
     return
   }
+  scheduleLight()
   if (frame) return
   previousFrameTime = 0
   frame = requestAnimationFrame(animate)
 }
 
 function stopAnimation() {
+  window.clearTimeout(deferred)
+  deferred = 0
   if (frame) cancelAnimationFrame(frame)
   frame = 0
 }
@@ -129,30 +172,43 @@ function updateMotionPreference() {
   reduceMotion.value = motionPreference?.matches ?? false
 }
 
-
 function useKeyboard(event: KeyboardEvent) {
   if (event.target !== sky.value || !scene || !sky.value) return
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
     if (event.repeat || !visible || !moving.value || !pointerPreferences.value.burst) return
     const bounds = sky.value.getBoundingClientRect()
-    const phone = bounds.width <= 720
-    const point = { x: bounds.left + bounds.width * (phone ? .686 : .726), y: bounds.top + bounds.height * (phone ? .20 : .36) }
+    const { x, y } = scene.projection
+    const point = { x: bounds.left + x, y: bounds.top + y }
     keyboardBurst.value = point
     skyPulse(point)
   }
 }
 
-watch(minute, updateScene)
+watch(minute, () => {
+  lighting?.cancelPulse()
+  updateScene()
+})
+watch(() => pointerPreferences.value.burst, enabled => {
+  if (!enabled) lighting?.cancelPulse()
+})
+watch(reduceMotion, reduced => {
+  if (reduced) {
+    lighting?.destroy()
+    lighting = null
+  } else scheduleLight()
+}, { flush: 'post' })
 watch(constellation, updateScene)
 watch(moving, () => {
   if (!moving.value) {
+    lighting?.cancelPulse()
     stopAnimation()
   }
   updateScene()
 })
 
 onMounted(() => {
+  mounted = true
   compactViewport?.addEventListener?.('change', resizeLandscape)
   document.addEventListener('visibilitychange', handleVisibility)
   document.addEventListener('pointerdown', outsideDown, true)
@@ -196,6 +252,9 @@ function resizeScene() {
 }
 
 onUnmounted(() => {
+  mounted = false
+  lighting?.destroy()
+  lighting = null
   compactViewport?.removeEventListener?.('change', resizeLandscape)
   paused.value = false
   stopAnimation()
@@ -226,13 +285,14 @@ onUnmounted(() => {
     >
       <div class="hero-art" aria-hidden="true">
         <div class="hero-landscape">
-          <Surface v-if="compact || theme.daylight < 1" class="sky-night" name="brand/csa-ring-horizon-midnight" label="home-night" />
+          <Surface v-if="compact || theme.daylight < 1" class="sky-night" :retry-on="previewMinute" name="brand/csa-ring-horizon-midnight" label="home-night" />
           <div class="sky-day">
-            <Surface v-if="theme.daylight > 0" class="sunrise" name="brand/csa-sunrise-light" @ready="samplePanorama" label="home-day" />
+            <Surface v-if="theme.daylight > 0" class="sunrise" :retry-on="previewMinute" name="brand/csa-sunrise-light" @ready="samplePanorama" label="home-day" />
           </div>
         </div>
         <canvas ref="starLayer" class="hero-stars"></canvas>
         <canvas ref="canvas" class="hero-planets" data-horizon-scene></canvas>
+        <canvas v-if="!reduceMotion" ref="lightLayer" class="hero-light" width="1" height="1" hidden></canvas>
         <HorizonStation />
         <DaylightFlock v-if="theme.daypart !== 'night'" ref="flock" />
         <div class="hero-mask"></div>
@@ -331,6 +391,7 @@ onUnmounted(() => {
 }
 .hero-sky[tabindex] { cursor: default; touch-action: pan-y pinch-zoom; }
 .hero-sky:focus-visible { outline: 2px solid var(--accent); outline-offset: -5px; }
+.hero-light { position: absolute; pointer-events: none; max-width: none; }
 .hero-stars { position: absolute; inset: 0 auto auto 0; pointer-events: none; max-width: none; }
 .hero-art, .hero-landscape, .hero-mask, .hero-planets {
   position: absolute;

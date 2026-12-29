@@ -6,34 +6,9 @@
 // behind its sliding hatch. Never stretch the whole scene to animate a part.
 function createOutpost(scene, enabled, signal) {
   const display=scene.querySelector("#island");
-  // Keep an immutable full-scale master for the gimbal and hatch cutouts.
-  // Resolve the main surface once per display scale, not on every animation frame.
-  const base=document.createElement("canvas");
-  base.width=1536;base.height=1024;
-  function resolveScale(){
-    const rect=display.getBoundingClientRect();
-    // CSS lays out the replaced element first, THEN maps its footprint
-    // to physical pixels, including when display scaling is fractional.
-    const width=Math.round(Math.round(rect.width)*devicePixelRatio);
-    const height=Math.round(Math.round(rect.height)*devicePixelRatio);
-    if(!width || !height || (display.width===width && display.height===height && display.dataset.resolved))return;
-    display.width=width;
-    display.height=height;
-    const context=display.getContext("2d");
-    // Match the scale of the original surface at CSS pixel boundaries.
-    // Successive half-levels avoid losing antenna wires or blurring rivets.
-    let source=base;
-    while(width<source.width/2 && height<source.height/2){
-      const half=document.createElement("canvas");
-      half.width=source.width/2;
-      half.height=source.height/2;
-      half.getContext("2d").drawImage(source,0,0,half.width,half.height);
-      source=half;
-    }
-    context.imageSmoothingQuality="low";
-    context.drawImage(source,0,0,width,height);
-    display.dataset.resolved=width+"x"+height;
-  }
+  // Keep the source image as the stationary layer and as a material
+  // for exposed details. A second full-size copy is only needed in standby.
+  const base=display;
   const equipment=scene.querySelector("#equipment");
   const pads=scene.querySelector(".station-pads");
   const readout=scene.querySelector(".station-hint");
@@ -44,7 +19,61 @@ function createOutpost(scene, enabled, signal) {
   const pose={hatch:0,cover:0,energy:1,tilt:rest};
   const buttons={};
   let ready=false,lastTime=0,lastStamp="",timer,active="",tx=null;
-  let dark;
+  let dark,receiver,receiverPending,failed=false;
+  let cleanupTimer=0,preparing=null;
+  function cancelReceiver(){
+    const gl=preparing;
+    preparing=null;
+    if(gl&&!gl.isContextLost())gl.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  const releaseDish=()=>{
+    clearTimeout(cleanupTimer);
+    cancelReceiver();
+    const old=receiver;
+    receiver=null;
+    old?.dispose();
+  };
+  function offerReceiver(){
+    if(!enabled() || failed || navigator.connection?.saveData || receiver || receiverPending)return;
+    // Some browsers expose WebGL2RenderingContext but cannot create a
+    // context. Acquire the actual small viewport before fetching Three.js.
+    const canvas=document.createElement("canvas");
+    let gl;
+    try{gl=canvas.getContext("webgl2",{alpha:true,antialias:true,powerPreference:"low-power"})}
+    catch{gl=null}
+    if(!gl){failed=true;pads.dataset.renderer="canvas";return}
+    preparing=gl;
+    receiverPending=import("/optics/receiver.js").then(({createDishRenderer})=>{
+      if(preparing!==gl||gl.isContextLost()||document.hidden||!enabled()||document.getElementById("observatory").open)return;
+      receiver=createDishRenderer(canvas,gl,()=>{
+        failed=true;
+        releaseDish();
+        pads.dataset.renderer="canvas";
+        rendered="";
+        paint(lastTime);
+      });
+      preparing=null;
+      failed=!receiver;
+      pads.dataset.renderer=receiver?"webgl":"canvas";
+      rendered="";
+      paint(lastTime);
+      if(receiver)cleanupTimer=setTimeout(releaseDish,45000);
+    }).catch(()=>{
+      failed=true;
+      pads.dataset.renderer="canvas";
+      rendered="";
+      paint(lastTime);
+    }).finally(()=>{cancelReceiver();receiverPending=null});
+  }
+  function showControl(name,value){
+    if(name==="door" || name==="dome" || name==="power")
+      buttons[name].setAttribute("aria-pressed",String(value));
+  }
+  function setSummary(){
+    scene.dispatchEvent(new CustomEvent("equipmentchange",{detail:{...state,quality:quality(),note:readout.textContent}}));
+  }
+  window.addEventListener("pagehide",releaseDish);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)releaseDish()});
   function path(d,paint,stroke,width=1) {
     const p=typeof d==="string"?new Path2D(d):d;
     if(paint){g.fillStyle=paint;g.fill(p)}
@@ -71,7 +100,9 @@ function createOutpost(scene, enabled, signal) {
   function nightCircuit() {
     const cv=document.createElement("canvas");
     cv.width=W;cv.height=H;
-    const raw=base.getContext("2d").getImageData(0,0,W,H),data=raw.data;
+    const destination=cv.getContext("2d",{willReadFrequently:true});
+    destination.drawImage(base,0,0);
+    const raw=destination.getImageData(0,0,W,H),data=raw.data;
     // Bands are segments in the lamp plane [ax,ay,bx,by,core,falloff].
     // The short falloff follows the lens. The long tail only removes light
     // reflected on adjacent metal and never replaces the metal itself.
@@ -128,6 +159,15 @@ function createOutpost(scene, enabled, signal) {
     path(disk,"#071017","#071017",4);
     path("M776 311L801 272L820 276L811 293L793 317Z",grad(778,284,806,301,"#1b191e","#78665b","#4a4548","#11171c"),"#141722",2);
     line("M780 310L804 278","#ceb39a",2);
+    if(receiver && enabled()){
+      try{
+        if(receiver.stamp(g,angle,pose.energy)){g.restore();return}
+      }catch{
+        failed=true;
+        releaseDish();
+        pads.dataset.renderer="canvas";
+      }
+    }
     g.save();
     g.translate(817,290);g.rotate(delta);g.translate(-817,-290);
     path("M786 263L822 281L820 297L770 287Z","#38313c","#141623",2);
@@ -192,11 +232,17 @@ function createOutpost(scene, enabled, signal) {
     box(10,9,43,4,"#fff5bc");
     for(let i=0;i<4;i++)box(4,66+6*i,56,3,"#623127");
     line("M2 13V88M60 8V90","#291829",3);
+    // The door remains operable in standby. The opening reveals the same
+    // unlit passage as the 3D cabin, with no amber light cast on the deck.
+    if(pose.energy<1){
+      g.globalAlpha=.94*(1-pose.energy);
+      box(-6,-14,90,130,"#101923");
+    }
     g.restore();
     g.save();g.translate(0,-105*fraction);g.clip(hatch);
     g.drawImage(base,1023,456,72,115,1023,456,72,115);
     g.restore();g.restore();
-    g.save();g.globalAlpha=fraction*.86;
+    g.save();g.globalAlpha=fraction*.86*pose.energy;
     glow(1056,559,83,24,"#ffbd6159");
     path("M1031 565L1089 544L1133 562L1064 581Z",grad(1072,551,1094,576,"#ffa94771","#ffb04103"));
     g.restore();
@@ -230,22 +276,23 @@ function createOutpost(scene, enabled, signal) {
     return Math.round(100*Math.exp(-Math.pow(error/19,2)));
   }
   function bearing(){
-    return "天线方向 "+Math.round(-state.angle/rad)+"° · "+(quality()>=35?"信号 "+quality()+"%":state.angle>rest?"向左调":"向右调");
+    return "天线方向 "+Math.round(-state.angle/rad)+"° · "+(!state.power?"待机":quality()>=35?"信号 "+quality()+"%":state.angle>rest?"向左调":"向右调");
   }
   function wave(x,y,r,alpha) {
     g.save();g.beginPath();g.globalAlpha=alpha;g.strokeStyle="#82ffd2";
     g.lineWidth=2.6;g.arc(x,y,r,0,Math.PI*2);g.stroke();g.restore();
   }
-  function packet(t) {
+  function packet() {
     if(!tx)return;
     if(!state.power){tx=null;return}
-    const progress=enabled()?Math.min(1,(t-tx.start)/600):1;
+    const progress=enabled()?Math.min(1,(performance.now()-tx.start)/600):1;
     const x=928,y=34;
     const received=tx.gain>=35;
     const pos=(received?1:.54)*progress;
     const px=x+(sat.x-x)*pos,py=y+(sat.y-y)*pos;
     if(progress>=1) {
       tx=null;
+      if(active!=="tower")return;
       status("tower",received?"卫星已接收 · 中继信号 "+quality()+"%":"未锁定卫星 · "+(state.angle>rest?"向左调天线":"向右调天线"),received);
       return;
     }
@@ -268,7 +315,7 @@ function createOutpost(scene, enabled, signal) {
     pose.energy=approach(pose.energy,+state.power,dt);
     pose.cover=approach(pose.cover,+!state.opened,dt);
     pose.tilt=approach(pose.tilt,state.angle,dt*2);
-    const stamp=[pose.hatch,pose.cover,pose.tilt,pose.energy,state.mode,active,tx?Math.floor(t/16):0,
+    const stamp=[pose.hatch,pose.cover,pose.tilt,pose.energy,state.mode,active,tx?Math.floor(performance.now()/16):0,
       state.power && state.mode && enabled()?Math.floor(t/70):0,enabled()].join(":");
     if(stamp===rendered)return;
     rendered=stamp;
@@ -288,7 +335,7 @@ function createOutpost(scene, enabled, signal) {
       const x=817-81*Math.cos(a)+91*Math.sin(a),y=290-81*Math.sin(a)-91*Math.cos(a);
       glow(x,y,21,21,quality()>=35?"#80ffcaaf":"#ffb777ad");
     }
-    packet(t);
+    packet();
   }
 
   const controls=[
@@ -304,6 +351,7 @@ function createOutpost(scene, enabled, signal) {
     active=id;
     readout.hidden=false;
     readout.textContent=message;
+    setSummary();
     scene.classList.add("touched");
     timer=setTimeout(()=>{
       readout.hidden=true;
@@ -314,6 +362,13 @@ function createOutpost(scene, enabled, signal) {
   }
   function turn(angle) {
     state.angle=Math.max(-1.10,Math.min(-.05,angle));
+    if(!document.querySelector("#observatory").open && state.angle!==rest){
+      offerReceiver();
+      if(receiver){
+        clearTimeout(cleanupTimer);
+        cleanupTimer=setTimeout(releaseDish,45000);
+      }
+    }
     tx=null;
     buttons.dish.setAttribute("aria-description",bearing());
     status("dish",bearing());
@@ -326,12 +381,18 @@ function createOutpost(scene, enabled, signal) {
         break;
       case "tower":
         if(!state.power){status(id,"先点亮下方晶体，恢复供电");break}
-        tx={start:lastTime,gain:quality()};
+        tx={start:performance.now(),gain:quality()};
+        // The sky loop sleeps while the full model is open. Resolve once
+        // against the original transmission, even if the dialog closes.
+        if(enabled()){
+          const sent=tx;
+          setTimeout(()=>{if(tx===sent)packet()},615);
+        }
         status(id,"正在发送信号…");
         break;
       case "dome":
         state.opened=!state.opened;
-        buttons.dome.setAttribute("aria-pressed",String(state.opened));
+        showControl("dome",state.opened);
         status(id,state.opened?"观测舱打开，望远镜就位":"观测舱已合拢");
         break;
       case "console":
@@ -341,14 +402,15 @@ function createOutpost(scene, enabled, signal) {
         break;
       case "door":
         state.door=!state.door;
-        buttons.door.setAttribute("aria-pressed",String(state.door));
-        status(id,state.door?"舱门打开，走廊灯已亮":"舱门已关闭");
+        showControl("door",state.door);
+        status(id,state.door?(state.power?"舱门打开，走廊灯已亮":"舱门打开 · 走廊灯已关闭"):"舱门已关闭");
         break;
       case "power":
         state.power=!state.power;
         pads.dataset.power=String(state.power);
         scene.classList.toggle("standby",!state.power);
-        buttons.power.setAttribute("aria-pressed",String(state.power));
+        showControl("power",state.power);
+        buttons.dish.setAttribute("aria-description",bearing());
         status(id,state.power?"晶体发光，系统已唤醒":"观测站进入省电模式");
     }
     rendered="";
@@ -399,9 +461,12 @@ function createOutpost(scene, enabled, signal) {
       use(id);
     });
     if(id==="dish"){
+      el.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")offerReceiver()});
+      el.addEventListener("focus",offerReceiver);
       el.addEventListener("pointerdown",e=>{
         if(!e.isPrimary||e.button!==0)return;
         dragged=false;
+        offerReceiver();
         dragging={x:e.clientX,y:e.clientY,angle:state.angle,id:e.pointerId};
         el.setPointerCapture(e.pointerId);
       });
@@ -420,6 +485,7 @@ function createOutpost(scene, enabled, signal) {
           if(dragging?.id!==e.pointerId)return;
           if(event==="pointercancel" && dragged){
             state.angle=dragging.angle;
+            setSummary();
             el.setAttribute("aria-description",bearing());
             readout.hidden=true;active="";rendered="";paint(lastTime);
           }
@@ -434,19 +500,31 @@ function createOutpost(scene, enabled, signal) {
     }
     pads.append(el);
   }
-  stationMesh.then(ok=>{
+  stationReady.then(ok=>{
     if(!ok){
       readout.textContent="观测站暂未加载，请刷新重试";
       readout.hidden=false;
       return;
     }
-    base.getContext("2d").drawImage(display,0,0);
-    resolveScale();
-    const sizing=new ResizeObserver(resolveScale);
-    try{sizing.observe(display,{box:"device-pixel-content-box"})}
-    catch{sizing.observe(display)}
     ready=true;
     paint(lastTime);
   });
-  return {paint,pads};
+  return {
+    paint,pads,use,
+    syncPose(){
+      pose.hatch=+state.door;pose.cover=+!state.opened;
+      pose.energy=+state.power;pose.tilt=state.angle;
+      rendered="";
+      paint(lastTime);
+    },
+    turn(degrees){turn(-degrees*rad)},
+    getState(){return {...state,quality:quality()}},
+    reset(){turn(rest)},
+    graphicsAvailable(available){
+      failed=!available;
+      if(!available)pads.dataset.renderer="canvas";
+    },
+    resumeReceiver(){if(state.angle!==rest)offerReceiver()},
+    stopReceiver:releaseDish
+  };
 }

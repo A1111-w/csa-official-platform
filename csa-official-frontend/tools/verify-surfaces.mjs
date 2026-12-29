@@ -1,44 +1,31 @@
-// Assert fidelity of the full surface and its first streamed pass against
-// independent browser samples from the reference checkout.
+// Verification is local. Retain the checksums of the original artwork to
+// detect palette changes or accidental re-encoding even at the same size.
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
-import { join } from 'node:path'
+import { join, basename } from 'node:path'
 import { createHash } from 'node:crypto'
 import assert from 'node:assert/strict'
 import console from 'node:console'
-import { renderGradientMesh } from '../src/art/gradient.js'
 
-const project=fileURLToPath(new URL('../',import.meta.url))
-const sha=value=>createHash('sha256').update(value).digest('hex')
-
-export async function verifySurfaces(output=join(project,'public')){
-  const readJSON=path=>JSON.parse(readFileSync(join(project,path),'utf8'))
-  const manifest=readJSON('src/art/surface-index.json')
-  const reference=readJSON('tools/surface-sources.json')
-  const folder=join(output,'material')
-  assert.deepEqual(Object.keys(manifest).sort(),Object.keys(reference).sort())
-  assert.deepEqual(readdirSync(folder).sort(),Object.values(manifest).map(row=>row[0]).sort())
-  let count=0,vertices=0,controls=0
+const root=fileURLToPath(new URL('../', import.meta.url))
+export function verifySurfaces(output=join(root,'public')) {
+  const json=path=>JSON.parse(readFileSync(join(root,path),'utf8'))
+  const manifest=json('src/art/surface-index.json')
+  const sources=json('tools/surface-sources.json')
+  const directory=join(output,'assets','plates')
+  assert.deepEqual(Object.keys(manifest).sort(),Object.keys(sources).sort())
+  assert.deepEqual(readdirSync(directory).sort(),Object.values(manifest).map(row=>row[0]).sort())
+  let total=0
   for(const [name,[file,w,h]] of Object.entries(manifest)){
-    const data=readFileSync(join(folder,file))
-    const description=reference[name]
-    assert.ok(file.endsWith('-'+sha(data).slice(0,12)+'.json'),file)
-    const source=JSON.parse(data)
-    assert.equal(source.width,w)
-    assert.equal(source.height,h)
-    assert.equal(source.knots,description.knots)
-    const rgba=await renderGradientMesh(source)
-    assert.equal(sha(rgba),description.rgba,name)
-    const head=JSON.parse(data.toString().split('\n')[0]+'}')
-    assert.ok(!head.detail)
-    const preview=await renderGradientMesh(head,true)
-    const v=new Uint32Array(rgba.buffer),p=new Uint32Array(preview.buffer)
-    let j=0
-    for(let y=0;y<h;y+=4)for(let x=0;x<w;x+=4){
-      if(v[x+w*y]!==p[j++])assert.fail('Incorrect preview refinement for '+name)
-    }
-    assert.equal(j,p.length)
-    count++;vertices+=w*h;controls+=source.knots
+    const ref=sources[name]
+    assert.equal(file,basename(ref.input,'.webp')+'-'+ref.source.slice(0,12)+'.webp')
+    const bytes=readFileSync(join(directory,file))
+    assert.equal(bytes.subarray(8,12).toString(),'WEBP')
+    assert.equal(bytes.length,ref.bytes)
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),ref.source,name)
+    assert.ok(w>0 && h>0 && w*h<6000000,name)
+    total+=bytes.length
   }
-  console.log('Verified',count,'reference surfaces and first passes;',vertices,'vertices,',controls,'colour controls')
+  assert.ok(total<9*1024*1024,'Check the aggregate artwork budget')
+  console.log('Original WebP layers verified:', Object.keys(manifest).length, total, 'bytes')
 }

@@ -32,7 +32,9 @@ export async function fixtures(page: Page, overrides: Record<string, unknown> = 
     ...overrides,
   }
   await page.route('**/api/**', async route => {
-    const path = new URL(route.request().url()).pathname
+    // The same contract is served at /api in development and /csa/api
+    // in the mounted production bundle. Keep other prefixes unexpected.
+    const path = new URL(route.request().url()).pathname.replace(/^\/csa(?=\/api\/)/,'')
     const found = Object.hasOwn(data, path) && route.request().method() === 'GET'
     if (!found) requests.push(route.request().method() + ' ' + path)
     await route.fulfill({ status: found ? 200 : 404, json: { code: found ? 200 : 404, data: data[path], message: 'fixture' } })

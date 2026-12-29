@@ -2,6 +2,7 @@ import type { Daypart } from './solar-theme'
 import { markStars, traceCsa } from './csa-mark'
 import { createRingDust } from './ring-dust'
 import { meteorsAt } from './meteors'
+import { inclination, polarRatio, projectPlanet, ringOpening } from './sky-projection'
 
 type Color = number[]
 type ColorKey = 'shadow' | 'sea' | 'bright' | 'ice' | 'rim' | 'ring' | 'ember'
@@ -175,9 +176,7 @@ export function createPlanetScene(canvas: HTMLCanvasElement, starMap: HTMLCanvas
     }
   }
 
-  function sphereRadius() {
-    return width <= 720 ? Math.min(width * .125, height * .088) : Math.min(width * .083, height * .133, 111)
-  }
+  let projection = projectPlanet(0, 0)
 
   function resize() {
     const rect = canvas.getBoundingClientRect()
@@ -194,7 +193,8 @@ export function createPlanetScene(canvas: HTMLCanvasElement, starMap: HTMLCanvas
     canvas.height = Math.round(height * pixelRatio)
     lastTrails = undefined
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
-    spriteScale = Math.ceil(sphereRadius() * Math.max(1.2, pixelRatio))
+    projection = projectPlanet(width, height)
+    spriteScale = Math.ceil(projection.radius * Math.max(1.2, pixelRatio))
     planetSprite.width = Math.ceil(spriteScale * 4.72)
     planetSprite.height = Math.ceil(spriteScale * 2.48)
     spritePixels = sphereDrawing.createImageData(planetSprite.width, planetSprite.height)
@@ -230,7 +230,7 @@ export function createPlanetScene(canvas: HTMLCanvasElement, starMap: HTMLCanvas
       for (let px = 0; px < sw; px++) {
         const x = (px + .5 - sw / 2) * grainScale
         const idx = (py * sw + px) * 4
-        const r2 = x * x + (y / .946) ** 2
+        const r2 = x * x + (y / polarRatio) ** 2
         const onDisc = r2 < 1
         const z = onDisc ? Math.sqrt(1 - r2) : 0
         const ringDistance = Math.sqrt(x * x + ringY * ringY)
@@ -466,13 +466,14 @@ export function createPlanetScene(canvas: HTMLCanvasElement, starMap: HTMLCanvas
 
 
   function illuminate(x: number, y: number, time: number) {
-    const radius = sphereRadius()
+    const { radius } = projection
     if (!radius) return
-    const dx = (x - width * (width <= 720 ? .686 : .726)) / radius
-    const dy = (y - height * (width <= 720 ? .194 : .36)) / radius
+    const dx = (x - projection.x) / radius
+    const dy = (y - projection.y) / radius
     if (Math.hypot(dx, dy) > 2.65) return
-    const lane = dx * Math.cos(.41) - dy * Math.sin(.41)
+    const lane = dx * Math.cos(inclination) - dy * Math.sin(inclination)
     glint = { angle: Math.acos(clamp(lane / 1.9, -.92, .92)), time }
+    return glint.angle
   }
 
   function paint({ time, daypart, minute, formed, daylight }: PlanetFrame) {
@@ -481,10 +482,7 @@ export function createPlanetScene(canvas: HTMLCanvasElement, starMap: HTMLCanvas
     const { palette } = lighting
     const night = 1 - daylight
     const trails = meteorsAt(time, width, height, minute)
-    const mobile = width <= 720
-    const radius = sphereRadius()
-    const x = width * (mobile ? .686 : .726)
-    const y = height * (mobile ? .194 : .36)
+    const { mobile, radius, x, y } = projection
     // Redraw only the occupied regions, except when changing light or gathering
     // CSA from across the full sky. All erasure precedes drawing overlapping layers.
     const changed = siderealMinute !== minute
@@ -503,7 +501,7 @@ export function createPlanetScene(canvas: HTMLCanvasElement, starMap: HTMLCanvas
     paintMeteors(palette, trails, night)
     // The sun belongs to the daylight photograph. The ring system emerges at twilight.
     if (night > .01) {
-      const squash = .29
+      const squash = ringOpening
       renderPlanet(lighting, squash)
       context.save()
       context.globalAlpha = night * night
@@ -513,9 +511,9 @@ export function createPlanetScene(canvas: HTMLCanvasElement, starMap: HTMLCanvas
       const orbit = (mobile ? 2.54 : 2.68) * radius
       const mx = orbit * Math.cos(phase)
       const my = orbit * .4 * Math.sin(phase)
-      paintMoon(x + mx * Math.cos(.41) + my * Math.sin(.41), y - mx * Math.sin(.41) + my * Math.cos(.41), Math.max(4, radius * .092), palette)
+      paintMoon(x + mx * Math.cos(inclination) + my * Math.sin(inclination), y - mx * Math.sin(inclination) + my * Math.cos(inclination), Math.max(4, radius * .092), palette)
       context.translate(x, y)
-      context.rotate(-.41)
+      context.rotate(-inclination)
       context.imageSmoothingQuality = 'high'
       const spriteWidth = planetSprite.width / spriteScale * radius
       const spriteHeight = planetSprite.height / spriteScale * radius
@@ -526,7 +524,8 @@ export function createPlanetScene(canvas: HTMLCanvasElement, starMap: HTMLCanvas
       context.restore()
     }
     paintConstellation(formed, time, palette)
+    return palette.light
   }
 
-  return { resize, paint, illuminate }
+  return { resize, paint, illuminate, get projection() { return projection } }
 }

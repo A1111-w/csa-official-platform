@@ -261,7 +261,7 @@ for (const resizing of [false, true]) {
 test('all mobile cover choices work even when the full preview is unavailable', async ({ page }) => {
   await fixtures(page)
   const originals: string[] = []
-  await page.route('**/brand/csa-*.webp', route => {
+  await page.route('**/assets/plates/csa-optical-archive-*.webp', route => {
     originals.push(new URL(route.request().url()).pathname.split('/').pop()!)
     return route.abort()
   })
@@ -280,7 +280,12 @@ test('all mobile cover choices work even when the full preview is unavailable', 
   await panel.scrollIntoViewIfNeeded()
   await expect(panel).toHaveAttribute('data-drawn','optical-archive')
   await expect(panel).toHaveCSS('opacity','1')
-  expect(originals).toEqual([])
+  expect(originals).toHaveLength(2)
+  await expect(panel).toHaveAttribute('data-fallback','cover-swatches/optical-archive')
+  await page.unroute('**/assets/plates/csa-optical-archive-*.webp')
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')))
+  await expect(panel).not.toHaveAttribute('data-fallback',/.+/)
+  await expect(panel).toHaveAttribute('data-drawn','optical-archive')
 })
 
 test('the editor stays usable as the onscreen keyboard reduces the viewport', async ({ page }) => {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { useGardenRain } from './garden-rain'
 import { useGesture, clamp } from './gesture'
 import type { SceneProps } from './index'
 import { useSound, rainBed } from './sound'
@@ -33,18 +34,21 @@ async function toggle() {
     muted.value = true
   } finally { pending.value = false }
 }
-const {grab}=useGesture(props)
+const {grab,cancel}=useGesture(props)
 // The desktop controls cover the western shore. On a phone that water is exposed.
 const eastBank='M260 130Q285 182 345 204T442 259Q435 312 319 360H260Z'
 const westBank='M0 125Q120 112 260 130V360H0Z'
+const {stage,sheet,running,enabled,economical,disturb,cancelAfter}=useGardenRain(props,level,eastBank+westBank)
+const streaks=computed(()=>running.value?5:(economical&&enabled.value?[13,27,49]:[29,73,139])[level.value])
 const ripples=ref<{x:number,y:number,id:number}[]>([])
 let waveId=0
 function splash(event:PointerEvent){
-  const initial=level.value
+  const initial=level.value, startId=waveId, before=ripples.value
   let prev={x:0,y:0}
   function ripple({x,y}:{x:number,y:number}){
     if(Math.hypot(x-prev.x,y-prev.y)<18)return
     prev={x,y}
+    disturb(x,y,waveId+1)
     ripples.value=[...ripples.value.slice(-5),{x,y,id:++waveId}]
   }
   grab(event,{
@@ -55,34 +59,44 @@ function splash(event:PointerEvent){
       level.value=clamp(initial+Math.round((point.x-origin.x)/51),0,2)
     },
     tap:()=>{level.value=(level.value+1)%3},
-    cancel:()=>{level.value=initial},
+    cancel:()=>{level.value=initial;cancelAfter(startId);ripples.value=before;waveId=startId},
   })
 }
 </script>
 
 <template>
-  <svg class="scene-art" viewBox="0 0 720 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <svg ref="stage" class="scene-art" viewBox="0 0 720 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
     <defs>
       <clipPath id="garden-pond"><path :d="eastBank"/><path :d="westBank"/></clipPath>
+      <radialGradient id="garden-light">
+        <stop stop-color="#fffbe3"/><stop offset=".16" stop-color="#fff1b1" stop-opacity=".86"/>
+        <stop offset=".48" stop-color="#ffca71" stop-opacity=".21"/><stop offset="1" stop-color="#ffad5c" stop-opacity="0"/>
+      </radialGradient>
       <linearGradient id="rain-streak" x2="0" y2="1">
         <stop stop-color="#ddffff" stop-opacity="0"/><stop offset="1" stop-color="#ddffff" stop-opacity=".82"/>
       </linearGradient>
     </defs>
     <rect width="720" height="360" :fill="level===0?'#ffdd9a':'#0d2140'" :opacity="[.085,0,.25][level]"/>
-    <g v-for="i in [29,73,139][level]" :key="i" :transform="'translate('+(80+i*137%718)+' 0)'">
+    <foreignObject v-if="active" width="720" height="360" pointer-events="none">
+      <canvas ref="sheet" class="garden-weather" width="1" height="1"/>
+    </foreignObject>
+    <g v-for="i in streaks" :key="i" :transform="'translate('+(80+i*137%718)+' 0)'">
       <path class="rain" :d="'M0-26l-4 '+[10,16,25][level]" stroke="url(#rain-streak)" :stroke-width=".48+i%3*.22"
         :style="{animationDelay:-i*.173+'s',animationDuration:([1.83,1.15,.77][level]+i%4*.09)+'s','--rest-y':(i*47%332+24)+'px'}"/>
     </g>
-    <g v-for="i in 12" :key="'drop'+i" :transform="'translate('+(117+i*59%252)+' '+(153+i*37%149)+')'">
+    <g v-for="i in (running?0:12)" :key="'drop'+i" :transform="'translate('+(117+i*59%252)+' '+(153+i*37%149)+')'">
       <ellipse class="ripple" rx="25" ry="6" stroke="#d2fff5" stroke-width=".88" fill="none"
         :style="{animationDelay:-i*1.63+'s',animationDuration:([4.1,3.2,2.1][level]+i%4*.22)+'s'}"/>
     </g>
-    <g class="twinkle" fill="#ffdf94">
+    <g v-if="running" class="twinkle" fill="url(#garden-light)">
+      <circle cx="474" cy="214" r="9"/><circle cx="446" cy="306" r="10"/><circle cx="525" cy="164" r="10"/>
+    </g>
+    <g v-else class="twinkle" fill="#ffdf94">
       <circle cx="472" cy="215" r="2.6"/><circle cx="446" cy="306" r="3.1"/><circle cx="531" cy="162" r="3.7"/>
     </g>
 
     <g v-if="active">
-      <g clip-path="url(#garden-pond)">
+      <g v-if="!running" clip-path="url(#garden-pond)">
         <g v-for="w in ripples" :key="w.id" :transform="'translate('+w.x+' '+w.y+')'" class="water-mark" :class="{last:w.id===waveId}">
           <g class="water-touch">
             <ellipse v-for="r in [19,33,52]" :key="r" :rx="r" :ry="r*.26" stroke="#d5fbff" stroke-width="1.4" fill="none"/>
@@ -100,7 +114,7 @@ function splash(event:PointerEvent){
   <div v-if="active" class="instruments">
     <p>点或横划水面换雨，点钟楼开关雨声。</p>
     <div class="choices">
-      <button v-for="(item,i) in rain" :key="item" type="button" :aria-pressed="level===i" @click="level=i">{{ item }}</button>
+      <button v-for="(item,i) in rain" :key="item" type="button" :aria-pressed="level===i" @click="cancel();level=i">{{ item }}</button>
     </div>
     <button type="button" class="go" :aria-pressed="on" @click="toggle">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
@@ -113,6 +127,7 @@ function splash(event:PointerEvent){
 </template>
 
 <style scoped>
+.garden-weather { display:block; width:100%; height:100%; pointer-events:none; }
 .west-bank { display:none; }
 @media (height > 510px), (width < 35rem) {
   @container (max-width:49rem) { .west-bank { display:inline; } }

@@ -20,7 +20,7 @@ watch(source, () => { failed.value = false })
   <p v-if="preview && (!source || failed)" class="cover-warning" role="status">
     {{ source ? '图片暂时无法加载，请检查地址或重新上传。' : '这是普通附件，请通过“上传封面”重新选择图片。' }} 公众页面将使用默认封面。
   </p>
-  <PaintedScene v-else-if="background || !source || failed" :name="background || 'compute-bridge'"/>
+  <PaintedScene v-else-if="background || !source || failed" :name="background || 'compute-bridge'" :current="eager"/>
   <img v-else :src="source" :alt="preview ? '比赛封面预览' : ''"
        :loading="eager ? 'eager' : 'lazy'" width="1120" height="747" @error="failed = true" />
 </template>

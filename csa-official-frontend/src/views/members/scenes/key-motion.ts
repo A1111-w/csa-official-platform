@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref, watch, type Ref } from 'vue'
+import { onBeforeUnmount, reactive, watch, type Ref } from 'vue'
 import { keys } from '@/art/keycaps'
 import { loadSurface } from '@/art/surfaces'
 import type { SceneProps } from './index'
@@ -7,10 +7,10 @@ import type { SceneProps } from './index'
 // Neighbours overlap, so the nearer key also occludes the back key in motion.
 const outlines = [
   'M621.5 743Q622 729 660 647Q666 631 676 624L754 568Q770 556 799 562L919 589Q931 591 938 601Q957 628 986.8 688Q991 697 982 703L857 797Q845 808 815 802L637 758Q620 755 621.5 743Z',
-  'M835 610L889 500Q891 494 901 487L955 449Q970 436 993 440L1098 461Q1114 464 1121 476Q1135 498 1158.8 546Q1163 555 1154 562L1056 638Q1045 648 1018 643Z',
+  'M835 607L889 500Q891 494 901 487L955 449Q970 436 993 440L1056 454.6L1098 462.7Q1112 464.3 1119.2 478Q1130 494 1139.7 514Q1152 537 1158.8 546Q1163 555 1154 562L1056 638Q1045 648 1018 643Z',
   'M1044 490L1091 396Q1095 385 1104 375L1156 313Q1168 296 1195 299L1342 324Q1358 326 1364 338L1401.3 406Q1405 414 1399 423L1311 530Q1300 545 1270 540L1060 499Z',
   'M1318.4 289.6Q1318 282 1360 202Q1364 194 1375 187L1408 158Q1420 147 1441 151.2L1533 165.5Q1545 167 1551 183L1577 238Q1581 246 1574 252L1504 319Q1496 328 1474 325L1333 303Q1315 301 1318.4 289.6Z',
-  'M1480 161L1517 84Q1520 76 1526 72L1557 46Q1567 38 1582 41L1655 52Q1669 54 1675 68L1681 80V146L1640 184Q1635 191 1617 188Z',
+  'M1477 163L1517 84Q1520 76 1526 72L1557 46Q1567 38 1582 41L1655 52Q1669 54 1675 68L1681 80V146L1640 184Q1635 191 1617 188L1487 170Q1475 169 1477 163Z',
 ]
 const slots = [
   [611,546,390,273,16],[827,427,345,230,14],[1030,194,394,360,16],
@@ -33,15 +33,22 @@ function separate(master:HTMLCanvasElement,index:number) {
   g.fillStyle='white'
   g.fill(silhouette)
   if(index===2)g.fill(new Path2D(keys[2].crane!))
-  if(index>0){
-    g.globalCompositeOperation='destination-out'
-    g.lineWidth=2.8
+  const matte=g.getImageData(0,0,w,h)
+  const subject=matte.data
+  // Reconstruct the small section of each skirt normally hidden by the
+  // nearer key. Sample along its two foreshortened edges, not across the
+  // printed top. The front cap is composited last at its *current* depth.
+  let blocked:Uint8ClampedArray|undefined
+  if(index===1||index===2||index===4){
+    g.clearRect(x,y,w,h)
+    g.globalCompositeOperation='source-over'
+    g.lineWidth=4
     const front=new Path2D(outlines[index-1])
     g.fill(front)
     g.stroke(front)
+    blocked=g.getImageData(0,0,w,h).data
+    g.putImageData(matte,0,0)
   }
-  const matte=g.getImageData(0,0,w,h)
-  const subject=matte.data
   // Antialias samples extend beyond a mathematical edge. Clear a slightly
   // wider strip than the moving part, especially around the pointed wing.
   g.globalCompositeOperation='source-over'
@@ -56,9 +63,27 @@ function separate(master:HTMLCanvasElement,index:number) {
   // Reveal the desktop behind the edge as the spring goes down. Three
   // switches overlap the adjacent switch. Continue the adjacent bevel at
   // its own slope instead of pulling the neighbouring switch down as well.
-  const neighbour=[850,1060,0,1482,0][index]
-  const baseY=[575,456,0,159,0][index]
-  const slope=[.47,.47,0,.48,0][index]
+  const edgeSlope=index===4?.136:.19
+  const lower=(i:number,j:number)=>index===1?j>598&&i>900:index===2?j>477&&i>1095:index===4?j>169&&i>1516:false
+  function skirtSample(col:number,row:number){
+    const low=lower(col+x,row+y)
+    // Continue the contact-side bevel downwards, and the lower rim to the
+    // left. Look for an unobstructed texel on that same line.
+    for(let step=1;step<100;step++){
+      const cx=col+(low?step:Math.round(step*.461))
+      const cy=row+(low?Math.round(step*edgeSlope):-step)
+      if(cx>=w||cy<0||cy>=h)break
+      const offset=4*(cy*w+cx)
+      if(!blocked![offset+3]){
+        const inset=4+(row+col*3)%3
+        const u=cx+(low?inset:Math.round(.461*inset))
+        const v=cy+(low?Math.round(edgeSlope*inset):-inset)
+        if(u<w&&v>=0&&v<h)return 4*(v*w+u)
+        return offset
+      }
+    }
+    return 4*(row*w+col)
+  }
   for(let col=0;col<w;col++){
     let run=0
     let sample=0
@@ -66,24 +91,24 @@ function separate(master:HTMLCanvasElement,index:number) {
       const i=(row*w+col)*4
       if(!occlusion[i+3]){run=0;continue}
       if(!run){
-        const next=neighbour && x+col>neighbour-(y+row-baseY)*slope-14
-        const lift=next?11:7
-        sample=4*(Math.max(0,row-lift)*w+Math.min(w-1,col+Math.round((next?slope:0)*lift)))
+        sample=4*(Math.max(0,row-7)*w+col)
       }
       if(run<=depth+9){
-        const next=neighbour && x+col>neighbour-(y+row-baseY)*slope-14
-        const offset=next?4*Math.round(run*slope):0
-        let from=sample+offset
+        let from=sample
         const u=x+col,v=y+row
-        // The back key ends at a different angle from the one that is
-        // pressed. Trace its lower rim across the overlap, including the
-        // narrow strip of sky between the blue skirt and its shadow.
-        const adjoining = (index===0 && u>919 && v>610) ||
-          (index===1 && u>1104 && v>485) || (index===3 && u>1520 && v>172)
-        if(adjoining){
-          const runAcross=Math.min(w-col-1,30)
-          const drop=Math.round(runAcross*(index===3?.14:.19))
-          from=4*(Math.min(h-1,row+drop)*w+col+runAcross)
+        // A moving front switch can expose the desktop between two keys.
+        // Clear the old rear silhouette before laying the moving caps down.
+        if(index===0||index===1||index===3){
+          const join=index===0?853:index===1?1062:1483
+          const seam=index===0?576:index===1?456:159
+          if(u>join-3&&v<seam+28)from=4*((seam-y-12)*w+join-x-7)
+          if((index===0&&u>916&&v>600)||(index===1&&u>1098&&v>479)||(index===3&&u>1515&&v>170)){
+            const dx=Math.min(w-col-1,31)
+            from=4*(Math.min(h-1,row+Math.round(dx*(index===3?.14:.19)))*w+col+dx)
+          }
+        }
+        if(index===0&&u>936&&v>620){
+          from=4*((Math.min(674,v+16)-y)*w+Math.min(w-1,col+23))
         }
         if(index===2 && v<354){
           // The bird's beak, neck and tail fold back on themselves. A ray
@@ -98,9 +123,10 @@ function separate(master:HTMLCanvasElement,index:number) {
         for(let k=0;k<3;k++)colors[i+k]=original[from+k]
         colors[i+3]=255
       }
-      subject[i]=original[i]
-      subject[i+1]=original[i+1]
-      subject[i+2]=original[i+2]
+      const from=blocked?.[i+3]&&subject[i+3]?skirtSample(col,row):i
+      subject[i]=original[from]
+      subject[i+1]=original[from+1]
+      subject[i+2]=original[from+2]
       run++
     }
   }
@@ -121,11 +147,16 @@ function separate(master:HTMLCanvasElement,index:number) {
 }
 
 export function useKeyMotion(svg:Ref<SVGSVGElement|undefined>,props:SceneProps) {
-  let surface:HTMLCanvasElement|undefined
   let rest:HTMLCanvasElement|undefined
   let layers:ReturnType<typeof separate>[]=[]
   let frame=0, previous=0, generation=0
-  const down=ref(-1)
+  // Owners are physical keys or pointers. Lifting one must not release a
+  // different finger, even when both are holding the same illustrated key.
+  const held=reactive(new Map<string,number>())
+  function down(i:number){
+    for(const value of held.values())if(value===i)return true
+    return false
+  }
   const position=keys.map(()=>0),velocity=keys.map(()=>0),until=keys.map(()=>0)
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')
   const ink=()=>svg.value?.querySelectorAll<SVGGElement>('.key-ink')
@@ -133,7 +164,7 @@ export function useKeyMotion(svg:Ref<SVGSVGElement|undefined>,props:SceneProps) 
     frame=0
     const stage=svg.value?.closest('.portrait')
     const display=stage?.querySelector<HTMLCanvasElement>('canvas.backdrop')
-    if(!display || !display.dataset.drawn || !surface || !props.active)return
+    if(!display || !display.dataset.drawn || !rest || !props.active)return
     const g=display.getContext('2d')
     if (!g) return
     const quiet=reduced?.matches || stage!.classList.contains('still') || !props.visible
@@ -142,8 +173,11 @@ export function useKeyMotion(svg:Ref<SVGSVGElement|undefined>,props:SceneProps) 
     let running=false
     const marks=ink()
     const steps=Math.max(1,Math.ceil(dt/.009))
+    const dirty=new Path2D()
+    let redraw=false
     for(let i=0;i<layers.length;i++){
-      const goal=quiet?0:down.value===i||now<until[i]?1:0
+      const before=position[i]
+      const goal=quiet?0:down(i)||now<until[i]?1:0
       if(quiet){position[i]=velocity[i]=0}
       // A damped key spring. Hold at the stop until pointer/key release.
       for(let j=0;j<steps;j++){
@@ -155,19 +189,39 @@ export function useKeyMotion(svg:Ref<SVGSVGElement|undefined>,props:SceneProps) 
         velocity[i]=0
       }else running=true
       if(!quiet && now<until[i])running=true
+      if(before!==position[i]){
+        const {x,y,w,h,depth}=layers[i]
+        dirty.rect(x-14,y-14,w+28,h+depth+35)
+        redraw=true
+      }
       marks?.[4-i]?.setAttribute('transform','translate(0 '+position[i]*layers[i].depth+')')
     }
-    g.clearRect(0,0,display.width,display.height)
-    g.drawImage(rest??surface,0,0,display.width,display.height)
-    if(position.some(v=>Math.abs(v)>.0001)){
+    if(redraw&&position.every(value=>value===0)){
+      // A 720-wide compact canvas maps the outlines at a fractional scale.
+      // A single native blit on settling removes any antialiased clip edge.
+      g.clearRect(0,0,display.width,display.height)
+      g.drawImage(rest,0,0,display.width,display.height)
+    }else if(redraw){
       g.save()
       g.scale(display.width/1680,display.height/840)
-      for(let i=4;i>=0;i--){
-        const key=layers[i],distance=position[i]*key.depth
-        if(distance<=.1)continue
+      // Reset just the region travelled since the previous frame. The
+      // ordered redraw also preserves occlusion between two adjacent keys.
+      g.clip(dirty)
+      g.drawImage(rest,0,0,1680,840)
+      const traveling=(i:number)=>i>=0&&position[i]*layers[i].depth>.1
+      for(let i=0;i<layers.length;i++){
+        if(!traveling(i))continue
+        const key=layers[i]
         g.save()
-        if(i>0 && position[i-1]<.01)g.clip(key.front,'evenodd')
+        if(i>0&&!traveling(i-1))g.clip(key.front,'evenodd')
         g.drawImage(key.reveal,key.x,key.y)
+        g.restore()
+      }
+      for(let i=layers.length-1;i>=0;i--){
+        if(!traveling(i)&&!traveling(i-1))continue
+        const key=layers[i],distance=position[i]*key.depth
+        g.save()
+        if(i>0&&!traveling(i-1))g.clip(key.front,'evenodd')
         if(distance>.5){
           g.shadowBlur=6
           g.shadowOffsetY=4
@@ -187,31 +241,56 @@ export function useKeyMotion(svg:Ref<SVGSVGElement|undefined>,props:SceneProps) 
   function clear(){
     if(frame)cancelAnimationFrame(frame)
     previous=frame=0
-    down.value=-1
+    held.clear()
     position.fill(0);velocity.fill(0);until.fill(0)
     const display=svg.value?.closest('.portrait')?.querySelector<HTMLCanvasElement>('canvas.backdrop')
-    if(display && surface)display.getContext('2d')?.drawImage(rest??surface,0,0,display.width,display.height)
+    if(display?.dataset.drawn==='shen-jiahe' && rest){
+      display.getContext('2d')?.drawImage(rest,0,0,display.width,display.height)
+    }
     ink()?.forEach(mark=>mark.removeAttribute('transform'))
   }
-  watch(()=>props.active,async active=>{
-    const turn=++generation
+  watch(()=>props.active,(active,_,cleanup)=>{
+    generation++
     clear()
     layers=[]
-    surface=rest=undefined
-    if(!active)return
-    try {
-      const native=svg.value?.closest('.portrait')?.querySelector<HTMLCanvasElement>('canvas.backdrop')?.dataset.surface
-      const [plane,base]=await Promise.all([loadSurface(material),loadSurface(native || material)])
-      if(turn!==generation)return
-      rest=base
-      surface=plane
-      layers=keys.map((_,i)=>separate(plane,i))
-      schedule()
-    } catch { /* Original hit paths and the accessible buttons remain available. */ }
+    rest=undefined
+    const stage=svg.value?.closest('.portrait')
+    const display=stage?.querySelector<HTMLCanvasElement>('canvas.backdrop')
+    if(!active||!display||!stage)return
+    // Rotation and zoom can switch between compact and full artwork. Save
+    // the decoded edition that was actually drawn, including a fallback.
+    async function align(){
+      if(!display?.dataset.drawn)return
+      const turn=++generation
+      const native=display.dataset.fallback||display.dataset.surface||material
+      try{
+        const base=await loadSurface(native)
+        if(turn!==generation||!props.active)return
+        rest=base
+        const plane=base.width===1680?base:document.createElement('canvas')
+        if(plane!==base){
+          plane.width=1680;plane.height=840
+          const ctx=plane.getContext('2d')!
+          ctx.imageSmoothingQuality='high'
+          ctx.drawImage(base,0,0,1680,840)
+        }
+        layers=keys.map((_,i)=>separate(plane,i))
+        position.fill(0);velocity.fill(0)
+        schedule()
+      }catch{ /* The SVG buttons and audio still work if a plate is missing. */ }
+    }
+    display.addEventListener('surface-ready',align)
+    const motion=new MutationObserver(schedule)
+    motion.observe(stage,{attributes:true,attributeFilter:['class']})
+    cleanup(()=>{
+      motion.disconnect()
+      display.removeEventListener('surface-ready',align)
+    })
+    void align()
   },{immediate:true,flush:'post'})
-  function press(i:number){down.value=i;schedule()}
+  function press(i:number,owner:string){held.set(owner,i);schedule()}
   function pulse(i:number){until[i]=performance.now()+95;schedule()}
-  function release(){down.value=-1;schedule()}
+  function release(owner:string){if(held.delete(owner))schedule()}
   const change=()=>{ if(reduced?.matches)clear() }
   reduced?.addEventListener('change',change)
   window.addEventListener('blur',clear)

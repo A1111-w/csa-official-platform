@@ -20,6 +20,7 @@ const outpost = createOutpost(scene, activeMotion, ()=>{
   flightFlash=elapsed;
   resume();
 });
+const inspection=attachInspector(scene,outpost,activeMotion);
 const greetings = ["击掌成功！", "收到你的信号。", "一起去看看项目？"];
 const camera = { x: 0, y: 0, targetX: 0, targetY: 0 };
 let waveStart = -Infinity;
@@ -327,7 +328,7 @@ function draw(now) {
 
 function animate(now) {
   raf = 0;
-  if (document.hidden || !visible) return;
+  if (document.hidden || !visible || inspection.open) return;
   if (!previous || now - previous >= 1000/60 - 1) draw(now);
   if (activeMotion()) raf = requestAnimationFrame(animate);
 }
@@ -335,7 +336,7 @@ function resume() {
   cancelAnimationFrame(raf);
   previous = 0;
   raf = 0;
-  if (!document.hidden && visible) raf = requestAnimationFrame(animate);
+  if (!document.hidden && visible && !inspection.open) raf = requestAnimationFrame(animate);
 }
 function neutralCamera() {
   lastPointer = null;
@@ -343,6 +344,7 @@ function neutralCamera() {
 }
 function syncMotion() {
   motion.hidden = reduceMotion.matches;
+  inspection.refresh();
   const label = paused ? "播放动画" : "暂停动画";
   motion.title = label;
   motion.setAttribute("aria-label",label);
@@ -355,6 +357,11 @@ function syncMotion() {
   }
   resume();
 }
+inspection.onOpen(()=>{
+  cancelAnimationFrame(raf);
+  raf=0;
+});
+inspection.onClose(resume);
 motion.addEventListener("click", () => { paused = !paused; syncMotion(); });
 
 function burst(x, y, highFive = false) {
@@ -594,7 +601,7 @@ launcher.addEventListener("click", (event) => {
 chatOpeners.forEach((button) => button.addEventListener("click", () => setOpen(true, button)));
 chatClose.addEventListener("click", () => setOpen(false));
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !chat.hidden && !e.isComposing) setOpen(false);
+  if (e.key === "Escape" && !inspection.open && !chat.hidden && !e.isComposing) setOpen(false);
 });
 window.addEventListener("resize", keepPetInView);
 window.visualViewport?.addEventListener("resize", fitChat);

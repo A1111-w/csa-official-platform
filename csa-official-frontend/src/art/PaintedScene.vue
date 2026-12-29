@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
-import { dimensions, hasSurface, loadSurface } from './surfaces'
+import { dimensions, hasSurface, surfaceImage } from './surfaces'
 
 const props = withDefaults(defineProps<{
   name: string
   detail?: boolean
   frame?: [number,number]
   small?: boolean
+  current?: boolean
 }>(), { small:undefined })
 const surface = ref<HTMLCanvasElement>()
 const compact = ref(Boolean(props.small))
@@ -29,29 +30,62 @@ let media: MediaQueryList | undefined
 let serial=0
 let seen=false
 
+// Never leave the previous theme on a canvas which already belongs to
+// the next selection. A compact edition of the requested theme is preferable
+// to a blank area if only its large plate is unavailable.
+function alternatives(name:string) {
+  if (name.startsWith('brand/csa-')) return ['cover-swatches/'+name.slice('brand/csa-'.length)]
+  if (name.startsWith('brand/events/')) return ['brand/csa-compute-bridge','cover-swatches/compute-bridge']
+  if (name.startsWith('member-sky/')) return [name.replace(/-1584$/,'-792')]
+  if (name.startsWith('portraits/')) return [name.replace(/-1680$/,'-720')]
+  if (name==='forge/dragon-swordsman') return ['portraits/dragon-swordsman-720']
+  return []
+}
+
 async function paint() {
   const canvas=surface.value
   if(!seen || !canvas) return
   const id=++serial
+  const target=scene.value, label=props.name
+  const ctx=canvas.getContext('2d')
+  if(!ctx)return
+  if(canvas.dataset.drawn!==label){
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+    delete canvas.dataset.fallback
+  }
+  // Updating intrinsic dimensions clears a canvas even when its label is
+  // unchanged. Do not announce the new resolution before decoding it.
   delete canvas.dataset.drawn
   delete canvas.dataset.missing
-  try {
-    const picture=await loadSurface(scene.value,draft=>{
-      if (serial===id && canvas===surface.value) {
-        canvas.getContext('2d')?.drawImage(draft,0,0,canvas.width,canvas.height)
-      }
-    })
-    if(serial!==id || canvas!==surface.value)return
-    const ctx=canvas.getContext('2d')
-    if (!ctx) return
-    ctx.clearRect(0,0,canvas.width,canvas.height)
-    ctx.drawImage(picture,0,0)
-    canvas.dataset.drawn=props.name
-    canvas.dispatchEvent(new Event('surface-ready'))
-  } catch {
-    if(serial===id && surface.value===canvas)canvas.dataset.missing='true'
+  const box=canvas.getBoundingClientRect()
+  const valid=()=>serial===id&&surface.value===canvas&&target===scene.value&&label===props.name
+  for(const name of new Set([target,...alternatives(target)])){
+    if(!hasSurface(name))continue
+    try {
+      const picture=await surfaceImage(name,box.top>=innerHeight ? 'low' : 'auto')
+      if(!valid())return
+      ctx.clearRect(0,0,canvas.width,canvas.height)
+      ctx.drawImage(picture,0,0,canvas.width,canvas.height)
+      if(name!==target)canvas.dataset.fallback=name
+      else delete canvas.dataset.fallback
+      canvas.dataset.drawn=label
+      canvas.dispatchEvent(new Event('surface-ready'))
+      return
+    } catch {
+      if(!valid())return
+    }
   }
+  if(!valid())return
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  delete canvas.dataset.drawn
+  delete canvas.dataset.fallback
+  canvas.dataset.missing='true'
 }
+function recover(){
+  const data=surface.value?.dataset
+  if(data?.missing||data?.fallback)void paint()
+}
+watch(()=>props.current,active=>{if(active)recover()})
 function measure(){
   const el=surface.value
   const density = window.devicePixelRatio || 1
@@ -63,6 +97,7 @@ function measure(){
 watch(() => props.small, measure)
 watch([scene,()=>props.name],paint,{ flush:'post' })
 onMounted(()=>{
+  window.addEventListener('online',recover)
   const el=surface.value!
   if(el.matches('.profile .backdrop') || el.closest('.scene-plane')) window.addEventListener('resize',measure)
   if(el.closest('.scene-plane')){
@@ -82,6 +117,7 @@ onMounted(()=>{
 })
 onBeforeUnmount(()=>{
   serial++
+  window.removeEventListener('online',recover)
   window.removeEventListener('resize',measure)
   observer?.disconnect()
   media?.removeEventListener?.('change',measure)
@@ -94,4 +130,7 @@ onBeforeUnmount(()=>{
 
 <style>
 .painted-scene { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.painted-scene[data-missing] {
+  background:radial-gradient(ellipse at 75% 35%,#346273,transparent 55%),linear-gradient(135deg,#101e30,#253851);
+}
 </style>

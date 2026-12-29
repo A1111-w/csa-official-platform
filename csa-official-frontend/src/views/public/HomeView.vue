@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/useAuthStore'
 import { publicService, type CarouselItem, type ContributorVo, type ContributionRankItem } from '@/services/public'
 import { competitionService, type ActivityItem } from '@/services/competition'
 import HomeHero from './HomeHero.vue'
+import { useChapterLight } from './home/chapter-light'
 import ActivityCarousel from './home/ActivityCarousel.vue'
 import LeadershipList from './LeadershipList.vue'
 import PublicSpaceBackdrop from './PublicSpaceBackdrop.vue'
@@ -16,6 +17,8 @@ import HomeStarMap from './HomeStarMap.vue'
 import MemberCards from './MemberCards.vue'
 import { publicDirectory, demoRanking, demoShare } from './public-demo'
 
+const content = ref<HTMLElement | null>(null)
+useChapterLight(content)
 const auth = useAuthStore()
 const loading = ref(true)
 const error = ref('')
@@ -78,7 +81,7 @@ onUnmounted(() => { alive = false })
     <HomeHero :signed-in="!!auth.user" />
 
     <PublicSpaceBackdrop class="home-backdrop" />
-    <div class="page home-content">
+    <div ref="content" class="page home-content">
       <HomeStarMap />
 
       <section id="home-activity" class="home-section home-news" aria-labelledby="home-activity-title">
@@ -262,6 +265,45 @@ onUnmounted(() => { alive = false })
   .rank-table { scrollbar-width: thin; }
   .rank-table table { min-width: 16.65rem; }
   .rank-table th, .rank-table td { font-size: .73rem; padding-inline: .19rem; }
+}
+/* The chapter light tracks the heading's own width. All text, data,
+   controls and tab stops keep their native layout throughout the pass. */
+@media (prefers-reduced-motion: no-preference) {
+  .section-heading h2 { position: relative; }
+  .section-heading h2::before, .section-heading h2::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    opacity: var(--light, 0);
+    left: 0;
+    bottom: -.27rem;
+  }
+  .section-heading h2::before {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent) 47%, var(--metal));
+    transform: scaleX(var(--pass, 0));
+    transform-origin: 0 50%;
+  }
+  .section-heading h2::after {
+    width: .82rem;
+    height: .82rem;
+    left: calc(100% * var(--pass, 0));
+    transform: translate(-50%, 46%);
+    background: var(--metal);
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  }
+  .score-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 1;
+    width: calc(100% * var(--fraction));
+    pointer-events: none;
+    background: linear-gradient(95deg, transparent 40%, #fff7c9 50%, transparent 60%) no-repeat;
+    background-size: 260% 100%;
+    background-position: calc(100% - 100% * var(--scan, 0)) 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .section-heading a span { transition: none; }

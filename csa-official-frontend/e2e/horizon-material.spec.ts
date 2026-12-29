@@ -2,11 +2,15 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { fixtures } from './route-fixtures'
 
 async function open(page: Page, route: string, width: number) {
-  const raster: string[] = [], errors: string[] = []
+  const unexpectedArt: string[] = [], errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.route(/\.(?:avif|gif|jpe?g|png|webp)(?:[?#]|$)/i, request => {
-    raster.push(new URL(request.request().url()).pathname)
-    return request.abort()
+  page.on('request', request => {
+    const url = new URL(request.url())
+    const path = url.pathname
+    if (path.includes('/material/') || (/\.(?:avif|gif|jpe?g|png|webp)$/i.test(path) &&
+        !/^\/(?:csa\/)?assets\/plates\/[\w-]+-[a-f0-9]{12}\.webp$/.test(path))) {
+      unexpectedArt.push(path)
+    }
   })
   await fixtures(page)
   await page.route('**/api/sys/user/info', request => request.fulfill({ json: { code: 401 } }))
@@ -15,7 +19,7 @@ async function open(page: Page, route: string, width: number) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(route)
   return () => {
-    expect(raster).toEqual([])
+    expect(unexpectedArt).toEqual([])
     expect(errors).toEqual([])
   }
 }
@@ -121,7 +125,7 @@ for (const [route, name, height] of [
   test(`${route} shows the detailed panorama while motion is reduced`, async ({ page }) => {
     const sequences: string[] = []
     page.on('request', request => {
-      if (/\/material\/archive-(?:impact|reassembly)-/.test(request.url())) sequences.push(request.url())
+      if (/\/assets\/plates\/archive-(?:impact|reassembly)-/.test(request.url())) sequences.push(request.url())
     })
     const check = await open(page, route, 390)
     const panorama = await material(page, name, 1920, height)
@@ -153,7 +157,7 @@ test('expanding the mirror panorama restores the original high-frequency detail'
 
 test('a failed impact layer leaves the restored scene visible and replay can retry', async ({ page }) => {
   let attempts = 0
-  await page.route(/\/material\/archive-reassembly-/, request => {
+  await page.route(/\/assets\/plates\/archive-reassembly-/, request => {
     if (++attempts === 1) return request.abort()
     return request.fallback()
   })

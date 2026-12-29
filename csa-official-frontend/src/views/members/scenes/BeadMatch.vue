@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { clamp, keyboardClick, useGesture } from './gesture'
+import { useBeadMotion } from './bead-motion'
 import type { SceneProps } from './index'
 
 const props=defineProps<SceneProps>()
+const motion=useBeadMotion(props)
+const {stage,handle}=motion
 const rounds = [
   { up:[1,3,6,8,9], down:[2,4,5,7,11], goal:10 },
   { up:[1,2,4,7,13], down:[3,6,8,10,12], goal:15 },
@@ -39,10 +42,13 @@ const hint = computed(() => {
   return closest.i < top ? {row:0,right:false} : {row:1,right:true}
 })
 
+const {grab,cancel}=useGesture(props)
+const direction=(row:number,column:number)=>Math.sign(column-selected.value[row]) || (column<2?1:-1)
 function select(row:number, column:number) {
+  cancel()
+  motion.push(row,column,direction(row,column))
   selected.value[row] = column
 }
-const {grab}=useGesture(props)
 function slide(event:PointerEvent,j:number,i:number) {
   const initial=selected.value[j]
   const origin=event.currentTarget as Element
@@ -51,26 +57,40 @@ function slide(event:PointerEvent,j:number,i:number) {
   const panel=origin.closest('#play-space')?.querySelectorAll('.beads')[j]??rail
   const keys=[...panel.querySelectorAll('button')]
   const buttons=svg ? [] : keys.map(el=>el.getBoundingClientRect())
+  const sign=direction(j,i)
+  let previousX=0, travel=0
   function choose(column:number) {
-    select(j,column)
+    selected.value[j]=column
     if(document.activeElement!==keys[column])keys[column]?.focus({preventScroll:true})
   }
   grab(event,{
     horizontal:true,
-    start:()=>choose(i),
+    start:({x})=>{previousX=x;choose(i);motion.push(j,i,sign,true)},
     move:({x})=>{
-      const distance=svg?(x+110)/55:(x-buttons[0].left-buttons[0].width/2)/(buttons[1].left-buttons[0].left)
-      choose(clamp(Math.round(distance),0,rails.value[j].length-1))
+      const pitch=svg?55:buttons[1].left-buttons[0].left
+      if(!pitch)return
+      const distance=svg?(x+110)/pitch:(x-buttons[0].left-buttons[0].width/2)/pitch
+      const column=clamp(Math.round(distance),0,rails.value[j].length-1)
+      const step=(x-previousX)*55/pitch
+      previousX=x
+      if(step*travel<0)travel=0
+      travel=clamp(travel+step,-21,21)
+      motion.follow(j,column,travel)
+      choose(column)
     },
-    cancel:()=>select(j,initial),
+    release:motion.release,
+    tap:motion.release,
+    cancel:()=>{selected.value[j]=initial; motion.clear()},
   },svg)
 }
-function reset() {
+function reset(crank=false) {
+  cancel()
   selected.value = [0,rails.value[1].length-1]
+  motion.settle(crank)
 }
 function next() {
   index.value = (index.value+1)%rounds.length
-  reset()
+  reset(true)
 }
 function navigate(event:KeyboardEvent, row:number, column:number) {
   if (event.altKey || event.ctrlKey || event.metaKey) return
@@ -92,7 +112,7 @@ function navigate(event:KeyboardEvent, row:number, column:number) {
 </script>
 
 <template>
-  <svg class="scene-art bm-machine" viewBox="0 0 720 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <svg ref="stage" class="scene-art bm-machine" viewBox="0 0 720 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
     <g v-if="active" transform="translate(463 187) skewX(-5) rotate(-2)">
       <defs>
         <linearGradient id="bm-metal" x2="0" y2="1">
@@ -124,16 +144,21 @@ function navigate(event:KeyboardEvent, row:number, column:number) {
         <g v-for="(n,i) in row" :key="i" :transform="'translate('+(i*55-110)+' 0)'"
           class="scene-handle bm-remote" :class="{'bm-selected':selected[j]===i}" @pointerdown="slide($event,j,i)" @mousedown.prevent @click="keyboardClick($event) && select(j,i)">
           <rect x="-27" y="-24" width="54" height="48" fill="transparent"/>
-          <circle cy="2" r="20" fill="#070318" opacity=".85"/>
-          <circle v-if="selected[j]===i" r="22" fill="none" :stroke="solved?'#ffe686':'currentColor'" stroke-width="2"/>
-          <circle r="18.8" :fill="'url(#bm-'+(selected[j]===i?'lit':'bead')+'-'+j+')'" stroke="currentColor" stroke-width=".9"/>
-          <path d="M-13-9Q-9-15-3-15" stroke="#fff" opacity=".57" fill="none" stroke-width="1.8" stroke-linecap="round"/>
-          <text y="6" font-size="17.5" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle"
-            :fill="selected[j]===i?'#190c2a':'#fff'">{{ n }}</text>
-          <path v-if="selected[j]===i" :d="j?'M-8 34H8L0 23Z':'M-8-34H8L0-23Z'" fill="currentColor" stroke="#fff" stroke-width="1.4"/>
+          <g class="bm-roller">
+            <circle cy="2" r="20" fill="#070318" opacity=".85"/>
+            <circle v-if="selected[j]===i" r="22" fill="none" :stroke="solved?'#ffe686':'currentColor'" stroke-width="2"/>
+            <circle r="18.8" :fill="'url(#bm-'+(selected[j]===i?'lit':'bead')+'-'+j+')'" stroke="currentColor" stroke-width=".9"/>
+            <path d="M-13-9Q-9-15-3-15" stroke="#fff" opacity=".57" fill="none" stroke-width="1.8" stroke-linecap="round"/>
+            <text y="6" font-size="17.5" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle"
+              :fill="selected[j]===i?'#190c2a':'#fff'">{{ n }}</text>
+            <path v-if="selected[j]===i" :d="j?'M-8 34H8L0 23Z':'M-8-34H8L0-23Z'" fill="currentColor" stroke="#fff" stroke-width="1.4"/>
+          </g>
         </g>
       </g>
     </g>
+    <foreignObject v-if="active" x="639" y="163.7142857" width="81" height="90" pointer-events="none">
+      <canvas ref="handle" class="bm-grip" width="189" height="210"/>
+    </foreignObject>
     <g v-if="active" class="scene-handle crank" @click="next">
       <path d="M642 148H682L689 207H717V263H640Z" fill="transparent"/>
       <g class="overlight">
@@ -196,7 +221,7 @@ function navigate(event:KeyboardEvent, row:number, column:number) {
         <span>第 {{ index+1 }} / {{ rounds.length }} 盘</span>
         <span aria-hidden="true"><i v-for="(_,i) in rounds" :key="i" :class="{current:i===index}"></i></span>
       </div>
-      <button type="button" class="bm-reset" aria-label="重置本盘" title="重置本盘" @click="reset">
+      <button type="button" class="bm-reset" aria-label="重置本盘" title="重置本盘" @click="reset()">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/>
         </svg>
