@@ -1,21 +1,36 @@
-import { useRouter } from 'vue-router'
+import { type Router, useRouter } from 'vue-router'
 
 function plainClick(event: MouseEvent) {
   return !event.defaultPrevented && event.button === 0 &&
     !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 }
 
-// Keep the original search and list position if this visit started in the gallery.
-// A direct visit and modified clicks still use the anchor's real destination.
+// The gallery stores its own search, focus and scroll in its history entry.
+// A chain of "next résumé" links only needs to carry that entry's position.
+// Keep every intermediate member in history for normal Back/Forward actions.
+function galleryIndex(router: Router) {
+  const { position, back, memberOrigin }=router.options.history.state
+  if (typeof position!=='number' || !Number.isSafeInteger(position) || position<1 || typeof back!=='string') return
+  if (/^\/members\/?(?:[?#]|$)/.test(back)) return position-1
+  if (typeof memberOrigin!=='number' || !Number.isSafeInteger(memberOrigin) ||
+    memberOrigin<0 || memberOrigin>=position-1 || !/^\/members\/(?:[a-z]+(?:-[a-z]+)*|\d+)\/?(?:[?#]|$)/.test(back)) return
+  return memberOrigin
+}
+
+export function useMemberOrigin() {
+  const origin=galleryIndex(useRouter())
+  return origin===undefined ? {} : { memberOrigin:origin }
+}
+
 export function useGalleryReturn() {
   const router = useRouter()
   return (event: MouseEvent) => {
     if (!plainClick(event)) return
-    const back = router.options.history.state.back
-    if (typeof back === 'string' && /^\/members\/?(?:[?#]|$)/.test(back)) {
-      event.preventDefault()
-      router.back()
-    }
+    const origin=galleryIndex(router)
+    const {position}=router.options.history.state
+    if (origin===undefined || typeof position!=='number' || position-origin>=window.history.length) return
+    event.preventDefault()
+    router.go(origin-position)
   }
 }
 

@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import ResumeReading from '@/views/ResumeReading.vue'
 import { landscapes, type Book } from './model'
 import { useWalk } from './useWalk'
+import GuideArt from './GuideArt.vue'
 import Viewfinder from './Viewfinder.vue'
 import { emblems } from './emblems'
 import { WIDTH } from './world'
@@ -11,13 +12,14 @@ import { parkedDistance } from './carriage'
 import '../../public/home/hero-type.css'
 
 defineOptions({ inheritAttrs:false })
-const props = defineProps<{ book: Book, frozen?: boolean }>()
-const emit = defineEmits<{ action: [station: number] }>()
+const props = defineProps<{ book: Book, frozen?: boolean, startSky?: boolean }>()
+const emit = defineEmits<{ action: [station: number], sky: [enabled:boolean] }>()
 const {
   area, pins, canvas, art, paused, muted, reduced, overview, issue, ready, visited, selected,
-  nearby, retry, select, keydown, keyup, hold, step, leap, unhold, release, down, up, move, clear, visit, pin,
-  tourStep, tourText, tour, close, changeLens, openMap, riding, trick, power, cast, changeMode, composing, capture, mapDot, routeMap, mapView, chartDown, chartMove, chartUp, chartKey, explore, found, pointed, seeking, showing,
-} = useWalk(props.book.realm, () => !!props.frozen)
+  plaqueDown, plaqueMove, plaqueEnd, openPlaque, nearby, retry, select, keydown, keyup, hold, step, leap, unhold, release, down, up, move, clear, visit, pin,
+  alternate, creature, changeWeather, tourStep, tourText, tour, close, changeLens, openMap, riding, trick, power, cast, changeMode, composing, capture, mapDot, routeMap, mapView, chartDown, chartMove, chartUp, chartKey, explore, found, pointed, seeking, showing,
+} = useWalk(props.book.realm, () => !!props.frozen, !!props.startSky)
+watch(alternate,on=>emit('sky',on))
 const guide = useId()
 const cover = computed(() => emblems[props.book.realm])
 const path = computed(() => {
@@ -36,9 +38,11 @@ const path = computed(() => {
 const line = computed(() => {
   const world = art.value
   if (!world) return ''
+  if (creature.value && world.companion) return (alternate.value ? '跟' + world.companion.title + '回到原景' : '轻点' + world.companion.title + '，唤来' + world.companion.sky)
   if (pointed.value >= 0) return world.sights[pointed.value].name
   if (found.value === 3) return world.duet
   if (seeking.value >= 0) return world.sights[seeking.value].result
+  if (alternate.value && world.companion) return world.companion.title + '带来了' + world.companion.sky + '。'
   return cover.value.caption
 })
 const theatre = ref<HTMLDialogElement>()
@@ -124,7 +128,7 @@ let tap: { id:number, x:number, y:number, button:HTMLButtonElement } | undefined
 function touchStart(e: TouchEvent) {
   tap = undefined
   const button = e.target instanceof Element
-    ? e.target.closest<HTMLButtonElement>('.j-tour,.j-pin,.j-stop,.j-switch button,.j-toolbar button,.j-leap,.j-ride,.j-trigger,.j-replay,.vf-open,.vf-dialog button') : null
+    ? e.target.closest<HTMLButtonElement>('.j-atmosphere,.j-tour,.j-pin,.j-stop,.j-switch button,.j-toolbar button,.j-leap,.j-ride,.j-trigger,.j-replay,.vf-open,.vf-dialog button') : null
   if (!button || e.touches.length !== 1) return
   const t = e.touches[0]
   tap = { id:t.identifier, x:t.clientX, y:t.clientY, button }
@@ -152,7 +156,7 @@ defineExpose({ visit })
   <section ref="content" class="journey" v-bind="$attrs" data-pointer-effects-ignore :class="{ 'j-expanded':expanded }"
     :data-frame="cover.form" :data-found="found" :data-exploring="seeking" :data-shown="showing"
     @touchstart.passive="touchStart" @touchmove.passive="touchMove" @touchend="touchEnd" @touchcancel="tap = undefined" :data-realm="book.realm" :data-reader="book.type"
-    :data-closeup="close" :data-tour="tourStep" :data-riding="riding" :data-casts="cast" :data-action="trick" :data-selected="selected" :data-motion="!muted" :style="{ '--light': art?.accent, '--j-tint':cover.tint }" :aria-label="book.name + '的 2D 简历'">
+    :data-closeup="close" :data-tour="tourStep" :data-riding="riding" :data-alt="alternate" :data-casts="cast" :data-action="trick" :data-selected="selected" :data-motion="!muted" :style="{ '--light': art?.accent, '--j-tint':cover.tint }" :aria-label="book.name + '的 2D 简历'">
     <div class="j-head">
       <div class="j-title">
         <span class="j-kicker"><i lang="en">2D</i> {{ book.type === 'sample' ? '示例简历' : '场景简历' }}</span>
@@ -206,7 +210,9 @@ defineExpose({ visit })
       <div ref="pins" class="j-pins" v-show="ready && markings && !close">
         <button v-for="(station, i) in book.chapters" :key="i" type="button" tabindex="-1"
           class="j-pin" :style="pin(i)" :aria-label="'探索' + station.label" :aria-pressed="selected === i"
-          :class="{ found: visited & (1 << i), close: nearby === i }" @click="select(i);visit()">
+          :class="{ found: visited & (1 << i), close: nearby === i }"
+          @pointerdown="plaqueDown" @pointermove="plaqueMove" @pointerup="plaqueEnd"
+          @pointercancel="plaqueEnd" @lostpointercapture="plaqueEnd" @click="openPlaque($event,i)">
           <b>{{ i + 1 }}</b><span>{{ station.label }}</span>
         </button>
       </div>
@@ -274,6 +280,13 @@ defineExpose({ visit })
           <kbd aria-hidden="true">{{ i ? 'R' : 'Q' }}</kbd>
           <i v-if="found & (1 << i)" aria-hidden="true">✓</i>
         </button>
+        <button type="button" v-if="art.companion" class="j-atmosphere"
+          aria-keyshortcuts="B" :aria-pressed="alternate" :aria-label="(alternate ? '恢复原景' : art.companion.sky) + ' · ' + art.companion.title"
+          :title="art.companion.title + (alternate ? ' · 恢复原景 (B)' : ' · 切换天色 (B)')" @click="changeWeather">
+          <GuideArt :pet="art.companion" :realm="book.realm" :alternate="alternate" :chapter="selected" mini/>
+          <span>{{ alternate ? '恢复原景' : art.companion.sky }}</span>
+          <kbd aria-hidden="true">B</kbd>
+        </button>
       </div>
       <div class="j-story" role="status" aria-live="polite">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z" stroke-width="1.3" :fill="found===3?'currentColor':'none'"/></svg>
@@ -281,7 +294,7 @@ defineExpose({ visit })
         <span v-if="found!==3" class="j-count" :title="'探索两处，解锁' + art.duet">探索 {{ found ? 1 : 0 }} / 2</span>
         <template v-else>
           <button type="button" class="j-replay" :aria-label="'重现' + art.duet" @click="explore(seeking < 0 ? 0 : seeking)">重现 ↻</button>
-          <Viewfinder :realm="book.realm" :world="art" :capture="capture" :riding="riding" @composing="composing=$event"/>
+          <Viewfinder :realm="book.realm" :world="art" :capture="capture" :riding="riding" :alternate="alternate" :chapter="selected" @composing="composing=$event"/>
         </template>
       </div>
     </div>
@@ -297,20 +310,30 @@ defineExpose({ visit })
       <span v-else-if="issue">点章节查看内容</span>
       <span v-else-if="muted">动态效果已暂停，点击物件或章节可直接阅读。</span>
       <span v-else>
-        <span class="j-wide">← → 移动，V 换乘，C 特写，空格{{ riding && art?.ride ? '使出「' + art.ride.trick + '」' : '跳跃' }}。E {{ hint }}，1–4 切章，Q / R 探索。</span>
+        <span class="j-wide">← → 移动，V 换乘，C 特写，空格{{ riding && art?.ride ? '使出「' + art.ride.trick + '」' : '跳跃' }}。E {{ hint }}，1–4 切章，Q / R 探索，B 换景。</span>
         <span class="j-small">{{ riding && art?.ride ? '点角色使出「' + art.ride.trick + '」' : '点物件读简历，滑动行走。' }}</span>
       </span>
       <span class="j-score" :class="{ complete: count === 4 }" role="status"><i aria-hidden="true">✦</i> {{ count === 4 ? '全部点亮' : '已读 ' + count + ' / 4' }}</span>
     </div>
-    <div class="j-article">
+    <div class="j-article" :data-leaf="selected">
       <div class="j-index">
-        <div class="j-number" aria-hidden="true"><i lang="en">Chapter</i> 0{{ selected + 1 }}</div>
-        <h3 aria-live="polite">{{ chapter.title }}</h3>
+        <GuideArt v-if="art?.companion && !issue" :pet="art.companion" :realm="book.realm"
+          :alternate="alternate" :chapter="selected" :visited="visited"/>
+        <div class="j-caption">
+          <div class="j-number" aria-hidden="true"><i lang="en">Chapter</i> 0{{ selected + 1 }}</div>
+          <h3 aria-live="polite">{{ chapter.title }}</h3>
+        </div>
       </div>
       <div class="j-body">
         <div v-if="chapter.tags?.length" class="j-tags">
           <span v-for="(item, index) in chapter.tags" :key="index">{{ item }}</span>
         </div>
+        <dl v-if="chapter.facts?.length" class="j-facts">
+          <div v-for="[label, value] in chapter.facts" :key="label">
+            <dt>{{ label }}</dt>
+            <dd>{{ value }}</dd>
+          </div>
+        </dl>
         <p v-if="chapter.body" class="j-copy">{{ chapter.body }}</p>
         <ResumeReading v-if="bodyMarkdown" :content="bodyMarkdown" class="j-md"/>
         <template v-if="detail">
@@ -318,7 +341,7 @@ defineExpose({ visit })
             <button type="button" v-for="(entry, n) in chapter.choices" :key="n" :aria-pressed="choice === n" @click="choose(n)">{{ entry.title }}</button>
           </div>
           <strong v-else>{{ detail.title }}</strong>
-          <div aria-live="polite">
+          <div class="j-answer" aria-live="polite">
             <p class="j-copy" v-if="detail.text">{{ detail.text }}</p>
             <RouterLink v-if="detail.local" class="j-out" :to="detail.local">查看{{ detail.title }} →</RouterLink>
             <a v-else-if="detail.url" class="j-out" :href="detail.url" target="_blank" rel="noopener noreferrer nofollow ugc">访问{{ detail.title }} ↗</a>
@@ -333,3 +356,4 @@ defineExpose({ visit })
 </template>
 
 <style scoped src="./journey.css"></style>
+<style scoped src="./journal.css"></style>

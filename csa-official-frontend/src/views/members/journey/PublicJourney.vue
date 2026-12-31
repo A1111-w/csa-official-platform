@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import type { MemberCard, PageContent } from '@/services/member-pages'
 import { memberPath, type EditorialStory } from '../collection'
 import { journeySeat } from '../keepsakes/context'
-import { useGalleryReturn } from '../navigation'
+import { useGalleryReturn, useMemberOrigin } from '../navigation'
 import { publicBook } from './public-book'
 import JourneyScene from './JourneyScene.vue'
 
@@ -18,6 +18,9 @@ const props = defineProps<{
 const emit = defineEmits<{ play: [] }>()
 const model = computed(() => publicBook({ member: props.member, content: props.content || null }, props.story))
 const route = useRoute()
+const glow = ref(route.query.sky === 'glow' && route.query.view === 'journey')
+const origin = useMemberOrigin()
+const query = computed(()=>({view:'journey', sky:glow.value?'glow':undefined}))
 const root = ref<HTMLElement>()
 const dialog = computed(() => root.value?.closest("dialog"))
 const scene = ref<InstanceType<typeof JourneyScene>>()
@@ -64,16 +67,16 @@ defineExpose({ visit })
   <component :is="content?.mode === 'custom' ? 'dialog' : 'div'"
     class="j-public" :aria-label="content?.mode === 'custom' ? '2D 简历' : undefined" data-pointer-effects-ignore>
     <div ref="root" id="journey" :class="{ 'j-inline': !story }">
-      <JourneyScene ref="scene" :book="model" :frozen="frozen" @action="story ? emit('play') : back()">
+      <JourneyScene ref="scene" :book="model" :start-sky="glow" @sky="glow=$event" :frozen="frozen" @action="story ? emit('play') : back()">
         <template #tools><button class="j-back" type="button" @click="back" :aria-label="content?.mode==='custom' ? '关闭' : '回到主页'"><template v-if="content?.mode==='custom'">关闭</template><template v-else><span>回到</span>主页 ↑</template></button></template>
         <template #after="{ station }">
-          <RouterLink v-if="station === 3 && !story && content?.mode && content.mode !== 'template'" class="j-gallery" to="/members" @click.capture="returnToGallery">查看成员主页 →</RouterLink>
+          <RouterLink v-if="station === 3 && !story && content?.mode && content.mode !== 'template'" class="j-gallery" :to="{path:'/members',query}" @click.capture="returnToGallery">查看成员主页 →</RouterLink>
         </template>
       </JourneyScene>
       <nav v-if="story" class="j-nav" aria-label="浏览场景简历">
-        <RouterLink to="/members" @click.capture="returnToGallery">← 返回成员目录</RouterLink>
+        <RouterLink :to="{path:'/members',query}" @click.capture="returnToGallery">← 返回成员目录</RouterLink>
         <div ref="seat" class="studio-audio-seat"/>
-        <RouterLink v-if="next" :to="memberPath(next.id) + '?view=journey'">下一份简历 · {{ next.name }} →</RouterLink>
+        <RouterLink v-if="next" :to="{path:memberPath(next.id),query,state:origin}">下一份简历 · {{ next.name }} →</RouterLink>
       </nav>
     </div>
   </component>

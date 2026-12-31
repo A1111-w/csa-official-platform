@@ -1,5 +1,11 @@
 # CSA Official · Vue 3 版
 
+## v2027.01.01.3 · 旅伴与两种天色
+
+在[成员场景目录](http://103.236.84.90:18080/csa/members?view=journey)点「旅伴天色」，或直接看[另一种天色](http://103.236.84.90:18080/csa/members?view=journey&sky=glow)。每幅全景都按原比例显示。试着从[雪谷](http://103.236.84.90:18080/csa/members/zhou-baichuan?view=journey&sky=glow)看极光，跟[雨蛙](http://103.236.84.90:18080/csa/members/gu-mingche?view=journey&sky=glow)看萤火，或去[霓虹街机城](http://103.236.84.90:18080/csa/members/cheng-siyuan?view=journey&sky=glow)找机械鲸。
+
+轻点旅伴或用画面下方的插画按钮切换。聚焦画面时，键盘 B 也能切换。换章时观察旅伴身上的饰物和阅读区的插画。取景器单独选天色，保存的照片里没有简历内容。[十二景操作说明](docs/scene-rendering.md) · [实现、核验和版本记录](docs/change-records/2027-01-01-guides-worlds.md)
+
 ## v2027.01.01.2 · 乘着飞剑、纸鹤和登月车读简历
 
 打开[场景目录](http://103.236.84.90:18080/csa/members?view=journey)，在[雨夜钟楼](http://103.236.84.90:18080/csa/members/gu-mingche?view=journey)骑车撑伞，去[月面](http://103.236.84.90:18080/csa/members/luo-yuhang?view=journey)展开太阳翼，或在[云端](http://103.236.84.90:18080/csa/members/shen-jiahe?view=journey)拉出一道彩虹。

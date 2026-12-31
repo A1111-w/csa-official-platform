@@ -13,13 +13,18 @@ import { useRoute } from 'vue-router'
 import JourneyPoster from './journey/JourneyPoster.vue'
 import { landscape } from './journey/public-book'
 import { landscapes } from './journey/model'
+import { emblems } from './journey/emblems'
+import '../public/home/hero-type.css'
 
 
 const rows = ref<MemberCard[]>([])
 // Keep only the search and position in this history entry, never copies of member data.
-type GalleryPosition = { journey?: boolean, query:string, pages:number, top:number, width:number, focusIndex:number }
+type GalleryPosition = { journey?: boolean, glow?: boolean, query:string, pages:number, top:number, width:number, focusIndex:number }
 const previous = window.history.state?.memberList as GalleryPosition | undefined
-const journey = ref(previous?.journey ?? useRoute().query.view === 'journey')
+const route=useRoute()
+const journey = ref(previous?.journey ?? route.query.view === 'journey')
+const glow = ref(previous?.glow ?? route.query.sky === 'glow')
+const suffix = computed(()=>journey.value ? '?view=journey'+(glow.value?'&sky=glow':'') : '')
 const search = ref(typeof previous?.query === 'string' ? previous.query : '')
 const field = ref<HTMLInputElement>()
 const postcards = ref<HTMLElement>()
@@ -34,7 +39,7 @@ onBeforeRouteLeave((_to, from) => {
   const focusIndex = postcards.value
     ? Array.from(postcards.value.children).findIndex(card => card.matches(':focus-visible')) : -1
   const memberList: GalleryPosition = {
-    journey:journey.value, query:search.value, pages:page.value, top:window.scrollY, width:window.innerWidth, focusIndex,
+    journey:journey.value, glow:glow.value, query:search.value, pages:page.value, top:window.scrollY, width:window.innerWidth, focusIndex,
   }
   window.history.replaceState({ ...state, memberList }, '')
 })
@@ -115,6 +120,14 @@ function stopRestoring() { restore = undefined }
           2D 简历
         </button>
       </div>
+      <button v-if="journey" type="button" class="atlas-sky" :aria-pressed="glow" @click="glow=!glow"
+        :title="glow ? '恢复所有场景的原景' : '预览旅伴带来的第二种天色'">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path v-if="glow" d="M20.7 14.2a9.4 9.4 0 0 1-11-11 9.3 9.3 0 1 0 11 11Z M17 3v6m-3-3h6"/>
+          <g v-else><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
+        </svg>
+        <span>{{ glow ? '恢复原景' : '旅伴天色' }}</span>
+      </button>
       <div class="find">
         <label>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="6.9"/><path d="m15 15 6 6"/></svg>
@@ -128,24 +141,27 @@ function stopRestoring() { restore = undefined }
         {{ pending ? '正在查找…' : (more || failed ? '已显示 ' : '共 ') + cards.length + ' 位成员' }}
       </span>
     </div>
-    <div v-if="cards.length" ref="postcards" class="postcards">
-      <RouterLink v-for="{member, story, picture, realm} in cards" :key="member.id" :to="memberPath(member.id) + (journey ? '?view=journey' : '')"
+    <div v-if="cards.length" ref="postcards" class="postcards" :class="{ atlas:journey }">
+      <RouterLink v-for="{member, story, picture, realm} in cards" :key="member.id" :to="memberPath(member.id) + suffix"
         :aria-label="'查看' + member.name + (journey ? '的 2D 简历' : '的个人主页')" class="postcard" tabindex="0" :data-portrait="story?.slug"
         :aria-describedby="story ? 'intro-' + story.slug : undefined">
         <div class="horizon">
-          <span v-if="journey" class="record">{{ landscapes[realm] }} · 2D</span>
-          <span class="record" v-else-if="story">
+          <span class="record" v-if="!journey && story">
             <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <path d="M2 7v4m3.5-7v10M9 2v14m3.5-11v8M16 7v4"/>
             </svg>{{ records[story.slug].title }}
           </span>
-          <JourneyPoster v-if="journey" :key="realm" :realm="realm"><PaintedScene small :name="picture"/></JourneyPoster>
+          <JourneyPoster v-if="journey" :key="realm" :realm="realm" :alternate="glow" wide><PaintedScene small :name="picture"/></JourneyPoster>
           <PaintedScene v-else small :name="picture" :class="{founder:member.id===-1}"/>
         </div>
         <div class="identity">
           <div>
             <h2>{{ member.name }}</h2>
             <p class="duty">{{ [member.department, office(member)].filter(Boolean).join(' · ') }}</p>
+          </div>
+          <div v-if="journey" class="atlas-mark">
+            <i lang="en">{{ emblems[realm].title }}</i>
+            <span>{{ landscapes[realm] }}</span>
           </div>
           <span aria-hidden="true" class="arrow">↗</span>
         </div>
@@ -259,3 +275,4 @@ function stopRestoring() { restore = undefined }
   .view-chooser button { padding-inline:.66rem; font-size:.88rem; }
 }
 </style>
+<style scoped src="./journey/atlas.css"></style>

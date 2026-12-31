@@ -11,6 +11,25 @@
 5. 不得记录密码、Token、Cookie 值、邮箱授权码或其他私密环境变量值。
 6. 不删除历史条目；发现旧记录不准确时追加更正说明。
 
+## [v2027.01.01.3] 2027-01-01（北京时间）
+
+### 20270101-guides-worlds | 随行旅伴与两种天色
+
+- 2027-01-01（北京时间），Codex 主代理。对应 [014](specs/014-scene-companions/spec.md) T004–T006。完成十二份简历的旅伴跟随、镜头和触摸命中、天气切换、章节插画、兴趣分栏、独立留影与全景目录。修复从标牌起手的横滑和连续浏览多份简历后的目录恢复。
+- 涉及 `src/views/members/journey/`、`MemberGallery.vue`、`navigation.ts`、`PortraitEffects.vue`、悬浮助手避让布局和浏览器回归。同步两个 README、架构、状态、完成度、[场景操作](docs/scene-rendering.md)、认证、教学和运维说明。没有配置、业务数据、表结构、权限或 API 变化。已上线 `20261231T211218Z-32588e54`。279 项单元测试、389 项整站用例、98 项挂载包检查和 52 项文档核查通过。具体命令、结果、局限和回退见[集成记录](docs/change-records/2027-01-01-guides-worlds.md)。
+
+### 20270101-guides-mountains | 云海月虹、灯河焰火、极光雪星与萤火细雨
+
+- 2027-01-01（北京时间），Codex 协作者 ridge，014 T001。新增 `journey/mountains/` 四套角色和两层光影。定向 lint、类型检查、四位旅伴 2,560 个动作姿势和 48 个站位检查通过。无数据和配置改动。[山水记录](docs/change-records/2027-01-01-guides-mountains.md)。
+
+### 20270101-guides-atelier | 樱花灯海、星夜乐谱、水墨星涟与夜光帆海
+
+- 2027-01-01（北京时间），Codex 协作者 atelier，014 T002。新增 `journey/atelier/` 角色、章节饰物和局部光影。定向 lint、6 项随行测试与 8 组整页操作通过。无数据和配置改动。[创意记录](docs/change-records/2027-01-01-guides-atelier.md)。
+
+### 20270101-guides-foundry | 电波星图、日冕流星、沙海星河与霓虹鲸雨
+
+- 2027-01-01（北京时间），Codex 协作者 foundry，014 T003。新增 `journey/foundry/` 四套角色和天色。定向 lint、640 个姿势、16 站合成与 12 组页面验证通过。无数据和配置改动。[机械与观测记录](docs/change-records/2027-01-01-guides-foundry.md)。
+
 ## [v2027.01.01.2] 2027-01-01（北京时间）
 
 ### 20270101-rides-worlds | 角色换乘、特写和巡游

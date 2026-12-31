@@ -1,3 +1,4 @@
+import { createEscort, type Escort } from './escort'
 import { mark, type TrailMark } from './wake'
 import { parkedDistance, rideMargin } from './carriage'
 import type { Ride } from './transport'
@@ -15,6 +16,7 @@ const direction = (n: number) => n < 0 ? -1 : 1
 const resting = (): SightState => ({ hits: 0, age: Infinity, near: false, hover: false })
 
 export interface Walk extends WorldFrame {
+  guide: Escort
   trail: Trail
   traces: TrailMark[]
   baseWidth: number
@@ -53,6 +55,7 @@ export function startWalk(trail = flat, targets: readonly Sight[] = [], ride?: R
   const x = trail.stops[0] - (ride ? parkedDistance : 115)
   const ground = trail.y(x)
   return {
+    guide:createEscort(),
     takeoff:ground, touchdown:ground, ride, riding:!!ride, equipped:ride ? 1 : 0, action:1, casts:0, travel:0, throttle:0,
     baseWidth:WIDTH, height:HEIGHT, cameraY:0, zoom:1, zoomTarget:1,
     trail, traces:[], targets, sights: [resting(), resting()], discovery: -1, duetAge: Infinity,
@@ -67,6 +70,7 @@ export function startWalk(trail = flat, targets: readonly Sight[] = [], ride?: R
 // The reader remains interactive while the landscape code is loading. Match
 // the latest chapter to the real anchor instead of replaying intermediate clicks.
 export function configure(f: Walk, trail: Trail, targets: readonly Sight[], ride?: Ride) {
+  f.guide.ready = false
   f.ride = ride
   f.riding = !!ride
   f.travel = f.casts = 0
@@ -94,11 +98,19 @@ export function resizeView(f: Walk, width: number, close = false, snap = true) {
 }
 
 function frameLeft(f: Walk) {
-  return clamp(f.centre - f.width / 2, 0, WIDTH - f.width)
+  // Leave space for the companion behind the shoulder as well as the
+  // subject ahead. At the very edge of the trail the landscape wins.
+  const sideRoom=Math.min(f.width*.46,f.riding?173:143)
+  const centre=clamp(f.centre-f.width/2,f.x-f.width+sideRoom,f.x-sideRoom)
+  return clamp(centre,0,WIDTH-f.width)
 }
 // Keep a deployed canopy and the tips of extended wings inside the close-up.
 function headroom(f: Walk) {
-  return 142 + (f.riding ? 37*Math.min(1,1.85*Math.sin(Math.PI*f.action)) : 0)
+  const trick=f.riding ? 37*Math.min(1,1.85*Math.sin(Math.PI*f.action)) : 0
+  // A high-mounted rider needs a little extra headroom on a reversal.
+  // Reserve it before the animal crosses, so the camera never jumps.
+  const room=f.riding ? 186 + (f.ride?.hover || 0) : 171
+  return Math.max(142+trick,room)
 }
 function frameTop(f: Walk) {
   // Tilt the framing up in a climb and lead a jump without losing the landing.
@@ -326,7 +338,7 @@ export function tick(f: Walk, elapsed: number, held: number) {
   }
   const wanted = frameLeft(f)
   f.camera += (wanted - f.camera) * smoothing
-  const margin = Math.min(f.width / 3, 143)
+  const margin = Math.min(f.width * .46, f.riding ? 173 : 143)
   f.camera = clamp(f.camera, Math.max(0, f.x + margin - f.width), Math.min(WIDTH - f.width, f.x - margin))
   if (Math.abs(wanted - f.camera) < .1) f.camera = wanted
   if (f.height < HEIGHT) {

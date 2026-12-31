@@ -7,7 +7,7 @@ const docks = '.desk-dock, .listening-dock, .page-dock, .page-dock[open] .action
 const header = '.site-header, .desk-bar, .desk-compact'
 const dragThreshold = 7
 const controls = [
-  '#main :is(input:not([type=hidden]), textarea, select, button, summary, a, [role=button], .scene-handle, .member-break canvas, .j-area)',
+  '#main :is(input:not([type=hidden]), textarea, select, button, summary, a, [role=button], .scene-handle, .member-break canvas, .j-area, .j-article .guide-art, .j-facts)',
   '.site-footer a, .hero-observe, .story-image, .lab-photo',
   '.member-break .cartridge, .member-break .seal-art',
   '.folio :is(.slogan, .lead, .signature, .nameplate)',

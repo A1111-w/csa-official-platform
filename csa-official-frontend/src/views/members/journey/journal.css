@@ -1,0 +1,121 @@
+/* A small printed portrait ties the scene control to the reading column.
+   Nothing in the text or navigation depends on these drawings loading. */
+.journey .j-atmosphere {
+  min-height:44px; min-width:0; white-space:nowrap; align-items:center; justify-content:center;
+  border:1px solid color-mix(in srgb,var(--j-accent) 40%,var(--j-rule));
+  color:var(--j-ink); font-weight:600; font-size:.91rem; line-height:1.35;
+  padding:0 .7rem 0 .38rem; gap:.34rem; border-radius:.8rem;
+  background:linear-gradient(110deg,color-mix(in srgb,var(--j-accent) 14%,transparent),var(--j-soft));
+}
+.journey .j-atmosphere:is(:hover,:focus-visible,[aria-pressed=true]) {
+  border-color:var(--j-accent);
+  background:color-mix(in srgb,var(--j-accent) 15%,var(--j-bg));
+}
+.journey[data-frame="scroll"] .j-atmosphere { border-radius:.42rem .15rem; }
+.journey[data-frame="stamp"] .j-atmosphere { border-radius:3rem; }
+.journey[data-frame="pulse"] .j-atmosphere { border-radius:.25rem; }
+.j-atmosphere .guide-mini { width:2.32rem; height:auto; display:block; pointer-events:none; }
+.j-atmosphere kbd {
+  color:var(--j-faint); font:500 .81rem/1.35 system-ui,sans-serif; min-width:1.42rem; border-radius:.32rem;
+  padding:.1rem .24rem; border:1px solid var(--j-rule); background:var(--j-bg);
+}
+.journey[data-motion=true] .j-atmosphere .guide-mini { transition:transform .25s ease; }
+.journey[data-motion=true] .j-atmosphere:hover .guide-mini { transform:rotate(-6deg) translateY(-2px); }
+.journey .j-article {
+  position:relative; grid-template-columns:minmax(0,31%) minmax(0,1fr);
+  gap:clamp(1rem,3cqw,3.5rem); padding-block:clamp(1.4rem,2cqw,2.15rem) clamp(1.8rem,3.4cqw,3.75rem);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--j-accent) 3%,transparent),transparent 9rem);
+}
+.j-article::before {
+  content:'';position:absolute; left:0; top:-1px; width:25%; height:2px;
+  background:linear-gradient(90deg,transparent,var(--j-accent),transparent);
+}
+.journey[data-motion=true] .j-article::before { transition:translate .38s ease; }
+.j-article[data-leaf="1"]::before { translate:100% 0; }
+.j-article[data-leaf="2"]::before { translate:200% 0; }
+.j-article[data-leaf="3"]::before { translate:300% 0; }
+.j-article .j-index { display:flex; align-items:center; flex-wrap:nowrap; gap:clamp(.55rem,1cqw,1rem); }
+.j-caption { min-width:0; }
+.j-article .j-number {
+  font:italic 400 clamp(1.42rem,2.15cqw,2rem)/1 var(--j-display);
+  display:flex; gap:.27em; align-items:center; margin:0 0 .48rem; letter-spacing:0;
+}
+.j-article .j-number::after { content:''; width:clamp(1rem,2.95cqw,3.2rem); height:1px; background:currentColor; opacity:.48; }
+.j-article .j-index h3 { text-wrap:pretty; letter-spacing:.03em; font-size:clamp(1.21rem,1.75cqw,1.75rem); }
+.j-article .guide-art { display:block; flex:0 0 auto; width:clamp(73px,8.45cqw,131px); height:auto; }
+.j-article .j-body { max-width:min(54rem,100%); align-self:center; line-break:strict; }
+.j-article .j-copy { text-wrap:pretty; }
+.journey[data-frame="scroll"] .j-article .j-tags span { border-radius:.28rem; border-left:2px solid var(--j-accent); }
+.journey[data-frame="pulse"] .j-article .j-tags span { border-radius:.2rem; border-block-end:1px solid var(--j-rule); }
+.journey[data-frame="stamp"] .j-article .j-tags span { border-radius:99px; }
+.j-article .j-facts {
+  margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:clamp(.9rem,2.8cqw,2.8rem); row-gap:0;
+}
+.j-article .j-facts div {
+  display:flex; gap:.3rem 1.1rem; justify-content:space-between; align-items:baseline; flex-wrap:wrap;
+  padding-block:.66rem; border-top:1px solid var(--j-rule);
+}
+.j-facts dt { font-size:.87rem; color:var(--j-faint); }
+.j-facts dd { margin:0; font-weight:570; font-size:1rem; color:var(--j-ink); }
+.j-article .j-switch { gap:.4rem; margin-bottom:.65rem; }
+.j-article .j-body .j-switch button {
+  text-align:left; text-wrap:pretty; padding:.5rem .85rem; border-radius:.45rem;
+}
+.j-article .j-body .j-switch button[aria-pressed=true] { background:color-mix(in srgb,var(--j-accent) 12%,transparent); }
+.j-article[data-leaf="3"] .j-answer {
+  position:relative; padding-left:1rem; border-inline-start:2px solid var(--j-accent);
+}
+.j-article[data-leaf="3"] .j-answer .j-copy { font-size:clamp(1rem,1.2cqw,1.2rem); }
+.journey[data-frame="scroll"] .j-answer .j-copy { font-family:var(--j-serif); }
+.j-article .j-out { max-width:100%; overflow-wrap:anywhere; }
+@container scenebook (width < 64rem) {
+  .j-article .j-index { align-items:flex-start; flex-direction:column; gap:.27rem; }
+  .j-article .guide-art { margin-left:-.33rem; }
+  .journey .j-atmosphere { font-size:.87rem; }
+  .j-atmosphere kbd { display:none; }
+  .j-atmosphere .guide-mini { width:2rem; }
+  .j-article .j-facts div { gap:.2rem .45rem; }
+}
+@container scenebook (width < 49rem) {
+  .journey .j-article { grid-template-columns:minmax(0,1fr); gap:.68rem; padding-block:1rem 1.55rem; }
+  .j-article .j-index { align-items:center; flex-direction:row; gap:.66rem; }
+  .j-article .guide-art { width:clamp(66px,13cqw,85px); }
+  .j-article .j-number { font-size:1.42rem; margin-bottom:.24rem; }
+  .journey .j-article .j-caption h3 { font-size:1.2rem; }
+  .j-article .j-body { width:100%; }
+  .j-article .j-body .j-switch button { padding:.4rem .62rem; font-size:.89rem; }
+  .j-article .j-tags span { font-size:.89rem; }
+}
+@container scenebook (width < 45rem) {
+  .j-discover .j-triggers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; }
+  .j-discover .j-triggers .j-trigger,.j-discover .j-triggers .j-atmosphere {
+    min-height:44px; font-size:.84rem; padding:.12rem .24rem; gap:.25rem; white-space:normal;
+  }
+  .j-atmosphere .guide-mini { width:1.95rem; }
+}
+@container scenebook (width < 34rem) {
+  .j-article .j-facts div { flex-direction:column; align-items:flex-start; justify-content:flex-start; }
+  .j-article .j-facts dt { font-size:.78rem; }
+  .j-article .j-facts dd { font-size:.93rem; }
+}
+@container scenebook (width < 25rem) {
+  .j-discover .j-triggers .j-trigger,.j-discover .j-triggers .j-atmosphere {
+    font-size:.8rem; padding-inline:.12rem; letter-spacing:0; gap:.13rem;
+  }
+  .j-atmosphere .guide-mini { width:1.62rem; }
+  .j-triggers .j-trigger svg { width:1rem; }
+}
+@container scenebook (width < 20rem) {
+  .j-discover .j-triggers { gap:.24rem; }
+  .j-triggers .j-trigger svg { display:none; }
+  .j-discover .j-triggers .j-atmosphere { font-size:.76rem; }
+  .j-article .guide-art { width:59px; }
+}
+@container scenebook (width < 18rem) {
+  .j-atmosphere .guide-mini { display:none; }
+  .j-article .j-index { flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey .j-atmosphere .guide-mini,.journey .j-article::before { transition:none; }
+}

@@ -12,6 +12,7 @@ export interface Chapter {
   title: string
   body?: string
   tags?: readonly string[]
+  facts?: readonly [string,string][]
   choices?: Choice[]
   markdown?: string
   action?: string

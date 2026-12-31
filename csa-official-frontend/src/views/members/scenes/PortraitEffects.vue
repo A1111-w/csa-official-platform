@@ -107,7 +107,7 @@ async function click(event:MouseEvent) {
   const control = event.target.closest('button:not(:disabled),.bm-remote,input[type=range]:not(:disabled)')
   // Keep taps visible on chapters and scenery. The camera, tour and movement
   // controls already give immediate feedback and need to stay unobscured.
-  if (!control || control.closest('.journey[data-motion="false"],.j-toolbar,.j-pad,.j-note,.vf-dialog')) return
+  if (!control || control.closest('.journey[data-motion="false"],.j-toolbar,.j-pad,.j-note,.j-atmosphere,.vf-dialog')) return
   const member = profile(control)
   if (!member) return
   const {page,slug} = member

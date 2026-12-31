@@ -1,5 +1,14 @@
 # 本地启动和联调手册
 
+## 014 旅伴和天色
+
+在前端目录运行 `npx vitest run src/views/members/journey` 与 `npx playwright test e2e/companion.spec.ts e2e/rides.spec.ts e2e/living-worlds.spec.ts e2e/resume-worlds.spec.ts --project=chromium --workers=1`。
+
+- 打开 `/members?view=journey` 和 `/members?view=journey&sky=glow`，核对两种初始状态。首次进入只加载可见卡片，换色后滚动到后面的成员，验证卡片使用最新选择。
+- 在 320、390、768 和 1440 像素试验筛选、进入成员页、连续访问、浏览器前进后退、返回目录和无来源直达链接。技能、作品、问答与原资料逐一核对。
+- 在慢动作与静态状态检查标牌轻点、从标牌开始横滑、垂直滚动、角色和旅伴分别命中。悬浮助手按页面停止滚动后的实际位置验收。
+- 审核与未保存草稿必须在模拟或隔离环境验证。检查资料切换、B 键、取景器、Enter 和 Ctrl / ⌘ + S，没有额外保存或审批。
+
 ## 013 载具、特写与巡游
 
 进入 `csa-official-frontend` 后运行 `npx vitest run src/views/members/journey`，再运行 `npx playwright test e2e/rides.spec.ts e2e/living-worlds.spec.ts e2e/resume-worlds.spec.ts --project=chromium --workers=1`。先验证正常动效，再打开系统减少动态效果。对照[场景表](scene-rendering.md)测试坡道、招式、静态姿势和全景取景器。

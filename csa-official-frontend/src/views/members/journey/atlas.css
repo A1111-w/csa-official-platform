@@ -1,0 +1,54 @@
+.gallery .atlas-sky {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px; gap:.5rem;
+  background:var(--surface); color:var(--text); font:600 .92rem/1.4 system-ui,sans-serif;
+  padding:.45rem 1rem; border:1px solid var(--border); border-radius:2rem; cursor:pointer;
+}
+.gallery .atlas-sky svg { width:1.27rem; height:1.27rem; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; }
+.gallery .atlas-sky:is(:hover,[aria-pressed=true]) { color:var(--accent); background:var(--soft); border-color:currentColor; }
+.postcards.atlas { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.atlas .postcard { border-radius:.92rem; }
+.atlas .horizon { aspect-ratio:3.75/1; background:var(--soft); }
+.atlas .postcard .horizon canvas { object-fit:contain; transform:none; }
+.atlas .identity { gap:.92rem; align-items:center; }
+.atlas .identity > div { min-width:0; }
+.atlas .identity .atlas-mark {
+  margin-left:auto; display:flex; flex-direction:column; align-items:flex-end;
+  min-width:fit-content; font-size:.78rem; letter-spacing:.1em; color:var(--muted);
+}
+.atlas-mark i {
+  font:italic 400 clamp(1.25rem,2vw,1.72rem)/1.15 "Instrument Serif", Georgia, serif;
+  letter-spacing:normal; color:var(--pen,var(--accent));
+}
+.atlas .postcard .invitation { color:var(--pen,var(--accent)); }
+.atlas .postcard .interests { margin-top:.65rem; }
+.atlas .postcard:has(.kind) .identity { padding-top:1rem; }
+.atlas .postcard .kind { top:auto; bottom:1.08rem; right:3.3rem; }
+@media (max-width:970px) {
+  .gallery .tools:has(.atlas-sky) { gap:.54rem; }
+  .gallery .tools:has(.atlas-sky) .find { order:1; width:100%; }
+  .gallery .tools:has(.atlas-sky) .total { margin-left:auto; }
+  .atlas .identity .arrow { display:none; }
+}
+@media (max-width:810px) {
+  .postcards.atlas { grid-template-columns:minmax(0,1fr); }
+  .atlas-mark i { font-size:clamp(1.28rem,5vw,1.72rem); }
+  .atlas .identity .arrow { display:grid; }
+}
+@media (max-width:520px) {
+  .gallery .tools:has(.atlas-sky) { gap:.55rem .28rem; }
+  .gallery .tools:has(.atlas-sky) .find { order:2; }
+  .gallery .tools:has(.atlas-sky) .view-chooser button { padding-inline:.6rem; }
+  .gallery .atlas-sky { font-size:.82rem; padding:.4rem .7rem; gap:.3rem; margin-left:auto; }
+  .gallery .atlas-sky svg { width:1rem; }
+  .gallery .tools:has(.atlas-sky) .total { order:3; }
+  .atlas .identity { gap:.25rem; }
+  .atlas .identity .atlas-mark { font-size:.74rem; }
+  .atlas .identity .arrow { display:none; }
+}
+@media(max-width:355px) {
+  .gallery .tools:has(.atlas-sky) .view-chooser button { padding-inline:.49rem; font-size:.8rem; }
+  .gallery .atlas-sky { padding-inline:.52rem; }
+  .atlas .identity { flex-wrap:wrap; }
+  .atlas .identity .atlas-mark { align-items:flex-start; margin-left:0; }
+  .atlas .identity .atlas-mark i { font-size:1.16rem; }
+}

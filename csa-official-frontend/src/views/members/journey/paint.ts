@@ -1,3 +1,4 @@
+import { crossesAbove, drawEscort, follow, skyFrame } from './escort'
 import { trace } from './wake'
 import { HEIGHT, WIDTH, type Pen, type Realm, type World } from './world'
 import { traveller } from './traveller'
@@ -180,14 +181,19 @@ export function renderer(canvas: HTMLCanvasElement, realm: Realm, world: World) 
       fn(ctx, f)
       ctx.restore()
     }
+    const animal=world.companion
+    if (animal && !f.guide.ready) follow(f,animal,0)
+    const skyView=animal && f.guide.blend>0 ? skyFrame(f) : undefined
     const mid = (WIDTH - f.width) / 2
     const sy = ctx.canvas.height / f.height
     ctx.setTransform(ctx.canvas.width / f.width, 0, 0, sy, 0, -f.cameraY * sy)
     layer(sky, f.camera * .32 + mid * .68)
     layer(scenery, f.camera * .63 + mid * .37)
+    if (skyView && animal) dynamic(pen=>animal.skyLight(pen,skyView))
     dynamic(world.air)
     layer(deck, f.camera)
     dynamic(world.animate)
+    if (skyView && animal) dynamic(pen=>animal.radiance(pen,skyView))
     ctx.save()
     ctx.translate(-f.camera, 0)
     if (mode === 'live') {
@@ -195,7 +201,12 @@ export function renderer(canvas: HTMLCanvasElement, realm: Realm, world: World) 
       trace(ctx, f, realm)
       signals(ctx, f, world.accent)
     }
-    if (mode !== 'scenery') traveller(ctx, f, realm)
+    if (mode !== 'scenery') {
+      const overhead=animal && crossesAbove(f)
+      if (animal && !overhead) drawEscort(ctx, f, animal, world.accent)
+      traveller(ctx, f, realm)
+      if (overhead) drawEscort(ctx, f, animal, world.accent)
+    }
     if (mode === 'live') wake(ctx, f, world.accent)
     ctx.restore()
     dynamic(world.foreground)

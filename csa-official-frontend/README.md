@@ -1,5 +1,11 @@
 # CSA Vue 3 前端
 
+## 014 随行旅伴和天色
+
+十二景各自有一种随行动物或机械旅伴。点旅伴、景物栏的插画按钮，或聚焦画面后按 B 即可切换天色。每种天色有远景与近景两个绘制层。点击章节可查看对应插画与已读标记。留影窗口可以单独选天色，隐藏旅人时也隐藏随行旅伴。
+
+`src/views/members/journey/companion.ts` 描述绘制输入，`escort.ts` 处理随行、指针、动作和机位，`bookplate.ts` 负责阅读区插画。各分组的 `companions.ts` 接入四景。修改后运行 `npx vitest run src/views/members/journey` 与 `npx playwright test e2e/companion.spec.ts e2e/rides.spec.ts e2e/living-worlds.spec.ts e2e/resume-worlds.spec.ts --project=chromium --workers=1`。核对人物、机关和旅伴的点击区域以及阅读、取景和草稿的隔离。详见[场景说明](../docs/scene-rendering.md)。
+
 ## 013 十二种出行方式
 
 每份场景简历默认搭乘该景的载具。点击角色或闪电键体验招式，点载具名称切换步行。特写跟随人物，切到全景可见完整地形。点巡游会依次经过四站和两处机关，手动移动即可接管，不替读者切换正文或增加已读数。取景器可单独选择骑乘、步行和无人风景。

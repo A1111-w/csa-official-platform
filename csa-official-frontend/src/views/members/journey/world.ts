@@ -1,3 +1,4 @@
+import type { Companion } from './companion'
 import type { Ride } from './transport'
 import type { Trail } from './trail'
 import type { EditorialSlug } from '../collection'
@@ -40,6 +41,7 @@ export interface WorldFrame {
   reduced: boolean
 }
 export interface World {
+  companion?: Companion
   ride?: Ride
   trail:Trail
   sights:readonly [Sight, Sight]

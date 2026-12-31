@@ -1,3 +1,4 @@
+import { atCompanion, changeSky, follow } from './escort'
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { configure, discover, headTo, jump, objectAt, resizeView, selectStop, sightAt, startWalk, still, switchRide, tick } from './motion'
 import { HEIGHT, STOPS, WIDTH, type Realm, type World } from './world'
@@ -7,7 +8,7 @@ import { bodyAt } from './carriage'
 
 // A JourneyScene is keyed by résumé and landscape, so it owns the entire clock,
 // canvas, controls and reading progress. No cross-route listeners or save data.
-export function useWalk(realm: Realm, frozen: () => boolean) {
+export function useWalk(realm: Realm, frozen: () => boolean, startSky=false) {
   const canvas = ref<HTMLCanvasElement>()
   const area = ref<HTMLDivElement>()
   const pins = ref<HTMLDivElement>()
@@ -20,6 +21,8 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
   const close = ref(false)
   const composing = ref(false)
   const muted = computed(() => reduced.value || paused.value || frozen())
+  const alternate = ref(startSky)
+  const creature = ref(false)
   const tourStep = ref(-1)
   const tourText = ref('')
   let trip: Excursion | undefined
@@ -38,6 +41,7 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
   const mapView = ref<SVGRectElement>()
   const showing = ref(true)
   const f = startWalk()
+  if(startSky) changeSky(f,true)
   const media = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
   let paint: ReturnType<typeof renderer> | undefined
   let observer: IntersectionObserver | undefined
@@ -53,6 +57,8 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
   let pad: { dir: number, at: number, id: number } | undefined
   let drag: { x: number, y: number, from: number, id: number, moved: boolean } | undefined
   let chartPointer: number | undefined
+  let plaque: { id:number, x:number, y:number, from:number } | undefined
+  let swiped=false
   let oldCamera = -1
   let oldWidth = -1
   let actorX = -1
@@ -99,6 +105,15 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
       mapDot.value.setAttribute('cy', String(f.ground - 302))
       routeMap.value?.setAttribute('aria-valuenow', String(Math.round(100 * f.x / WIDTH)))
       actorX = f.x
+    }
+    creature.value = f.guide.hover
+    if (art.value?.companion) {
+      const gx = String(Math.round(f.guide.x))
+      const gy = String(Math.round(f.guide.y))
+      if (wrapper.dataset.guideX !== gx) wrapper.dataset.guideX = gx
+      if (wrapper.dataset.guideY !== gy) wrapper.dataset.guideY = gy
+      const sky = String(Math.round(100*f.guide.blend))
+      if (wrapper.dataset.sky !== sky) wrapper.dataset.sky = sky
     }
     const zoom = f.zoom.toFixed(2)
     if (wrapper.dataset.zoom !== zoom) wrapper.dataset.zoom = zoom
@@ -159,6 +174,7 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
         found.value = (f.sights[0].hits ? 1 : 0) | (f.sights[1].hits ? 2 : 0)
       }
     }
+    if (art.value?.companion) follow(f,art.value.companion,dt)
     last = time
     try { frame() } catch { failed(); return }
     if (!f.reduced) request()
@@ -207,6 +223,7 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
   function release() {
     left = right = false
     pad = drag = undefined
+    plaque = undefined
     chartPointer = undefined
     f.pointer = null
     if (canvas.value) canvas.value.style.cursor = ''
@@ -234,7 +251,20 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
     paint.capture(ctx,frame,visitor)
     return true
   }
-  watch(overview, size, { flush: 'post' })
+  watch(overview, () => {
+    // This is an explicit mode change, outside a ResizeObserver callback.
+    // Commit the camera, backing buffer and plaque coordinates together in
+    // Vue's post-render flush. A quick click (also while paused) can arrive
+    // before the next animation frame and must already use the new lens.
+    pendingSize = true
+    if (!paint || !visible || disposed || document.hidden || composing.value) return
+    fitCanvas()
+    if (!pendingSize) {
+      if (art.value?.companion) follow(f,art.value.companion,0)
+      try { frame() } catch { failed(); return }
+    }
+    request()
+  }, { flush: 'post' })
   onMounted(() => {
     motionChange()
     media?.addEventListener('change', motionChange)
@@ -285,6 +315,12 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
     seeking.value = i
     request()
   }
+  function changeWeather() {
+    if (issue.value || !art.value?.companion) return
+    alternate.value = !alternate.value
+    changeSky(f,alternate.value)
+    request()
+  }
   function changeLens() {
     close.value = !close.value
     if (overview.value) overview.value = false
@@ -323,6 +359,8 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
       else if (!e.repeat) step(1)
     } else if (k === 't') {
       if (!e.repeat) tour()
+    } else if (k === 'b') {
+      if (!e.repeat) changeWeather()
     } else if (k === 'c') {
       if (!e.repeat) changeLens()
     } else if (k === 'v') {
@@ -373,6 +411,38 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
     const rect = canvas.value!.getBoundingClientRect()
     return { x: (e.clientX - rect.left) / rect.width * f.width + f.camera, y: (e.clientY - rect.top) / rect.height * f.height + f.cameraY }
   }
+  // Plaques keep their native button taps and keyboard clicks. Once a
+  // horizontal drag starts, hand the *same* pointer to the moving canvas,
+  // so hiding or moving the plaque cannot interrupt the rest of the swipe.
+  function plaqueDown(e:PointerEvent) {
+    if(!ready.value || !e.isPrimary || e.button!==0) return
+    const button=e.currentTarget as HTMLButtonElement
+    button.focus({preventScroll:true})
+    button.setPointerCapture(e.pointerId)
+    swiped=false
+    plaque={id:e.pointerId,x:e.clientX,y:e.clientY,from:f.x}
+  }
+  function plaqueMove(e:PointerEvent) {
+    const start=plaque
+    if(!start || !canvas.value || start.id!==e.pointerId) return
+    const dx=Math.abs(start.x-e.clientX)
+    if(dx<=10 || dx<Math.abs(start.y-e.clientY)) return
+    endTour()
+    swiped=true
+    plaque=undefined
+    canvas.value.setPointerCapture(e.pointerId)
+    area.value?.focus({preventScroll:true})
+    drag={...start,moved:true}
+    move(e)
+  }
+  function plaqueEnd(e:PointerEvent) {
+    if(plaque?.id===e.pointerId) plaque=undefined
+  }
+  function openPlaque(e:MouseEvent,i:number) {
+    if(swiped && e.detail>0) return
+    select(i)
+    visit()
+  }
   function down(e: PointerEvent) {
     if (!e.isPrimary || e.button !== 0 || !ready.value || !canvas.value) return
     endTour()
@@ -389,7 +459,7 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
       drag.moved = true
       headTo(f, drag.from + dx / canvas.value.clientWidth * f.width)
     }
-    const hit = objectAt(p.x, p.y, art.value.labels, f.trail) >= 0 || sightAt(f, p.x, p.y) >= 0 || onActor(p)
+    const hit = objectAt(p.x, p.y, art.value.labels, f.trail) >= 0 || sightAt(f, p.x, p.y) >= 0 || onActor(p) || atCompanion(f,p.x,p.y)
     canvas.value.style.cursor = drag?.moved ? 'grabbing' : hit ? 'pointer' : 'grab'
     request()
   }
@@ -441,7 +511,13 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
     if (!click) return
     const target = objectAt(p.x, p.y, art.value.labels, f.trail)
     const extra = sightAt(f, p.x, p.y)
-    if (onActor(p) && !f.reduced && extra < 0) leap()
+    // The two characters share a viewport. Give the visible traveller and
+    // the middle of a device priority while the companion is crossing over.
+    const buddy=atCompanion(f,p.x,p.y)
+    const overActor=onActor(p)
+    const nearDevice=extra>=0 && Math.hypot(f.targets[extra].x-p.x,f.targets[extra].y-p.y)<26
+    if (buddy && !overActor && !nearDevice) changeWeather()
+    else if (overActor && !f.reduced && extra < 0) leap()
     else if (extra >= 0) explore(extra)
     else if (target >= 0) select(target)
     else { headTo(f, p.x); request() }
@@ -456,8 +532,8 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
   }
   return {
     area, pins, canvas, art, paused, muted, reduced, overview, issue, ready, visited, selected, nearby, retry,
-    tourStep, tourText, tour, close, changeLens, openMap, riding, trick, power, cast, changeMode, composing, capture, mapDot, mapView, routeMap, chartDown, chartMove, chartUp, chartKey, explore, found, pointed, seeking, showing,
-    select, keydown, keyup, hold, step, leap, unhold, release, down, up, move, clear, visit,
+    alternate, creature, changeWeather, tourStep, tourText, tour, close, changeLens, openMap, riding, trick, power, cast, changeMode, composing, capture, mapDot, mapView, routeMap, chartDown, chartMove, chartUp, chartKey, explore, found, pointed, seeking, showing,
+    plaqueDown, plaqueMove, plaqueEnd, openPlaque, select, keydown, keyup, hold, step, leap, unhold, release, down, up, move, clear, visit,
     pin: (i: number) => {
       const world = art.value
       const point = (world?.trail?.stops ?? STOPS)[i]

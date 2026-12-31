@@ -9,6 +9,8 @@ const props = defineProps<{
   realm: Realm
   world: World
   riding: boolean
+  alternate: boolean
+  chapter: number
   capture: (pen: Pen, frame: Walk, visitor: boolean) => boolean
 }>()
 const emit = defineEmits<{ composing: [opened: boolean] }>()
@@ -27,7 +29,14 @@ const ready = ref(false)
 const outcome = ref('')
 const closeup = ref(false)
 const position = ref<number>()
-const current = computed(() => pose(props.realm, props.world, cursor.value, position.value,mounted.value))
+const otherSky = ref(props.alternate)
+const current = computed(() => {
+  const snapshot=pose(props.realm, props.world, cursor.value, position.value,mounted.value)
+  snapshot.station = props.chapter
+  snapshot.guide.active = otherSky.value
+  snapshot.guide.blend = Number(otherSky.value)
+  return snapshot
+})
 let pen: Pen | null = null
 let active = false
 let raf = 0
@@ -116,6 +125,7 @@ async function open() {
   shutter.value?.focus({preventScroll:true})
   active = true
   mounted.value = props.riding
+  otherSky.value = props.alternate
   emit('composing',true)
   document.addEventListener('visibilitychange',visibility)
   await nextTick()
@@ -217,6 +227,8 @@ onBeforeUnmount(() => {
           <button type="button" @click="seek(choice)">精选瞬间</button>
           <button type="button" :aria-pressed="closeup" @click="zoom">{{ closeup ? '返回全景' : '放大细节' }}</button>
           <button v-if="world.ride" type="button" :aria-pressed="mounted && visitor" @click="mounted = !mounted; visitor=true; draw()">{{ mounted ? '改为步行' : '搭乘' + world.ride.title }}</button>
+          <button v-if="world.companion" type="button" class="vf-weather" :aria-pressed="otherSky"
+            @click="otherSky = !otherSky; draw()">{{ otherSky ? '恢复原景' : world.companion.sky }}</button>
           <button type="button" :aria-pressed="visitor" @click="visitor = !visitor; draw()">{{ visitor ? '隐藏旅人' : '显示旅人' }}</button>
         </div>
         <button type="button" class="vf-save" aria-keyshortcuts="Control+s Meta+s" title="保存全景图 (Ctrl / ⌘ + S)" :disabled="saving || !ready" @click="save">
@@ -282,6 +294,7 @@ dialog.vf-dialog {
   .vf-note { font-size:.79rem; }
   .vf-features { gap:.25rem; width:100%; }
   .vf-dialog .vf-features { display:grid; grid-template-columns:1fr 1fr; }
+  .vf-dialog .vf-features button.vf-weather { grid-column:1 / -1; order:5; }
   .vf-dialog .vf-features button { flex:1; padding-inline:.3rem; font-size:.82rem; }
   .vf-timer { font-size:.75rem; }
   .vf-dialog .vf-save { width:100%; }

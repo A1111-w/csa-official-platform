@@ -47,8 +47,9 @@ export function publicBook({ member, content }: MemberPage, story?: EditorialSto
     },
     {
       label: '技能', title: '兴趣与技术', tags: skills,
-      body: record ? ['主攻方向  ' + record.field, '常用语言  ' + record.language,
-        '课余爱好  ' + record.pastime, '感兴趣的赛事  ' + record.event].join('\n') : skills.length ? '' : '暂未填写兴趣与技术。',
+      facts: record ? [['主攻方向', record.field], ['常用语言', record.language],
+        ['课余爱好', record.pastime], ['感兴趣的赛事', record.event]] : undefined,
+      body: record || skills.length ? undefined : '暂未填写兴趣与技术。',
     },
     { label: '作品', title: '作品与笔记', choices: projects, body: projects.length ? undefined : '暂未公开作品或笔记。' },
     story ? {
