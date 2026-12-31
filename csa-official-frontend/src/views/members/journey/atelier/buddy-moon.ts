@@ -65,8 +65,9 @@ function moonRabbit(g: Pen, f: CompanionFrame) {
   ear(g, f, false, t)
   // Far shoe and front haunch unfold into separate triangular planes.
   place(g, 9 + gait * 3.4, 18 - joy * 3, () => {
-    poly(g, [-6, -2, 6, 1, 12, 8, -4, 8], '#f4a064', ink, 1.6)
-    poly(g, [-5, -1, 10, 7, -4, 7], cream)
+    const reach=f.frontToe ?? 0
+    poly(g, [-6, -2, 6, 1, 12, 8+reach, -4, 8], '#f4a064', ink, 1.6)
+    poly(g, [-5, -1, 10, 7+reach*.84, -4, 7], cream)
   }, 1, .15 * gait)
   const edge = cool ? '#7396c8' : '#dd7d51'
   poly(g, [-22, 20, -26, 9, -20, -2, -5, -10, 12, -4, 17, 13, 8, 22, -12, 24],
@@ -78,7 +79,8 @@ function moonRabbit(g: Pen, f: CompanionFrame) {
     poly(g, [-13, 1, -11, -8, -3, -12, 3, -10, 6, 1, -3, 10, -11, 7],
       down(g, -11, 9, rice, '#fac48b'), ink, 1.5)
     poly(g, [-13, 1, 3, -10, -5, 8], '#ffe1a5')
-    poly(g, [-11, 6, 9, 5, 16, 10, 12, 12, -6, 11], rice, ink, 1.53)
+    const reach=f.rearToe ?? 0
+    poly(g, [-11, 6, 9, 5, 16, 10, 12, 12, -6, 11+reach], rice, ink, 1.53)
     line(g, -10, 4, 3, -9, '#fffaf2')
     line(g, 9, 6, 5, 11, shade)
   }, 1, -.1 * gait - joy * .29)
@@ -199,6 +201,6 @@ function riverInk(g: Pen, f: SkyFrame) {
 }
 
 export const moon: Companion = {
-  title: '折纸月兔', sky: '水墨星涟', motion: 'hop',
+  title: '折纸月兔', sky: '水墨星涟', motion: 'hop', perch:'paper',
   draw: moonRabbit, skyLight: moonlight, radiance: riverInk,
 }

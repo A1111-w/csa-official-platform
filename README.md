@@ -1,5 +1,11 @@
 # CSA Official · Vue 3 版
 
+## v2027.01.01.4 · 旅伴沿坡落脚
+
+在[晴雪营地](http://103.236.84.90:18080/csa/members/zhou-baichuan?view=journey&sky=glow)或[雨夜钟楼](http://103.236.84.90:18080/csa/members/gu-mingche?view=journey&sky=glow)打开「特写」。沿路移动时，看雪狐和雨蛙如何顺着坡面落脚。靠近边缘或越过人物时，五种旅伴各有自己的承托物。
+
+[落脚和悬空的对照方法](docs/scene-rendering.md) · [本次调整与复核记录](docs/change-records/2027-01-01-companion-footing.md)
+
 ## v2027.01.01.3 · 旅伴与两种天色
 
 在[成员场景目录](http://103.236.84.90:18080/csa/members?view=journey)点「旅伴天色」，或直接看[另一种天色](http://103.236.84.90:18080/csa/members?view=journey&sky=glow)。每幅全景都按原比例显示。试着从[雪谷](http://103.236.84.90:18080/csa/members/zhou-baichuan?view=journey&sky=glow)看极光，跟[雨蛙](http://103.236.84.90:18080/csa/members/gu-mingche?view=journey&sky=glow)看萤火，或去[霓虹街机城](http://103.236.84.90:18080/csa/members/cheng-siyuan?view=journey&sky=glow)找机械鲸。

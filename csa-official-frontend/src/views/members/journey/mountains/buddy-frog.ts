@@ -1,6 +1,6 @@
 import type { CompanionFrame } from '../companion'
 import type { Pen } from '../world'
-import { across, at, down, line, oval, polygon, shape } from './brush'
+import { across, at, box, down, line, oval, polygon, shape } from './brush'
 import { eye, gold, ink, jewel, pearl } from './buddy-trim'
 
 const mint = '#caff79'
@@ -46,7 +46,12 @@ function legs(g: Pen, f: CompanionFrame) {
       shape(g, 'M-3 8 Q1-7 9-4 Q15-1 8 7 L5 10 -2 13Z', down(g, -4, 13, mint, green, moss), ink, 1.74)
       shape(g, 'M6 5 Q0 2-1 7 Q-2 11 7 13 L13 13 13 9Z', green, ink, 1.37)
       oval(g, 7, .2, 1.82, 1.4, moss)
-      at(g, 11, 10, () => toes(g,1), 1, .12 * kick - .1)
+      const toe=((s<0 ? f.rearToe : f.frontToe) ?? 0)/.95
+      if (toe>.08) {
+        box(g,8.5,10,5,toe+2,ink,1.3)
+        box(g,9.3,10,3.4,toe+1,pad,.6)
+      }
+      at(g, 11, 10+toe, () => toes(g,1), 1, .12 * kick - .1)
     }, .95, -s * (.51 * f.joy + .22 * kick))
   }
 }

@@ -171,7 +171,7 @@ function wind(g: Pen, f: SkyFrame) {
 export const foxGuide: Companion = {
   title: '长耳狐',
   sky: '沙海星河',
-  motion: 'hop',
+  motion: 'hop', perch:'sand',
   draw: fennec,
   skyLight: night,
   radiance: wind,

@@ -1,3 +1,5 @@
+import { groundPose } from './footing'
+import { perch } from './landing'
 import type { Walk } from './motion'
 import type { Companion, CompanionFrame, SkyFrame } from './companion'
 import type { Pen } from './world'
@@ -9,6 +11,11 @@ export interface Escort {
   stride: number
   ready: boolean
   raised: boolean
+  support: number
+  rearToe: number
+  frontToe: number
+  shadowX: number
+  shadowY: number
   active: boolean
   blend: number
   reaction: number
@@ -24,7 +31,7 @@ const ease=(x:number)=>x*x*(3-2*x)
 
 export function createEscort(): Escort {
   return {
-    ready:false, x:0, y:0, facing:1, stride:0, raised:false, active:false, blend:0,
+    ready:false, x:0, y:0, facing:1, stride:0, raised:false, support:0, rearToe:0, frontToe:0, shadowX:0, shadowY:0, active:false, blend:0,
     reaction:Infinity, following:false, hover:false, gazeX:.35, gazeY:0, lean:0,
   }
 }
@@ -85,7 +92,9 @@ export function follow(f: Walk, animal:Companion, elapsed: number) {
   const crossing=1-ease(clamp((dx-(f.riding?56:47))/(f.riding?69:46),0,1))
   const bed=f.trail.y(pet.x)
   const hop=(gait*.54+speed*.46)*21*(.5-.5*Math.cos(pet.stride*1.5))
-  const rest=bed-26-hop-15*joy
+  const ground=animal.perch ? groundPose(f.trail,pet.x,pet.facing,animal.perch) : undefined
+  const stand=ground?.y ?? bed-26
+  const rest=stand-hop-15*joy
   const flying=f.y-(f.riding?108:91)+(animal.motion==='float'?14:0)+
     Math.sin(t*2.4+.73)*6-11*joy+speed*bounce*2
   const level=airborne?Math.min(flying,bed-45):rest
@@ -108,17 +117,35 @@ export function follow(f: Walk, animal:Companion, elapsed: number) {
   }
   // On a reversal the companion crosses on an arc above the traveller.
   // A close lens still contains the whole silhouette at either trail edge.
-  const top=f.cameraY+40, bottom=Math.min(bed-23,f.cameraY+f.height-39)
+  const top=f.cameraY+40
+  const edge=f.cameraY+f.height
+  // Stay on the trail when both paws still fit in the close-up. Only
+  // reserve room for a platform as the road drops out of the picture.
+  const reserve=ground ? 40+16*ease(clamp((stand-edge+40)/9+crossing,0,1)) : 39
+  const bottom=Math.min(ground ? stand : bed-23,edge-reserve)
   pet.y=clamp(snap ? desired : Math.min(pet.y+(desired-pet.y)*step,desired+2),top,bottom)
-  pet.raised=!airborne && (crossing>.14 || pet.y<rest-8)
-  pet.lean+=(clamp((desired-pet.y)*.018,-.27,.25)-pet.lean)*step
+  // Separate a deliberate hop from sustained lift, including the lower edge
+  // of a close lens. Feet bank with the road, the high perch stays level.
+  const clearance=Math.max(0,Math.min(stand-pet.y, Math.max(rest-pet.y,stand-bottom)))
+  const strength=ground ? ease(clamp((clearance-.5)/12,0,1)) : 0
+  // The animal springs free for the short arc over the driver's head.
+  // This also keeps the edge of the platform clear of a hat or a scarf.
+  pet.support=strength*ease(clamp((dx-29)/17,0,1))
+  pet.raised=pet.support>0
+  pet.shadowX=ground?.shadowX ?? pet.x
+  pet.shadowY=ground?.shadowY ?? bed
+  const weight=ground ? (1-strength)*(1-clamp((hop+15*joy)/13,0,1)) : 0
+  const lean=clamp((desired-pet.y)*.018,-.27,.25)
+  pet.rearToe=weight*(ground?.rear ?? 0)
+  pet.frontToe=weight*(ground?.front ?? 0)
+  pet.lean=weight*(ground?.tilt ?? 0)+(1-weight)*lean
   const mouse=f.reduced ? null : f.pointer
   pet.hover=!!mouse && atCompanion(f,mouse.x,mouse.y)
   const gx=mouse?.x ?? f.x, gy=mouse?.y ?? (f.y-(f.riding?90:68))
   const gazeX=clamp((gx-pet.x)*pet.facing/126,-1,1)
   const gazeY=clamp((gy-pet.y)/118,-1,1)
-  pet.gazeX+=(gazeX-pet.gazeX)*step
-  pet.gazeY+=(gazeY-pet.gazeY)*step
+  pet.gazeX=snap ? gazeX : pet.gazeX+(gazeX-pet.gazeX)*step
+  pet.gazeY=snap ? gazeY : pet.gazeY+(gazeY-pet.gazeY)*step
   pet.ready=true
 }
 
@@ -137,6 +164,7 @@ function companionFrame(f: Walk): CompanionFrame {
   return {
     t:f.reduced?0:f.t, reduced:f.reduced, stride:f.reduced?0:p.stride,
     run:f.reduced?0:Math.max(f.throttle,f.run,p.following ? .3:0),
+    rearToe:p.rearToe,frontToe:p.frontToe,
     joy:happiness(f),chapter:f.station,season:ease(p.blend),lookX:p.gazeX,lookY:p.gazeY,
   }
 }
@@ -154,8 +182,8 @@ export function drawEscort(g: Pen, f: Walk, animal: Companion, accent:string) {
   g.save()
   if (animal.motion==='hop') {
     g.save()
-    g.translate(p.x,bed)
-    g.rotate(Math.atan(f.trail.slope(p.x)))
+    g.translate(p.shadowX,p.shadowY)
+    g.rotate(Math.atan(f.trail.slope(p.shadowX)))
     g.globalAlpha*=clamp(1-(bed-p.y)/145,.04,.8)
     g.beginPath()
     g.ellipse(0,1,18,4,0,0,Math.PI*2)
@@ -182,15 +210,7 @@ export function drawEscort(g: Pen, f: Walk, animal: Companion, accent:string) {
   }
   g.scale(p.facing,1)
   g.rotate(p.lean)
-  if(p.raised) {
-    g.beginPath()
-    g.ellipse(0,23,25,4,0,0,Math.PI*2)
-    g.fillStyle=accent+'a3'
-    g.fill()
-    g.strokeStyle='#fff2bacc'
-    g.lineWidth=.9
-    g.stroke()
-  }
+  if(p.raised && animal.perch) perch(g,animal.perch,p.support,shape.t,shape.joy)
   g.beginPath()
   animal.draw(g,shape)
   g.restore()

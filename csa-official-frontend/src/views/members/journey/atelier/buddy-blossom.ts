@@ -188,6 +188,6 @@ function glowPetals(g: Pen, f: SkyFrame) {
 }
 
 export const blossom: Companion = {
-  title: '花斑猫', sky: '樱花灯海', motion: 'hop',
+  title: '花斑猫', sky: '樱花灯海', motion: 'hop', perch:'blossom',
   draw: kitten, skyLight: springEvening, radiance: glowPetals,
 }

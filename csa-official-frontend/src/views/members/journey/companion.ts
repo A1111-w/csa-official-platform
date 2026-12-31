@@ -6,6 +6,8 @@ import type { Pen } from './world'
 export interface CompanionFrame {
   t: number // seconds from the one scene clock, 0 when reduced
   stride: number // continuously increasing phase in radians
+  rearToe?: number // extra reach over a curved contact surface
+  frontToe?: number
   run: number // 0..1 sustained horizontal speed
   lookX: number // -1..1 gaze in local (already flipped) axes
   lookY: number // -1..1, positive down
@@ -25,7 +27,9 @@ export interface SkyFrame {
   joy: number // 0..1..0 burst on a change
   floor: (x:number)=>number // ground height in world
 }
+export type Perch='snow'|'leaf'|'blossom'|'paper'|'sand'
 export interface Companion {
+  perch?: Perch
   title: string // distinctive short species, 2–4 Chinese characters
   sky: string // distinctive new atmosphere, 3–5 Chinese characters
   motion: 'fly' | 'float' | 'hop'

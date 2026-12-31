@@ -1,5 +1,11 @@
 # 本地启动和联调手册
 
+## 015 地面旅伴检查
+
+在 `csa-official-frontend` 运行 `npx vitest run src/views/members/journey/footing.test.ts`，再执行 `npx vitest run src/views/members/journey`。先看采样支点和几何误差，再在真实浏览器按[场景说明](scene-rendering.md)逐景检查，覆盖左右转身、陡坡、换乘、缩放、静态状态和图片导出。
+
+`footing.test.ts` 以独立脚掌样本检查位置，并在移动中切换状态。DOM 模拟环境无法反映画布颜色与实际轮廓，涉及图形改动时还要检查渲染图和交互。
+
 ## 014 旅伴和天色
 
 在前端目录运行 `npx vitest run src/views/members/journey` 与 `npx playwright test e2e/companion.spec.ts e2e/rides.spec.ts e2e/living-worlds.spec.ts e2e/resume-worlds.spec.ts --project=chromium --workers=1`。

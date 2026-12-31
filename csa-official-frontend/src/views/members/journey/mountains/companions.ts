@@ -26,11 +26,11 @@ export const mountainsCompanions = {
     draw: birdGuide, skyLight: atmosphere(fireworks), radiance: atmosphere(riverLights),
   },
   'zhou-baichuan': {
-    title: '雪狐', sky: '极光雪星', motion: 'hop',
+    title: '雪狐', sky: '极光雪星', motion: 'hop', perch:'snow',
     draw: foxGuide, skyLight: atmosphere(aurora), radiance: atmosphere(snowStars),
   },
   'gu-mingche': {
-    title: '雨蛙', sky: '萤火细雨', motion: 'hop',
+    title: '雨蛙', sky: '萤火细雨', motion: 'hop', perch:'leaf',
     draw: frogGuide, skyLight: atmosphere(rainLights), radiance: atmosphere(marsh),
   },
 } satisfies Record<string, Companion>

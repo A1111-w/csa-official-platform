@@ -1,5 +1,11 @@
 # CSA Vue 3 前端
 
+## 015 旅伴的脚底与地形
+
+地面旅伴使用自己轮廓上的多个接触点。查看雪地、校园、工作室、纸页和沙丘时，可以先用「特写」选第二站，再切回第一站观察高低差。普通动作和腾空的承托物都由原有场景时钟驱动。沿用原来的换景、缩放和留影操作。
+
+脚底支点、斜率和投影见 `src/views/members/journey/footing.ts`，五种承托物见 `landing.ts`，过渡在 `escort.ts`。修改后运行 `npx vitest run src/views/members/journey` 和 `npx playwright test e2e/companion.spec.ts e2e/rides.spec.ts e2e/living-worlds.spec.ts e2e/resume-worlds.spec.ts --project=chromium --workers=1`。具体对照方法见[场景说明](../docs/scene-rendering.md)。
+
 ## 014 随行旅伴和天色
 
 十二景各自有一种随行动物或机械旅伴。点旅伴、景物栏的插画按钮，或聚焦画面后按 B 即可切换天色。每种天色有远景与近景两个绘制层。点击章节可查看对应插画与已读标记。留影窗口可以单独选天色，隐藏旅人时也隐藏随行旅伴。
