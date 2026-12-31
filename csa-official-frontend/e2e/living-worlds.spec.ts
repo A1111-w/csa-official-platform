@@ -1,0 +1,292 @@
+import { test, expect, type Page } from '@playwright/test'
+import { fixtures } from './route-fixtures'
+
+const people = ['wang-yuwei','lin-zhiyuan','chen-yingxue','zhou-baichuan','xu-peining','he-yishan',
+  'luo-yuhang','gu-mingche','shen-jiahe','tang-yuqing','jiang-shuning','cheng-siyuan']
+const region = (p:Page) => p.locator('.journey')
+const art = (p:Page) => region(p).locator('.j-area')
+const coords = async (p:Page) => (await art(p).getAttribute('data-secrets'))!.split(',').map(x=>x.split(':').map(Number))
+async function paint(page: Page, id: string) {
+  const calls = await fixtures(page)
+  await page.goto('members/' + id + '?view=journey')
+  await expect(art(page)).toHaveClass(/drawn/)
+  await expect(art(page)).toBeInViewport()
+  await expect(region(page).locator('.j-trigger')).toHaveCount(2)
+  return calls
+}
+function checksum(p: Page) {
+  return art(p).locator('canvas').evaluate((c:HTMLCanvasElement) => {
+    const data=c.getContext('2d')!.getImageData(0,0,c.width,c.height).data
+    let n=7
+    for (let i=0;i<data.length;i+=37) n=Math.imul(11,n)+data[i]
+    return n
+  })
+}
+async function stable(page: Page) {
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(()=>resolve()))))
+}
+for (const [idx, slug] of people.entries()) {
+  test('two independent landscape events can be found in ' + slug, async ({page}) => {
+    const errors: string[]=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.setViewportSize(idx % 2 ? {width:1024,height:790}:{width:1320,height:925})
+    await page.emulateMedia({reducedMotion:'reduce'})
+    const calls = await paint(page,slug)
+    const reader = region(page)
+    const body = await reader.locator('.j-body').innerText()
+    await reader.locator('[aria-label="全景"]').click()
+    await stable(page)
+    const box=(await art(page).boundingBox())!
+    const places=await coords(page)
+    const before=await checksum(page)
+    expect(places).toHaveLength(2)
+    const values = new Set([before])
+    for (const [index, [x,y]] of places.entries()) {
+      await page.mouse.click(box.x+box.width*x/2100,box.y+box.height*y/560)
+      await expect(reader.locator('.j-trigger').nth(index)).toHaveAttribute('data-found','true')
+      await expect(reader).toHaveAttribute('data-found',index ? '3':'1')
+      await stable(page)
+      values.add(await checksum(page))
+      await expect(reader).toHaveAttribute('data-selected','0')
+      await expect(reader.locator('.j-body')).toHaveText(body)
+      const dx = Math.abs(Number(await art(page).getAttribute('data-x')) - x)
+      expect(dx).toBeLessThan(164)
+    }
+    expect(values.size).toBe(3)
+    await expect(reader.locator('.j-replay')).toBeVisible()
+    await reader.locator('.j-replay').click()
+    await stable(page)
+    const after = await checksum(page)
+    await page.waitForTimeout(110)
+    expect(await checksum(page)).toBe(after)
+    await reader.locator('.j-stop').last().click()
+    await expect(reader).toHaveAttribute('data-found','3')
+    await expect(reader.locator('.j-switch')).toBeVisible()
+    expect([...errors,...calls]).toEqual([])
+  })
+}
+
+test('the landscape keyboard and touch map work without displacing the current chapter', async ({page}) => {
+  await page.setViewportSize({width:1180,height:858})
+  await paint(page,'gu-mingche')
+  const reader=region(page)
+  await art(page).focus()
+  await page.keyboard.press('3')
+  await page.keyboard.press('q')
+  await expect(reader).toHaveAttribute('data-found','1')
+  await page.keyboard.press('r')
+  await expect(reader).toHaveAttribute('data-found','3')
+  await expect(reader).toHaveAttribute('data-selected','2')
+  await expect(reader.locator('.j-story')).toContainText('雨霁长虹')
+  const map=page.getByRole('slider',{name:'沿路线移动'})
+  const r = (await map.boundingBox())!
+  await page.mouse.move(r.x+12,r.y+r.height*.5)
+  await page.mouse.down()
+  await page.mouse.move(r.x+r.width*.46,r.y+r.height*.5,{steps:8})
+  await page.mouse.up()
+  await expect.poll(async()=>Math.abs(Number(await art(page).getAttribute('data-x'))-966)).toBeLessThan(15)
+  await expect(reader).toHaveAttribute('data-selected','2')
+  await map.focus()
+  await page.keyboard.press('Home')
+  await expect(reader).toHaveAttribute('data-selected','0')
+  await page.keyboard.press('End')
+  await expect(reader).toHaveAttribute('data-selected','3')
+  await expect.poll(async()=>Number(await map.getAttribute('aria-valuenow'))).toBeGreaterThan(70)
+})
+
+test('enter and leave the larger landscape with focus, position, progress and answer intact', async ({page}) => {
+  await paint(page,'lin-zhiyuan')
+  const r=region(page), open=r.locator('.j-wide-btn')
+  await r.locator('.j-stop').last().click()
+  await r.locator('.j-switch button').last().click()
+  const answer=await r.locator('.j-copy').innerText()
+  await r.locator('.j-trigger').first().click()
+  for (let i=0;i<3;i++) {
+    await open.click()
+    await expect(page.locator('.j-theatre[open] .journey')).toHaveCount(1)
+    await expect(art(page)).toBeFocused()
+    await expect(art(page)).toBeInViewport()
+    await expect(r).toHaveAttribute('data-found','1')
+    await expect(r.locator('.j-copy')).toHaveText(answer)
+    if (i===1) await open.click()
+    else await page.keyboard.press('Escape')
+    await expect(page.locator('.j-theatre[open]')).toHaveCount(0)
+    await expect(open).toBeFocused()
+    await expect(art(page)).toBeInViewport()
+    await expect(r.locator('.j-copy')).toHaveText(answer)
+  }
+  await open.click()
+  await r.locator('button.j-out').click()
+  await expect(page.locator('.j-theatre[open]')).toHaveCount(0)
+  await expect(page.locator('#play-space')).toBeFocused()
+  await expect(page.locator('#play-space')).toBeInViewport()
+})
+
+test.describe('compact controls',()=>{
+  test.use({viewport:{width:320,height:725},hasTouch:true,isMobile:true,deviceScaleFactor:2})
+  test('exploring while editing preserves text and works in portrait and landscape',async({page})=>{
+    const calls=await fixtures(page)
+    await page.goto('dashboard/resume')
+    const saved='## 项目经历\n不能丢失的内容'
+    await page.locator('#resume-content').fill(saved)
+    await page.getByRole('button',{name:'2D 简历',exact:true}).tap()
+    await page.getByLabel('选择简历场景').selectOption('zhou-baichuan')
+    await art(page).scrollIntoViewIfNeeded()
+    await expect(art(page)).toHaveClass(/drawn/)
+    const r=region(page)
+    await r.locator('.j-trigger').last().tap()
+    await r.locator('.j-wide-btn').tap()
+    await expect(art(page)).toBeInViewport()
+    await page.setViewportSize({width:812,height:375})
+    await r.locator('.j-trigger').first().tap()
+    await expect(r).toHaveAttribute('data-found','3')
+    await r.locator('.j-stop').nth(1).tap()
+    await expect(r.locator('.j-body')).toContainText('不能丢失的内容')
+    await r.locator('.j-wide-btn').tap()
+    await expect(page.locator('.j-theatre[open]')).toHaveCount(0)
+    await page.getByRole('button',{name:'编辑',exact:true}).tap()
+    await expect(page.locator('#resume-content')).toHaveValue(saved)
+    expect(calls).toEqual([])
+  })
+})
+
+test('the panoramic camera scrubs a separate scene, downloads the landscape only, and restores focus',async({page})=>{
+  const calls=await paint(page,'chen-yingxue')
+  const viewer=region(page)
+  await expect(viewer.locator('.vf-open')).toHaveCount(0)
+  await viewer.locator('.j-trigger').first().click()
+  await viewer.locator('.j-trigger').last().click()
+  await expect(viewer.locator('.vf-open')).toBeVisible()
+  await viewer.locator('.j-pause').click()
+  await stable(page)
+  const before=await checksum(page)
+  const rect=await page.evaluate(()=>window.scrollY)
+  await viewer.locator('.vf-open').click()
+  const lens=page.getByRole('dialog',{name:'全景取景器'})
+  await expect(lens).toBeVisible()
+  const slider=lens.getByRole('slider',{name:'取景时间'})
+  await expect(slider).toBeFocused()
+  const image=lens.locator('canvas')
+  const pixels=()=>image.evaluate((el:HTMLCanvasElement)=>{
+    const data=el.getContext('2d')!.getImageData(0,0,el.width,el.height).data
+    let n=1
+    for(let i=0;i<data.length;i+=19)n=Math.imul(31,n)+data[i]
+    return n
+  })
+  expect(await image.evaluate((el:HTMLCanvasElement)=>[el.width,el.height])).toEqual([2100,560])
+  const featured=await pixels()
+  await slider.press('End')
+  expect(await pixels()).not.toBe(featured)
+  await lens.getByRole('button',{name:'精选瞬间'}).click()
+  expect(await pixels()).toBe(featured)
+  await lens.getByRole('button',{name:'隐藏旅人'}).click()
+  expect(await pixels()).not.toBe(featured)
+  await image.click({position:{x:110,y:115}})
+  await expect(lens.getByRole('button',{name:'隐藏旅人'})).toBeVisible()
+  await lens.getByRole('button',{name:'播放联动'}).click()
+  await expect(lens.getByRole('button',{name:'暂停联动'})).toBeVisible()
+  await lens.getByRole('button',{name:'暂停联动'}).click()
+  const download=page.waitForEvent('download')
+  await lens.getByRole('button',{name:'保存全景图'}).click()
+  const picture=await download
+  expect(picture.suggestedFilename()).toMatch(/^CSA-樱花工作室-\d+\.png$/)
+  const stream=await picture.createReadStream()
+  const bytes:Buffer[]=[]
+  for await(const piece of stream) bytes.push(piece)
+  const png=Buffer.concat(bytes)
+  expect([...png.subarray(0,8)]).toEqual([137,80,78,71,13,10,26,10])
+  expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([2100,560])
+  await page.keyboard.press('Escape')
+  await expect(lens).toBeHidden()
+  await expect(viewer.locator('.vf-open')).toBeFocused()
+  expect(await checksum(page)).toBe(before)
+  expect(Math.abs(await page.evaluate(()=>window.scrollY)-rect)).toBeLessThan(2)
+  expect(calls).toEqual([])
+})
+
+test('the viewfinder can be used inside the large stage without closing the parent',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await paint(page,'tang-yuqing')
+  const r=region(page)
+  await r.locator('.j-wide-btn').click()
+  await art(page).focus()
+  await page.keyboard.press('r')
+  await page.keyboard.press('q')
+  await r.locator('.vf-open').click()
+  const lens=page.getByRole('dialog',{name:'全景取景器'})
+  await expect(lens).toBeVisible()
+  const cursor=lens.locator('input')
+  const value=await cursor.inputValue()
+  await page.waitForTimeout(225)
+  expect(await cursor.inputValue()).toBe(value)
+  await lens.getByRole('button',{name:'放大细节'}).click()
+  await expect(lens.locator('.vf-viewport')).toHaveClass(/vf-zoom/)
+  await page.keyboard.press('Escape')
+  await expect(lens).toBeHidden()
+  await expect(page.locator('.j-theatre[open]')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.j-theatre[open]')).toHaveCount(0)
+  await expect(r).toHaveAttribute('data-found','3')
+})
+
+test.describe('photograph controls',()=>{
+  test.use({viewport:{width:375,height:812},hasTouch:true,isMobile:true,deviceScaleFactor:2})
+  test('the very next tap after arranging the portrait saves once and ArrowRight can adjust the pose',async({page})=>{
+    const calls=await paint(page,'jiang-shuning')
+    const r=region(page)
+    await r.locator('.j-wide-btn').tap()
+    await r.locator('.j-trigger').first().tap()
+    await r.locator('.j-trigger').last().tap()
+    await r.locator('.vf-open').tap()
+    const photo=page.locator('.vf-dialog canvas')
+    const box=(await photo.boundingBox())!
+    const cdp=await page.context().newCDPSession(page)
+    const x=Math.round(box.x+box.width*.21), y=Math.round(box.y+box.height*.5)
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]})
+    for(let i=1;i<8;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+i*21,y}]})
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    const events:string[]=[]
+    page.on('download',d=>events.push(d.suggestedFilename()))
+    await page.locator('.vf-save').tap()
+    await expect.poll(()=>events.length).toBe(1)
+    const from=Number(await photo.getAttribute('aria-valuenow'))
+    await photo.focus()
+    await page.keyboard.press('ArrowRight')
+    await expect.poll(async()=>Number(await photo.getAttribute('aria-valuenow'))).toBeGreaterThan(from)
+    await page.locator('.vf-x').tap()
+    await expect(page.locator('.j-theatre[open]')).toBeVisible()
+    expect(events).toHaveLength(1)
+    expect(calls).toEqual([])
+  })
+})
+
+test('the inline viewfinder never submits a draft from Enter or the image save shortcut',async({page})=>{
+  const calls=await fixtures(page)
+  const observed:string[]=[]
+  page.on('request',request=>{
+    const path=new URL(request.url()).pathname
+    if (path.includes('/api/auth/csrf') || request.method() !== 'GET') observed.push(path)
+  })
+  await page.goto('dashboard/resume')
+  const content='## 个人简介\n只留在编辑器的内容'
+  await page.locator('#resume-content').fill(content)
+  await page.getByRole('button',{name:'2D 简历'}).click()
+  await art(page).scrollIntoViewIfNeeded()
+  await expect(art(page)).toHaveClass(/drawn/)
+  const reader=region(page)
+  await reader.locator('.j-trigger').first().click()
+  await reader.locator('.j-trigger').last().click()
+  await reader.locator('.vf-open').click()
+  const dialog=page.getByRole('dialog',{name:'全景取景器'})
+  const input=dialog.locator('.vf-time')
+  await expect(input).toBeFocused()
+  await input.press('Enter')
+  expect(await input.evaluate((el:HTMLInputElement)=>el.form===null)).toBeTruthy()
+  const download=page.waitForEvent('download')
+  await input.press('Control+s')
+  expect((await download).suggestedFilename()).toMatch(/\.png$/)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(page.locator('#resume-content')).toHaveValue(content)
+  expect([...observed,...calls]).toEqual([])
+})

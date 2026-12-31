@@ -1,9 +1,22 @@
-import { randomSeed, STOPS, type Pen, type World } from '../world'
-import { across, box, crane, dot, down, glint, grain, haze, line, linear, oval, place, poly, radial, response, shadow, shape, visible } from './paint'
+import { trail } from '../trail'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import {
+  across, along, band, box, crane, dot, down, duet, gesture, glint, grain, haze,
+  line, linear, oval, place, poly, radial, response, seam, shadow, shape, visible,
+} from './paint'
 
 const brass = (g: Pen, x: number, w: number) => across(g, x, x + w, '#b77530', '#ffeb93', '#fffcda', '#eaa144', '#a7572c')
 const enamel = (g: Pen, y: number, h: number) => down(g, y, y + h, '#5ba9f7', '#265cc0', '#2a3c87', '#101e50')
 const porcelain = (g: Pen, y: number, h: number) => down(g, y, y + h, '#fffff9', '#ffefd8', '#a6bad4')
+const path = trail([321, 834, 1365, 1845], [
+  [0, 475], [173, 403], [456, 403], [703, 474], [965, 474],
+  [1232, 365], [1504, 365], [1738, 470], [1953, 470], [2100, 408],
+], 'glass')
+const sights: World['sights'] = [
+  { x: 583, y: 186, rx: 106, ry: 105, name: '转动摩天轮', result: '座舱加速转过一圈，接上纸鹤乘客' },
+  { x: 1095, y: 230, rx: 85, ry: 91, name: '拨云竖琴', result: '琴弦依次起伏，琴架张开翅膀' },
+]
+
 const navy = '#172e5c'
 
 function cloud(g: Pen, x: number, base: number, w: number, h: number, seed: number) {
@@ -288,39 +301,132 @@ function carousel(g: Pen) {
   dot(g, 0, -234, 13, brass(g, -13, 26), '#b47d3d')
 }
 
-function runway(g: Pen) {
-  const r = randomSeed(523)
-  for (let x = 42; x <= 2160; x += 250) place(g, x, 394, () => {
-    for (const y of [-35, -66]) {
-      place(g, 0, y, () => {
-        shape(g, 'M0 0Q123 45 250 0', undefined, '#5571ae', 3)
-        shape(g, 'M0 -1Q123 44 250 -1', undefined, '#fff4c2', 1.6)
+function arcadeBridge(g: Pen) {
+  const r = randomSeed(714)
+  // The space between the islands remains transparent under the cantilevers.
+  for (const x of [0, 320, 834, 1365, 1845, 2100]) {
+    const y = path.y(x) + 58
+    place(g, x, y, () => {
+      shape(g, 'M-152 -8Q-135 23 -102 33L-64 44L-24 72L0 122L25 71L65 44L120 28L152 -8Z',
+        across(g, -150, 150, '#305eb9', '#81aede', '#fff5d4', '#7295c8', '#173777'), '#193872', 2)
+      for (let k = 0; k < 3; k++) {
+        const w = 118 - 29 * k
+        oval(g, 0, 18 + k * 16, w, 15, enamel(g, 5 + k * 16, 32), '#ffd584', 2)
+        for (let j = -4; j <= 4; j++) {
+          dot(g, w * j * .18, 28 + k * 16 - .29 * j * j, 2.4, '#bafcff')
+        }
+      }
+      poly(g, [0, 52, 22, 73, 2, 132, -22, 71], down(g, 52, 125, '#d0ffff', '#379aea', '#2851b2'), '#f6ce73', 2)
+      poly(g, [-22, 71, 2, 132, -3, 76, 0, 52], '#acfcff')
+      haze(g, 0, 103, 56, 70, '#79f7ffa3')
+    })
+  }
+  for (let j = 0; j < 13; j++) {
+    const x = 19 + j * 174
+    const y = path.y(x)
+    line(g, x, y + 45, x, y + 124, '#d3b073', 2.1)
+    const w = r(4.5, 7)
+    box(g, x - w, y + 92, w * 2, 22, brass(g, x - w, w * 2), 3)
+    dot(g, x, y + 122, 6, '#8adeff', '#ffda8b')
+  }
+  for (let x = 0; x < 2133; x += 151) {
+    const y = path.y(x)
+    for (const v of [-90, -63]) {
+      g.beginPath()
+      g.moveTo(x, y + v)
+      g.quadraticCurveTo(x + 75, path.y(x + 76) + v + 34, x + 151, path.y(x + 151) + v)
+      g.strokeStyle = '#6482af'
+      g.lineWidth = 3
+      g.stroke()
+      g.strokeStyle = '#ffedb4'
+      g.lineWidth = 1.6
+      g.stroke()
+    }
+    box(g, x - 4, y - 94, 8, 61, brass(g, x - 4, 8))
+    box(g, x - 10, y - 61, 20, 21, porcelain(g, y - 63, 23), 5)
+    dot(g, x, y - 95, 9, brass(g, x - 9, 18), '#ec9860', 1.4)
+    glint(g, x - 3, y - 101, 7)
+  }
+  band(g, path, -51, 67, '#295288')
+  seam(g, path, -48, '#f9bf58', 4)
+  seam(g, path, -45, '#ffffdf', 3)
+  seam(g, path, 63, '#ffce70', 6)
+  seam(g, path, 59, '#51bbfb', 3)
+  for (let i = 0; i < 38; i++) {
+    const x = 57 * i, y = path.y(x), u = x + 57, v = path.y(u)
+    const blue = i % 7 === 5
+    const focus = blue ? enamel(g, y - 31, 120) : porcelain(g, y - 42, 89)
+    poly(g, [x + 1, y - 43, u - 1, v - 43, u - 1, v + 31, x + 1, y + 31], focus)
+    poly(g, [x + 1, y + 29, u - 1, v + 29, u - 1, v + 54, x + 1, y + 54],
+      blue ? enamel(g, y + 21, 47) : across(g, x, u, '#e2c9b8', '#fff0d9', '#dfd5cd', '#9dacc9'), '#6488b3')
+    line(g, x + 2, y + 28, u - 2, v + 28, '#fffcec', 2)
+    line(g, x + 4, y - 41, x + 4, y + 25, '#fffef397', 1.7)
+    line(g, u - 4, v - 42, u - 4, v + 26, '#57739a62', 1.8)
+    if (blue) along(g, path, x + 29, 10, () => {
+      shape(g, 'M-13 -2H2V-8L14 0L2 9V2H-13Z', '#b6ecff')
+    })
+    if ([0, 1, 3, 4, 5].includes(i % 7)) {
+      along(g, path, u, -42, () => {
+        box(g, -13, -1, 26, 31, enamel(g, -2, 31), 3)
+        box(g, -11, -1, 22, 21, down(g, 0, 21, '#6486b3', '#294278'), 3)
+        box(g, -9, 2, 2, 15, '#83acd6')
       })
     }
-    box(g, -4, -80, 8, 85, brass(g, -4, 8))
-    box(g, -13, -20, 26, 26, porcelain(g, -22, 27), 5)
-    dot(g, 0, -79, 9, brass(g, -9, 18), '#df9867', 1.2)
-    glint(g, -3, -84, 5)
-  })
-  box(g, 0, 386, 2100, 174, down(g, 386, 560, '#5186be', '#c3d7e1', '#375294', '#143368'))
-  box(g, 0, 386, 2100, 8, down(g, 386, 394, '#82e1ff', '#fffde6', '#fcc659'))
-  for (let j = -2; j <= 34; j++) {
-    const u = j * 65, dx = (j - 16) * 1.8
-    const c = j % 8 === 4
-    poly(g, [u, 396, u + 63, 396, u + 63 + dx, 479, u + dx, 479], c ? enamel(g, 408, 120) : porcelain(g, 396, 139), '#cce7ff')
-    box(g, u + dx, 478, 65, 28, c ? enamel(g, 478, 27) : porcelain(g, 478, 30), 4, '#7d86a2', .7)
-    line(g, u + dx + 4, 477, u + dx + 61, 477, '#fffff5', 2)
-    if (c) poly(g, [u + dx + 19, 453, u + dx + 35, 453, u + dx + 35, 448, u + dx + 47, 455, u + dx + 35, 462, u + dx + 35, 457, u + dx + 19, 457], '#88d6ff')
-    if ([0, 1, 3, 4, 5].includes(j % 7)) {
-      box(g, u + 47, 395, 30, 35, enamel(g, 397, 32), 5)
-      box(g, u + 48, 396, 27, 25, down(g, 396, 424, '#647bb0', '#374a80'), 4)
-    }
-    dot(g, u, 526, 5, brass(g, u - 5, 10), navy)
   }
-  box(g, 0, 510, 2100, 5, '#ffdc88')
-  box(g, 0, 535, 2100, 4, '#7de5ff')
-  for (const x of [47, 1020, 2040]) {
-    place(g, x, 396, () => {
+}
+
+function fairground(g: Pen) {
+  const { x, y } = sights[0]
+  const base = path.y(x) - 40
+  for (const s of [-1, 1]) {
+    const u = x + s * 64
+    const h = path.y(u) - 47
+    line(g, x, y, u, h, navy, 25)
+    line(g, x, y, u, h, '#3374c9', 17)
+    line(g, x - 2, y, u - 2, h, '#c8f1ee', 4)
+    line(g, x, y + 49, u, h, '#c58f37', 3)
+    key(g, u, h + 14, .62, false)
+  }
+  haze(g, x, base, 100, 16, '#152b6149')
+  dot(g, x, y, 98, radial(g, x, y, 99, '#e2fdff63', '#5fb6ec1e', '#fcf4ae74'), '#2766a2', 4)
+  for (const w of [80, 94, 100]) dot(g, x, y, w, undefined, w === 80 ? '#3570b3' : '#ffcc71', 2.6)
+  for (let j = 0; j < 56; j++) place(g, x, y, () => {
+    line(g, 0, -94, 7, -81, j % 2 ? '#ffac4f' : '#477cb1', 1.4)
+    dot(g, 0, -98, 2.5, j % 4 ? '#fffde0' : '#fd8138')
+  }, 1, j * Math.PI / 28)
+}
+
+function angelHarp(g: Pen) {
+  const { x, y } = sights[1]
+  const base = path.y(x) - 32
+  haze(g, x, base, 78, 12, '#34588f93')
+  box(g, x - 10, y + 78, 20, base - y - 85, brass(g, x - 10, 20), 5)
+  key(g, x, base, 1.45, false)
+  oval(g, x, base - 57, 52, 13, enamel(g, base - 67, 22), '#ffc863', 3)
+  place(g, x, y, () => {
+    shape(g, 'M-27 71L-70 -66Q-25 -42 12 -74Q55 -104 63 -63L56 47L12 80Z',
+      linear(g, -59, -66, 55, 67, '#734f9db8', '#234688de', '#2d72b8bd'), '#a85f32', 8)
+    shape(g, 'M-63 -64Q-25 -39 15 -74C54 -101 86 -69 53 -43M-60 -67Q-86 1 -8 81',
+      undefined, '#975430', 20)
+    shape(g, 'M-63 -64Q-25 -39 15 -74C54 -101 86 -69 53 -43M-60 -67Q-86 1 -8 81',
+      undefined, linear(g, -40, -78, 56, 2, '#ffce72', '#fff6c7', '#ea9041', '#fff290'), 15)
+    box(g, 39, -70, 19, 134, brass(g, 39, 19), 6, '#b56d35', 1.3)
+    for (let k = 0; k < 6; k++) line(g, 40, -50 + 18 * k, 58, -43 + 18 * k, '#955032', 1.4)
+    shape(g, 'M-39 52L38 40L64 60Q48 98 -2 94Q-33 91 -39 52Z', enamel(g, 38, 72), '#ffdb75', 4)
+    dot(g, 14, 68, 17, '#1b2860', '#f9c875', 4)
+    glint(g, 14, 68, 12, '#ffe38e')
+    for (const [u, v] of [[-65, -65], [46, -74], [46, 53]]) dot(g, u, v, 10, brass(g, u - 10, 20), '#b2703a', 2)
+  })
+}
+
+function runway(g: Pen) {
+  const r = randomSeed(523)
+  for (let i = 0; i < 11; i++) cloud(g, i * 215, 563, 154, r(35, 119), 79 + i)
+  arcadeBridge(g)
+  fairground(g)
+  angelHarp(g)
+  for (const x of [28, 1595, 2027]) {
+    place(g, x, path.y(x) - 23, () => {
       key(g, 42, -97, .48, true)
       key(g, 21, -68, .57, false)
       key(g, -8, -35, .66, false)
@@ -328,29 +434,139 @@ function runway(g: Pen) {
       crane(g, 45, -119, .64, .22, true, .2)
     }, r(.83, 1.07))
   }
-  for (const x of [534, 1566]) place(g, x, 404, () => {
-    haze(g, 0, 0, 78, 7, '#193867a9')
-    box(g, -6, -177, 12, 162, brass(g, -6, 12), 5)
-    box(g, -8, -50, 16, 38, enamel(g, -52, 42), 5)
-    key(g, 0, 1, .58, false)
-    dot(g, 0, -183, 10, brass(g, -11, 21), '#b47236')
-    for (let j = 0; j < 5; j++) {
-      const w = 7 + 5 * j, u = 6 + j * 15, y = -157 - j * 4
-      poly(g, [u, y - w * .51, u + 16, y - 4 - (w + 5) * .51, u + 16, y - 4 + (w + 5) * .51, u, y + w * .51], j % 2 ? porcelain(g, y - 16, 26) : down(g, y - 14, 27, '#ff8932', '#f6394b'), '#d78d67', .6)
-    }
-    oval(g, 82, -177, 6, 16, '#ac553b', '#ffdc75', 2)
-    crane(g, 0, -192, .72, .1, true)
-  })
   const attractions = [piano, direction, airplane, carousel]
-  STOPS.forEach((x, i) => place(g, x, 423, () => attractions[i](g)))
-  for (let i = 0; i < 7; i++) cloud(g, i * 366, 607, 183, 54 + r(12, 94), 257 + i)
+  path.stops.forEach((x, i) => place(g, x, path.y(x) - 19, () => attractions[i](g)))
+  for (const x of [60, 269, 1007, 1564, 1990]) cloud(g, x, 592, 81, r(39, 108), 307 + x)
   grain(g, .038)
 }
 
+function turnWheel(g: Pen, f: WorldFrame, t: number) {
+  const { x, y } = sights[0]
+  if (!visible(f, x, 132)) return
+  const { hits, pulse, progress, focus } = gesture(f.sights[0], f.reduced, 3.21)
+  const angle = .097 * t + (hits ? (hits - 1 + progress) * Math.PI / 5 + 2 * Math.PI * progress : 0)
+  place(g, x, y, () => {
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5 + angle, u = Math.cos(a) * 89, v = Math.sin(a) * 89
+      line(g, 0, 0, u, v, '#31538a', 2.6)
+      line(g, 0, -1, u, v - 1, '#ffefb5', 1.3)
+      line(g, 28 * Math.cos(a + .63), 28 * Math.sin(a + .63), u, v, '#e39b5b')
+    }
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI / 5 + angle, u = Math.cos(a) * 89, v = Math.sin(a) * 89
+      const color = ['#fb7341', '#4278cc', '#e58b2b', '#74b8b9', '#6f65b6'][i % 5]
+      place(g, u, v, () => {
+        line(g, 0, -2, 0, 12, navy, 3)
+        box(g, -16, 8, 32, 27, color, 8, navy, 1.5)
+        box(g, -13, 10, 26, 15, down(g, 9, 25, '#bdeeff', '#fff4bb'), 3, '#fffde1')
+        if (hits && (i + hits) % 3) crane(g, 1, 19, .49, Math.sin(t * 3 + i) * .3, true)
+        else line(g, 0, 10, 0, 24, color, 2.4)
+        shape(g, 'M-19 10Q-18 -3 0 -1Q19 -4 19 10Z', color, '#ffefcb', 1.6)
+        box(g, -12, 29, 24, 3, '#ffe991', 1.5)
+        dot(g, 0, -2, 4, '#ffef8f', '#8f573a')
+      }, 1, .12 * Math.sin(t + i) - pulse * Math.cos(a) * .27)
+    }
+    dot(g, 0, 0, 27, brass(g, -27, 54), '#995146', 2)
+    dot(g, 0, 0, 20, enamel(g, -20, 42), '#fff8d4')
+    haze(g, 0, 0, 31 + focus * 20, 26 + focus * 20, '#ffef99ae')
+    place(g, 0, 0, () => glint(g, 0, 0, 19 + 6 * pulse), 1, angle)
+  })
+}
+
+function pluck(g: Pen, f: WorldFrame, t: number) {
+  const { x, y } = sights[1]
+  const { hits, pulse, u, focus } = gesture(f.sights[1], f.reduced, 2.69)
+  if (visible(f, x, 179)) place(g, x, y, () => {
+    for (const s of [-1, 1]) {
+      place(g, s * 53, 19, () => {
+        const fan = hits ? .23 + .18 * (hits % 3) : 0
+        for (let j = 3; j >= 0; j--) {
+          place(g, 0, j * 11, () => {
+            shape(g, 'M1 10Q28 34 80 -14Q94 -29 95 -44Q62 -25 17 -24Q-4 -18 1 10Z',
+              linear(g, 5, 25, 58, -32, '#72a1dd', '#fff4ce', '#ffffff'), '#db9d4c', 1.9)
+            shape(g, 'M8 4Q48 6 81 -27', undefined, '#e9bb66', 1.8)
+          }, .88 - j * .13 + fan * .38, .46 - fan - pulse * .81 + .04 * Math.sin(t * 2) + j * .15)
+        }
+        dot(g, 0, 0, 10, brass(g, -9, 19), '#955831')
+      }, s, 0, 1)
+    }
+    for (let i = 0; i < 10; i++) {
+      const start = -52 - Math.sin((i - 4) * .32) * (i > 4 ? 19 : 6), end = 54 - 1.19 * i
+      const px = -48 + i * 9, tx = -24 + i * 6
+      const delay = u - .05 * i
+      const k = Math.sin(Math.max(0, Math.min(1, delay * 2)) * Math.PI)
+      const lit = hits && (i + hits) % 3 === 0
+      g.beginPath()
+      g.moveTo(px, start)
+      g.quadraticCurveTo((px + tx) / 2 + 17 * k * Math.sin(delay * 68), -4, tx, end)
+      g.strokeStyle = k > .1 || lit ? '#acfaff' : '#ffdb83'
+      g.lineWidth = k > .1 ? 3 : 1.45
+      g.stroke()
+      dot(g, px, start, 2.9, '#ffe07e', '#a75d31')
+      if (lit || k > .1) glint(g, px + 3, -11 - 24 * k, 5 + 6 * k)
+    }
+    haze(g, 0, -11, 22 + focus * 45, 38 + focus * 37, '#8feaff6c')
+  })
+  // Light follows the travelling wave in both directions along the keyboard.
+  for (let i = 0; i < 37; i++) {
+    const px = i * 57 + 28
+    if (!visible(f, px, 60)) continue
+    const press = Math.max(0, 1 - Math.abs(f.x - px) / 45)
+    const ripple = Math.max(0, 1 - Math.abs(Math.abs(x - px) - u * 1420) / 127) * pulse
+    if (press + ripple > 0) along(g, path, px, 8, () => {
+      g.globalAlpha = Math.min(1, press + ripple)
+      box(g, -26, -19, 52, 42, down(g, -15, 26, '#43d4ff00', '#37ceff96', '#4569efce'), 3)
+      glint(g, 0, 18, 9)
+    })
+  }
+}
+
+function squadron(g: Pen, f: WorldFrame) {
+  const { active, first } = duet(f, 5.7)
+  if (!active) return
+  const age = Number.isFinite(f.duetAge) && !f.reduced ? f.duetAge : .7
+  const x0 = sights[first ? 0 : 1].x
+  const fly = (x: number) => 96 + 31 * Math.sin((x - x0) / 127) + 11 * Math.sin(x / 85)
+  const colors = ['#ff6255', '#ffc441', '#48cfae', '#4786f4', '#9066d8']
+  // One fly-by crosses each viewport. The five paths follow the same
+  // analytic curve as the fuselages so the smoke stays on the tail.
+  for (let n = 0; n < 3; n++) {
+    const x = (x0 + age * 222 + n * 1000 + 48) % 3000 - 180
+    if (x < -140 || x > 2820 || x + 95 < f.camera || x - 438 > f.camera + f.width) continue
+    for (let j = 0; j < 5; j++) {
+      const u = x - Math.abs(j - 2) * 37 + 66
+      const y = fly(u) + (j - 2) * 17
+      const c = colors[j]
+      g.beginPath()
+      for (let k = 420; k >= 0; k -= 10) {
+        const q = u - k
+        g.lineTo(q, fly(q) + (j - 2) * (17 - k * .023))
+      }
+      g.strokeStyle = across(g, u - 420, u, c + '00', c + 'b3', c)
+      g.lineWidth = 8
+      g.stroke()
+      if (j % 2 === 0) {
+        const bank = Math.atan((fly(u + 1) - fly(u - 1)) / 2)
+        place(g, u, y, () => {
+          shape(g, 'M-29 0L-36 -17L-27 -17L-15 -8L18 -7Q39 -4 34 4L12 8L-34 4Z', c, navy, 1.5)
+          shape(g, 'M-15 -7Q-1 -25 12 -7Z', '#65bfd7', navy, 2)
+          poly(g, [-2, -2, 9, 2, -9, 23, -22, 23], '#ffeeb1', navy, 1)
+          line(g, -14, 18, -5, 18, c, 3)
+          oval(g, 32, 0, 2.8, 18, '#ffffffae')
+          dot(g, 34, 0, 4, '#ffd67c')
+        }, j === 2 ? 1 : .74, bank)
+      }
+    }
+  }
+}
+
 export const skyway: World = {
+  trail: path,
+  sights,
+  duet: '彩虹飞行表演',
   title: '云端琴键',
   accent: '#96e9ff',
-  labels: [136, 119, 147, 90],
+  labels: [101, 138, 86, 106],
   sky: vault,
   scenery: skyCity,
   deck: runway,
@@ -367,10 +583,12 @@ export const skyway: World = {
   },
   animate(g, f) {
     const t = f.reduced ? 0 : f.t
-    STOPS.forEach((x, i) => {
+    turnWheel(g, f, t)
+    pluck(g, f, t)
+    path.stops.forEach((x, i) => {
       if (!visible(f, x)) return
-      const { light, pulse, phase, visited, hovering } = response(f, i)
-      place(g, x, 423, () => {
+      const { light, pulse, phase, visited, hovering } = response(f, i, path)
+      place(g, x, path.y(x) - 19, () => {
         if (i === 0) {
           const k = hovering && f.pointer ? Math.max(0, Math.min(20, Math.round((f.pointer.x - x + 103) / 7.65))) : (visited ? 14 : 5)
           const keyX = -104 + k * 7.65
@@ -381,7 +599,7 @@ export const skyway: World = {
           }
           crane(g, 72 + pulse * 32, -126 - pulse * 89 - 3 * light, 1.08, .16 * Math.sin(4 * t) + pulse * Math.sin(19 * t), true)
         } else if (i === 1) {
-          const a = hovering && f.pointer ? Math.atan2(f.pointer.x - x, 285 - f.pointer.y) : .58 + (visited ? .83 : 0)
+          const a = hovering && f.pointer ? Math.atan2(f.pointer.x - x, path.y(x) - 157 - f.pointer.y) : .58 + (visited ? .83 : 0)
           place(g, 0, -138, () => {
             poly(g, [0, -60, 12, 0, 0, 59, -12, 0], '#f7ead7', '#ffdd80', 2)
             poly(g, [0, -60, 12, 0, -12, 0], '#ff7c47')
@@ -426,9 +644,10 @@ export const skyway: World = {
   },
   foreground(g, f) {
     const t = f.reduced ? 0 : f.t
+    squadron(g, f)
     for (let j = 0; j < 21; j++) {
       const x = (j * 128 + t * 9) % 2300 - 100
-      if (visible(f, x, 121)) haze(g, x, 553 + 15 * Math.sin(t * .4 + j), 118, 46, '#f1fdff96')
+      if (visible(f, x, 121)) haze(g, x, path.y(x) + 97 + 15 * Math.sin(t * .4 + j), 118, 46, '#f1fdff96')
     }
   },
 }

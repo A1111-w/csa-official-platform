@@ -1,5 +1,5 @@
 import type { Walk } from './motion'
-import { GROUND, type Pen, type Realm } from './world'
+import type { Pen, Realm } from './world'
 
 // Each costume belongs to a landscape. The visitor is an illustrated wanderer,
 // never a generated likeness of the person whose résumé is open.
@@ -25,14 +25,16 @@ const shapes = new Map<string, Path2D>()
 
 export function traveller(g: Pen, f: Walk, slug: Realm) {
   const [kind, cloth, shade, trim, scarf, hair] = outfits[slug]
-  const waving = f.age < 1.05 && !f.reduced && f.aim == null
-    ? Math.sin(Math.min(1, f.age * 5) * Math.PI / 2) * Math.min(1, 4 * (1.05 - f.age)) : 0
-  const air = f.y < GROUND
-  const squash = f.landed < 0.24 ? Math.sin(f.landed * 13) : 0
+  const reaction = f.discovery >= 0 ? f.sights[f.discovery].age : f.age
+  const waving = reaction < 1.25 && !f.reduced && f.aim == null
+    ? Math.sin(Math.min(1, reaction * 5) * Math.PI / 2) * Math.min(1, 3.5 * (1.25 - reaction)) : 0
+  const air = f.y < f.ground
+  const squash = f.landed < .24 ? Math.sin(f.landed * 13) : 0
   const wind = f.reduced ? 0 : Math.sin(f.t * 4.4)
-  const gait = f.run * Math.sin(f.step)
-  const breath = air ? 0 : 1.05 * Math.sin(f.t * 2.6) - Math.abs(gait) * 3 + squash * 4
-  const sway = air ? -3 : gait * 1.8
+  const gait = f.run * Math.cos(f.step)
+  const breath = air || f.reduced ? 0 : (1 - f.run) * 1.05 * Math.sin(f.t * 2.6) - Math.abs(gait) * 2.7 + squash * 3.8
+  const sway = air ? -3 : gait * 1.2
+  const incline = air ? 0 : f.incline * f.facing
   function finish(p: Path2D, color: string, outline: string, w: number) {
     g.fillStyle = color
     g.fill(p)
@@ -66,16 +68,33 @@ export function traveller(g: Pen, f: Walk, slug: Realm) {
     g.restore()
   }
   function leg(front: boolean) {
-    const phase = front ? 1 : -1
-    const cycle = phase * gait
-    const up = Math.max(0, -Math.cos(f.step) * phase) * f.run
+    // The supporting shoe rolls from heel to toe, while the returning leg
+    // flexes at the knee. Place both soles on the actual tangent of the slope.
+    const sign = front ? 1 : -1
+    const phase = (f.step / (2 * Math.PI) + (front ? 0 : .5)) % 1
+    const swing = Math.max(0, Math.sin((phase - .5) * Math.PI * 2)) * f.run
+    const reach = phase < .5 ? 1 - phase * 4 : -Math.cos((phase - .5) * Math.PI * 2)
+    const hipX = sign * 4 + f.run * 2
+    const hipY = -22 + breath
+    const toeX = air ? (front ? 11 : -16) : sign * 5 + reach * f.run * 13
+    const footX = f.x + f.facing * toeX
+    const lineHeight = f.trail.y(footX) - f.ground
+    const toeY = air ? (front ? -10 : -5) : lineHeight - swing * 9
+    const angle = air ? (front ? -.3 : .82) : Math.atan(f.trail.slope(footX) * f.facing) + swing * .75
+    const ankleX = toeX + 10 * Math.sin(angle)
+    const ankleY = toeY - 10 * Math.cos(angle)
+    const kneeX = (hipX + ankleX) / 2 + (air ? 6 : 1.6 + swing * 6)
+    const kneeY = (hipY + ankleY) / 2 - 1.5 - swing
+    const trouser = front ? shade : '#253048'
+    for (const width of [11, 7.8]) {
+      const color = width === 11 ? ink : trouser
+      line(hipX, hipY, kneeX, kneeY, color, width)
+      line(kneeX, kneeY, ankleX, ankleY, color, width)
+    }
     g.save()
-    g.translate(phase * 5, -22 + breath * 0.36)
-    g.rotate(air ? (front ? -0.8 : 0.48) : cycle * 0.8)
-    line(0, 0, 0, 10, ink, 12)
-    line(0, 0, 0, 10, front ? shade : '#253048', 8)
-    g.translate(0, 9)
-    g.rotate(air ? 0.8 : up * 0.95)
+    g.translate(toeX, toeY)
+    g.rotate(angle)
+    g.translate(0,-13)
     path('M-5-2 H5 L6 5 Q12 5 12 10 Q12 13 7 13 H-4 Q-6 13-6 10Z', front ? shade : '#21223a')
     line(-4, 1, 4, 1, front ? scarf : cloth, 3.3)
     line(-4, 10.4, 10, 10.4, front ? trim : '#c58565', 2.35)
@@ -99,21 +118,32 @@ export function traveller(g: Pen, f: Walk, slug: Realm) {
   }
   g.save()
   g.lineJoin = g.lineCap = 'round'
-  const close = 1 - (GROUND - f.y) / 190
-  oval(f.x, GROUND + 1, 27 * close, 5 * close, '#100a274d')
-  oval(f.x, GROUND, 17 * close, 2.6 * close, '#100a274d')
+  const close = Math.max(.18, 1 - (f.ground - f.y) / 195)
+  const shadowAngle = Math.atan(f.incline)
+  oval(f.x, f.ground + 1, 27 * close, 5 * close, '#100a274d', '', 0, shadowAngle)
+  oval(f.x, f.ground, 17 * close, 2.6 * close, '#100a274d', '', 0, shadowAngle)
   g.translate(f.x, f.y)
   g.scale(f.facing, 1)
   leg(false)
   leg(true)
   g.translate(sway + f.run * 2.5, breath)
-  g.rotate(air ? 0.07 : 0.045 * f.run)
+  g.rotate(air ? .07 : (.062 - .09 * incline) * f.run - .026 * incline)
   // Stitched pack, rolled blanket and trailing scarf move behind the torso.
   g.save()
   g.translate(-9, -45)
   g.rotate(-0.38 + wind * 0.11 + f.run * 0.36 - (air ? f.lift * 0.0005 : 0))
-  path('M3-4 Q-13-12-24-7 L-43-13 L-37-4 L-44 1 Q-32 5-21 2 Q-9-4-3 4Z', scarf)
-  line(-38, -8, -36, -1, trim, 2)
+  // A continuous, tapered ribbon. Its free end lags behind the knot.
+  const flutter = (f.reduced ? 0 : Math.sin(f.t * 6.4 - 1.4)) * (2.4 + f.run * 3.6)
+  g.beginPath()
+  g.moveTo(3,-4)
+  g.bezierCurveTo(-15,-15,-21,flutter,-44,-10 + flutter)
+  g.lineTo(-38,-1 + flutter)
+  g.lineTo(-45,4 + flutter)
+  g.bezierCurveTo(-29,8 + flutter,-12,-2,-3,4)
+  g.fillStyle=scarf; g.fill()
+  g.strokeStyle=ink; g.lineWidth=1.8; g.stroke()
+  line(-38,-6 + flutter,-36,1 + flutter,trim,1.9)
+  line(-18,-5,-28,flutter-2,'#ffffff66',1.4)
   g.restore()
   if (kind === 'sword') {
     path('M-32-64 L-27-67 L4-20 L3-12 L-2-15Z', '#24304d')
@@ -135,7 +165,8 @@ export function traveller(g: Pen, f: Walk, slug: Realm) {
   path('M-15-53 Q0-45 14-53 Q17-52 15-44 L8-40 L-15-45Z', scarf)
   line(-6, -45, 5, -44, cream, 1.7)
   g.translate(3, -68)
-  const aim = f.pointer && !f.reduced ? Math.max(-1, Math.min(1, (f.pointer.y - f.y + 68) / 130)) : -0.28
+  const gaze = f.pointer || (f.discovery >= 0 && !f.reduced ? f.targets[f.discovery] : null)
+  const aim = gaze ? Math.max(-1, Math.min(1, (gaze.y - f.y + 68) / 130)) : -.28
   g.rotate(aim * 0.12 - f.run * 0.055 - 0.09 * waving)
   oval(-2, -3, 24, 23, hair, ink, 2.3)
   if (kind === 'rain' || kind === 'cat' || kind === 'dune') {
@@ -150,11 +181,12 @@ export function traveller(g: Pen, f: Walk, slug: Realm) {
   }
   path('M-14-7 Q-2-18 17-11 L20-5 Q23 8 15 14 Q7 19-6 15 Q-14 13-15 7 Q-22 9-21 2 Q-20-3-15 0Z', peach)
   oval(4, 3, 15.5, 12.2, cream)
-  const blink = f.t % 4.2 > 4.03
+  const blink = !f.reduced && f.t % 4.2 > 4.03
   for (const x of [0, 13]) {
     oval(x - 1, 8, 3.8, 1.6, '#ff917cbb')
-    oval(x, 2 + aim, 2.15, blink ? 0.55 : 3.4, ink)
-    if (!blink) oval(x + 0.65, 0.8 + aim, 0.87, 1.18, '#fff')
+    const eye = x + (gaze ? Math.max(-1, Math.min(1, (gaze.x - f.x) * f.facing / 120)) : 0)
+    oval(eye, 2 + aim, 2.15, blink ? 0.55 : 3.4, ink)
+    if (!blink) oval(eye + 0.65, 0.8 + aim, 0.87, 1.18, '#fff')
   }
   path('M5 7 Q7 10 9 7', waving > 0.1 ? '#f47773' : peach, ink, 1.25)
   path('M-16 5 Q-20-9-13-17 Q10-30 21-12 L23-5 Q14-5 11-13 Q8-6-3-5 L-1-11 Q-6-4-12-4 L-12 4Z', hair)

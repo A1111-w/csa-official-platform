@@ -16,14 +16,31 @@ describe('landscapes and character', () => {
     expect(art.title).toBe(landscapes[book.realm])
     expect(art.labels).toHaveLength(4)
     expect(art.accent).toMatch(/^#[0-9a-f]{6}$/i)
-    STOPS.forEach((x, i) => {
+    const heights = art.trail.knots.map(k => k[1])
+    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(34)
+    expect(art.sights).toHaveLength(2)
+    expect(art.duet.length).toBeGreaterThanOrEqual(2)
+    for (const sight of art.sights) {
+      expect(sight.x).toBeGreaterThan(30)
+      expect(sight.y).toBeGreaterThan(30)
+      expect(sight.rx).toBeGreaterThanOrEqual(35)
+      expect(sight.ry).toBeGreaterThanOrEqual(35)
+      expect(objectAt(sight.x,sight.y,art.labels,art.trail)).toBe(-1)
+    }
+    art.trail.stops.forEach((x, i) => {
       expect(art.labels[i]).toBeGreaterThan(35)
-      expect(art.labels[i]).toBeLessThan(GROUND - 100)
-      expect(objectAt(x, art.labels[i], art.labels)).toBe(i)
-      expect(objectAt(x + 140, GROUND - 50, art.labels)).toBe(i)
-      expect(objectAt(x, HEIGHT - 36, art.labels)).toBe(-1)
-      expect(objectAt(x + 160, GROUND - 100, art.labels)).toBe(-1)
+      expect(art.labels[i]).toBeLessThan(art.trail.y(x) - 100)
+      expect(objectAt(x, art.labels[i], art.labels, art.trail)).toBe(i)
+      expect(objectAt(x + 140, art.trail.y(x) - 50, art.labels, art.trail)).toBe(i)
+      expect(objectAt(x, HEIGHT - 36, art.labels, art.trail)).toBe(-1)
+      expect(objectAt(x + 160, art.trail.y(x) - 100, art.labels, art.trail)).toBe(-1)
     })
+  })
+  it('keeps twelve different routes and discovery pairs', async () => {
+    const art = await Promise.all(collection.map(row => loadWorld(storyFor(row.member.id)!.slug)))
+    expect(new Set(art.map(a => a.trail.stops.join(','))).size).toBe(12)
+    expect(new Set(art.map(a => a.duet)).size).toBe(12)
+    expect(new Set(art.flatMap(a => a.sights.map(s=>s.name))).size).toBe(24)
   })
   it('tracks fast shortcuts in view, honours turns and reaches the fourth stop', () => {
     const f = startWalk()

@@ -1,6 +1,7 @@
-import { HEIGHT, STOPS, WIDTH, type Pen, type Realm, type World } from './world'
+import { HEIGHT, WIDTH, type Pen, type Realm, type World } from './world'
 import { traveller } from './traveller'
-import type { Walk } from './motion'
+import { configure, type Walk } from './motion'
+import { footprints } from './footprints'
 
 type Group = 'mountains' | 'atelier' | 'foundry'
 const chunks: Record<Group, () => Promise<Partial<Record<Realm, World>>>> = {
@@ -80,6 +81,33 @@ function glint(g: Pen, x: number, y: number, r: number, color: string) {
   g.restore()
 }
 
+// A small glint on each discoverable part doubles as a precise hit cue.
+function signals(g: Pen, f: Walk, color: string) {
+  f.targets.forEach((target, i) => {
+    if (target.x + target.rx < f.camera || target.x - target.rx > f.camera + f.width) return
+    const state = f.sights[i]
+    const wave = f.reduced ? 0 : Math.sin(f.t * 2.3 + .85 * i)
+    const dx = target.x + target.rx * .55, dy = target.y - target.ry * .55
+    const radius = (state.hover ? 17 : state.near || !state.hits ? 10 : 5) + wave * 1.8
+    g.save()
+    g.translate(dx, dy)
+    g.globalAlpha = state.hits && !state.hover ? .67 : .98
+    g.beginPath()
+    g.fillStyle = '#0a1227c9'
+    g.ellipse(0,0, radius * .9, radius * .9, 0, 0, Math.PI * 2)
+    g.fill()
+    g.lineWidth = 1.35
+    g.strokeStyle = color
+    g.stroke()
+    glint(g, 0, 0, radius * .83, '#fff6cf')
+    if (state.hover || !state.hits) {
+      glint(g, -radius, -radius + wave * 2, 3, '#fffbda')
+      glint(g, radius * .68, -radius * 1.4, 3.5 + wave, color)
+    }
+    g.restore()
+  })
+}
+
 function wake(g: Pen, f: Walk, color: string) {
   if (f.reduced) return
   if (f.landed < .45) {
@@ -88,7 +116,7 @@ function wake(g: Pen, f: Walk, color: string) {
     g.beginPath()
     g.strokeStyle = color
     g.lineWidth = 2.2
-    g.ellipse(f.x, f.y, 12 + q * 41, 4 + q * 5, 0, 0, Math.PI * 2)
+    g.ellipse(f.x, f.ground, 12 + q * 41, 4 + q * 5, Math.atan(f.incline), 0, Math.PI * 2)
     g.stroke()
   }
   if (f.run > .12) {
@@ -105,7 +133,7 @@ function wake(g: Pen, f: Walk, color: string) {
       const a = i * 2.4
       const r = 54 + 85 * Math.sin(q * 1.92)
       g.globalAlpha = 1 - q
-      glint(g, STOPS[f.hit] + Math.cos(a) * r, 327 + Math.sin(a) * r * .71 - 64 * q, Math.sin(q * Math.PI) * (i % 2 ? 9 : 15), i % 3 === 1 ? color : '#fff5cd')
+      glint(g, f.trail.stops[f.hit] + Math.cos(a) * r, f.trail.y(f.trail.stops[f.hit]) - 115 + Math.sin(a) * r * .71 - 64 * q, Math.sin(q * Math.PI) * (i % 2 ? 9 : 15), i % 3 === 1 ? color : '#fff5cd')
     }
   }
   if (f.finish < 2.8) {
@@ -139,35 +167,45 @@ export function renderer(canvas: HTMLCanvasElement, realm: Realm, world: World) 
   const sky = cached(world.sky, ratio)
   const scenery = cached(world.scenery, ratio)
   const deck = cached(world.deck, ratio)
-  function layer(image: HTMLCanvasElement, camera: number) {
-    g!.drawImage(image, -camera, 0, WIDTH, HEIGHT)
-  }
-  function dynamic(fn: World['air'], frame: Walk) {
-    if (!fn) return
-    g!.save()
-    g!.translate(-frame.camera, 0)
-    g!.beginPath()
-    fn(g!, frame)
-    g!.restore()
-  }
-  function actor(ctx: Pen, f: Walk) {
-    traveller(ctx, f, realm)
-    wake(ctx, f, world.accent)
+  function composite(ctx: Pen, f: Walk, mode: 'live' | 'portrait' | 'scenery') {
+    function layer(image: HTMLCanvasElement, camera: number) {
+      ctx.drawImage(image, -camera, 0, WIDTH, HEIGHT)
+    }
+    function dynamic(fn: World['air']) {
+      if (!fn) return
+      ctx.save()
+      ctx.translate(-f.camera, 0)
+      ctx.beginPath()
+      fn(ctx, f)
+      ctx.restore()
+    }
+    const mid = (WIDTH - f.width) / 2
+    ctx.setTransform(ctx.canvas.width / f.width, 0, 0, ctx.canvas.height / HEIGHT, 0, 0)
+    layer(sky, f.camera * .32 + mid * .68)
+    layer(scenery, f.camera * .63 + mid * .37)
+    dynamic(world.air)
+    layer(deck, f.camera)
+    dynamic(world.animate)
+    ctx.save()
+    ctx.translate(-f.camera, 0)
+    if (mode === 'live') {
+      footprints(ctx, f, world.accent)
+      signals(ctx, f, world.accent)
+    }
+    if (mode !== 'scenery') traveller(ctx, f, realm)
+    if (mode === 'live') wake(ctx, f, world.accent)
+    ctx.restore()
+    dynamic(world.foreground)
   }
   return {
     paint(f: Walk) {
-      const mid = (WIDTH - f.width) / 2
-      g.setTransform(canvas.width / f.width, 0, 0, canvas.height / HEIGHT, 0, 0)
-      layer(sky, f.camera * .32 + mid * .68)
-      layer(scenery, f.camera * .63 + mid * .37)
-      dynamic(world.air, f)
-      layer(deck, f.camera)
-      dynamic(world.animate, f)
-      g.save()
-      g.translate(-f.camera, 0)
-      actor(g, f)
-      g.restore()
-      dynamic(world.foreground, f)
+      if (world.trail && f.trail !== world.trail) configure(f,world.trail,world.sights)
+      composite(g, f, 'live')
+    },
+    // Reuse the resident layers. The viewfinder owns one separate, fixed-size
+    // output buffer; its timeline never seeks or replaces the user's walk.
+    capture(target: Pen, frame: Walk, withVisitor: boolean) {
+      composite(target, frame, withVisitor ? 'portrait' : 'scenery')
     },
     release() {
       for (const layer of [sky, scenery, deck, canvas]) layer.width = layer.height = 0

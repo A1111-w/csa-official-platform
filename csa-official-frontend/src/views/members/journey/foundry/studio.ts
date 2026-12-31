@@ -1,4 +1,5 @@
-import { GROUND, HEIGHT, STOPS, WIDTH, randomSeed, type Pen, type WorldFrame } from '../world'
+import type { Trail } from '../trail'
+import { HEIGHT, WIDTH, randomSeed, type Pen, type WorldFrame } from '../world'
 
 type Ink = string | CanvasGradient
 export const tau = Math.PI * 2
@@ -230,12 +231,11 @@ export function time(f: WorldFrame) {
 
 // The character stops to the left of the equipment. Approach warms the lamps,
 // the pointer steers moving parts, and the last activation gets a short pulse.
-export function signal(f: WorldFrame, i: number) {
-  const x = STOPS[i]
-  const distance = Math.hypot(f.x - x + 50, f.y - GROUND)
+export function signal(f: WorldFrame, i: number, x: number) {
+  const distance = Math.hypot(f.x - x + 50, f.y - f.ground)
   const near = Math.max(0, 1 - distance / 265)
   const dx = f.pointer ? f.pointer.x - x : 0
-  const hover = f.pointer ? Math.max(0, 1 - Math.hypot(dx, (f.pointer.y - 298) * 0.7) / 215) : 0
+  const hover = f.pointer ? Math.max(0, 1 - Math.hypot(dx, (f.pointer.y - f.ground + 142) * 0.7) / 215) : 0
   const seen = Boolean(f.visited & (1 << i))
   const on = f.focus === i
   const age = f.hit === i && !f.reduced ? f.age : Infinity
@@ -244,4 +244,81 @@ export function signal(f: WorldFrame, i: number) {
   const power = Math.min(1, 0.38 * near + 0.58 * hover + (seen ? 0.32 : 0) + (on ? 0.23 : 0))
   const aim = hover * Math.max(-1, Math.min(1, dx / 80))
   return { power, pulse, phase, aim, seen }
+}
+
+// Offset the trail's cubic segments without skewing details on level platforms.
+// Traversing the bottom edge backwards leaves one continuous walkable surface.
+export function strip(g: Pen, route: Trail, top: number, bottom: number, color: Ink) {
+  g.beginPath()
+  route.trace(g, top)
+  const points = route.knots
+  g.lineTo(WIDTH, points.at(-1)![1] + bottom)
+  for (let i = points.length - 1; i > 0; i--) {
+    const [x, a] = points[i],
+      [prev, b] = points[i - 1]
+    const step = (x - prev) / 3
+    g.bezierCurveTo(x - step, a + bottom, prev + step, b + bottom, prev, b + bottom)
+  }
+  g.closePath()
+  g.fillStyle = color
+  g.fill()
+}
+
+export function contour(g: Pen, route: Trail, y: number, color: Ink, width = 1) {
+  g.beginPath()
+  route.trace(g, y)
+  g.strokeStyle = color
+  g.lineWidth = width
+  g.stroke()
+}
+
+export function ease(elapsed: number, duration: number, delay = 0) {
+  const x = Math.min(1, Math.max(0, (elapsed - delay) / duration))
+  return x * x * (3 - 2 * x)
+}
+
+export function response(f: WorldFrame, i: number, duration = 2.8) {
+  const state = f.sights[i]
+  const age = f.reduced ? Infinity : state.age
+  const powered = state.hits > 0
+  const phase = ease(age, duration)
+  const ready = powered ? ease(age, 0.57) : 0
+  const surge = phase < 1 ? sin(Math.PI * phase) : 0
+  const attention = (state.hover ? 0.56 : 0) + (state.near ? 0.24 : 0)
+  return { powered, age, phase, ready, surge, attention, cycle: state.hits }
+}
+
+export function together(f: WorldFrame) {
+  return f.sights[0].hits > 0 && f.sights[1].hits > 0
+}
+
+// A small reusable mirror avoids repeatedly reading back the entire deck.
+let mirror: HTMLCanvasElement | undefined
+export function reflection(g: Pen, x: number, y: number, width: number, depth: number, opacity: number) {
+  if (typeof document === 'undefined' || !g.canvas?.width || !g.drawImage) return
+  const sx = g.canvas.width / WIDTH,
+    sy = g.canvas.height / HEIGHT
+  const w = Math.ceil(width * sx),
+    d = Math.ceil(depth * sy)
+  mirror ??= document.createElement('canvas')
+  if (mirror.width !== w || mirror.height !== d) {
+    mirror.width = w
+    mirror.height = d
+  }
+  const sample = mirror.getContext('2d')
+  if (!sample) return
+  sample.clearRect(0, 0, w, d)
+  sample.save()
+  sample.translate(0, d)
+  sample.scale(1, -1)
+  sample.drawImage(g.canvas, (x - width / 2) * sx, (y - depth * 2.38) * sy, width * sx, depth * 2.38 * sy, 0, 0, w, d)
+  sample.restore()
+  sample.save()
+  sample.globalCompositeOperation = 'destination-in'
+  rect(sample, 0, 0, w, d, v(sample, 0, d, '#ffffff', '#ffffff65', '#ffffff00'))
+  sample.restore()
+  g.save()
+  g.globalAlpha = opacity
+  g.drawImage(mirror, x - width * 0.5, y, width, depth)
+  g.restore()
 }

@@ -1,4 +1,6 @@
-import { STOPS, randomSeed, type Pen, type World } from '../world'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import { trail } from '../trail'
+import { alpineDistance, enamel, gilding, iceViaduct, instruments, launchPlatform, zodiac } from './astral'
 import {
   box,
   cos,
@@ -15,6 +17,7 @@ import {
   poly,
   radial,
   rect,
+  reflection,
   rivet,
   signal,
   sin,
@@ -27,8 +30,25 @@ import {
   visible,
 } from './studio'
 
-const gilding = ['#633b24', '#bf8846', '#ffdd96', '#fff8d2', '#9a6033', '#502d1f', '#deab56']
-const enamel = ['#13223d', '#5178a0', '#365484', '#1a365b', '#0d203e', '#071022', '#31547d']
+const route = trail(
+  [327, 760, 1370, 1805],
+  [
+    [0, 430],
+    [457, 430],
+    [615, 475],
+    [885, 475],
+    [1222, 366],
+    [1491, 366],
+    [1669, 445],
+    [1932, 445],
+    [2100, 403],
+  ],
+  'snow',
+)
+const sights = [
+  { x: 550, y: 194, rx: 59, ry: 64, name: '展开卫星', result: '太阳翼伸开，星图连成一片' },
+  { x: 1104, y: 238, rx: 70, ry: 103, name: '发射火箭', result: '火箭离开塔架，穿过星河' },
+] as const
 const white = '#e7fcff'
 const ice = '#98f9ff'
 const gold = '#ffcf75'
@@ -152,6 +172,7 @@ function valley(g: Pen) {
   peaks(g, true)
   rect(g, 0, 150, 2100, 261, v(g, 150, 232, '#9de5fa00', '#88c5ed1e', '#93c9e5', '#3978a4'))
   peaks(g, false)
+  alpineDistance(g)
   rect(g, 0, 176, 2100, 237, v(g, 176, 237, '#22477e00', '#4c89c38c', '#305581'))
   for (let j = 0; j < 3; j++) {
     const color = ['#245083', '#17365e', '#0f2547'][j]
@@ -171,71 +192,6 @@ function valley(g: Pen) {
     pine(g, x, 426, rand(102, 186), '#0e2542', true)
   }
   grain(g, 0.062)
-}
-
-function parapet(g: Pen) {
-  const rand = randomSeed(92)
-  for (let x = -50; x < 2130; x += 104) {
-    rect(g, x - 3, 333, 7, 88, h(g, x - 3, 7, ...gilding))
-    for (const s of [-1, 1]) {
-      local(g, x + 52, 375, s * 0.44)
-      oval(g, 0, 0, 39, 15, null, '#b78d54', 1.4)
-      g.restore()
-    }
-    disc(g, x + 52, 375, 9, '#183653', gold)
-    spark(g, x + 52, 375, 7, '#e5b464')
-  }
-  for (const y of [331, 398]) rect(g, 0, y, 2100, 8, v(g, y, 8, ...gilding))
-  for (let x = 54; x < 2130; x += 520) {
-    box(g, x - 15, 325, 30, 85, 2, h(g, x - 15, 30, ...enamel), '#bb893d')
-    for (const y of [322, 338, 388]) box(g, x - 18, y, 36, 8, 2, h(g, x - 18, 36, ...gilding))
-    disc(g, x, 303, 16, radial(g, x, 300, 19, '#ffffdf', '#ffe595', '#c48131'), '#ffe298', 1.5)
-    oval(g, x, 303, 23, 6, null, '#d49e4d', 3, -0.44)
-    glow(g, x, 301, 66, 69, gold, 0.61)
-    spark(g, x, 302, 14, '#fffddb')
-  }
-  rect(g, 0, 406, 2100, 154, v(g, 406, 154, '#294c74', '#799bb2', '#31537b', '#172947', '#071224'))
-  for (let x = -210; x < 2310; x += 126) {
-    line(g, x, 406, x + 0.106 * (x - 1050), 478, '#0c2042', 2.2)
-    line(g, x + 2, 406, x + 0.106 * (x - 1050) + 2, 478, '#bbd9e2', 0.8)
-  }
-  for (const y of [407, 433, 471]) {
-    line(g, 0, y, 2100, y, '#1b2a48', 1.5)
-    line(g, 0, y + 1, 2100, y + 1, '#d4f6fe', 0.7)
-  }
-  for (let i = 0; i < 733; i++) {
-    const y = rand(409, 477),
-      x = rand(0, 2100)
-    line(g, x, y, x + rand(1, 24), y, '#deffff43', 0.78)
-  }
-  rect(g, 0, 474, 2100, 16, v(g, 474, 16, ...enamel))
-  rect(g, 0, 487, 2100, 5, v(g, 487, 5, ...gilding))
-  for (let x = -20; x < 2150; x += 83) {
-    const star = (x + 20) % 332 === 0
-    box(g, x - 32, 498, 64, 93, 31, '#081731', '#43618a', 3)
-    box(g, x - 25, 505, 50, 80, 25, v(g, 505, 65, '#1684a1', '#124066', '#121c40'), '#162647', 2)
-    for (let n = 0; n < 3; n++) line(g, x - 14 + n * 14, 512, x - 14 + n * 14, 560, '#09182e', 4)
-    line(g, x - 24, 530, x + 24, 530, '#09182e', 5)
-    if (star) {
-      disc(g, x, 492, 18, '#0d2448', gold, 2)
-      spark(g, x, 492, 16, gold)
-    }
-  }
-  for (const [x, height] of [
-    [8, 142],
-    [39, 115],
-    [442, 63],
-    [635, 83],
-    [955, 108],
-    [1017, 80],
-    [1369, 71],
-    [1541, 103],
-    [1952, 71],
-    [2092, 158],
-  ]) {
-    pine(g, x, 586, height, '#07152b', true)
-  }
-  rect(g, 0, 485, 2100, 75, v(g, 485, 75, '#050e1700', '#060d20aa'))
 }
 
 function plinth(g: Pen, y: number, w: number) {
@@ -434,21 +390,27 @@ function rays(g: Pen, x: number, y: number, angle: number, radius: number, power
 export const lunar: World = {
   title: '月海观测站',
   accent: '#a1edff',
-  labels: [125, 147, 147, 136],
+  trail: route,
+  labels: [101, 173, 80, 114],
+  sights,
+  duet: '星鲸洄游',
   sky: skyAtlas,
   scenery: valley,
   deck(g) {
-    parapet(g)
+    iceViaduct(g, route)
+    launchPlatform(g, route, sights[1])
     const stations = [telescope, armillary, dome, chart]
-    STOPS.forEach((x, i) => {
-      local(g, x, 434)
+    route.stops.forEach((x, i) => {
+      local(g, x, route.y(x) - 8)
       glow(g, 0, 8, 131, 18, '#8edbff', 0.31)
       stations[i](g)
       g.restore()
+      reflection(g, x, route.y(x) - 5, 217, 32, 0.21)
     })
     grain(g, 0.063)
   },
   air(g, f) {
+    zodiac(g, sights, f)
     const t = time(f)
     for (let i = 0; i < 56; i++) {
       const x = (i * 409.7) % 2100,
@@ -468,12 +430,13 @@ export const lunar: World = {
     }
   },
   animate(g, f) {
+    instruments(g, sights, f)
     const t = time(f)
-    STOPS.forEach((x, i) => {
+    route.stops.forEach((x, i) => {
       if (!visible(f, x, 410)) return
-      const { power, pulse, phase, aim, seen } = signal(f, i)
+      const { power, pulse, phase, aim, seen } = signal(f, i, x)
       const strength = 0.09 + 0.055 * sin(1.8 * t + i) + power * 0.59 + pulse * 0.74
-      local(g, x, 434)
+      local(g, x, route.y(x) - 8)
       glow(g, 8, 9, 119, 18, ice, strength * 0.65)
       if (i === 0) {
         rays(g, 118, -232, -0.51, 32, strength)
@@ -518,7 +481,22 @@ export const lunar: World = {
       g.restore()
     })
   },
-  foreground(g, f) {
+  foreground(g: Pen, f: WorldFrame) {
+    for (const [x, height] of [
+      [-8, 186],
+      [36, 117],
+      [463, 94],
+      [641, 116],
+      [922, 138],
+      [1291, 122],
+      [1461, 189],
+      [1510, 128],
+      [1702, 103],
+      [1990, 110],
+      [2095, 180],
+    ]) {
+      if (visible(f, x, 64)) pine(g, x, 586, height, '#08172f', true)
+    }
     const t = time(f)
     for (let i = 0; i < 24; i++) {
       const x = (i * 233 + sin(i + t * 0.34) * 21) % 2100

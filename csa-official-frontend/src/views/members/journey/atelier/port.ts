@@ -1,5 +1,18 @@
-import { randomSeed, STOPS, type Pen, type World } from '../world'
-import { across, box, cat, dot, down, glint, grain, haze, line, linear, oval, place, poly, radial, response, shadow, shape, visible } from './paint'
+import { trail } from '../trail'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import {
+  across, along, band, box, cat, dot, down, duet, gesture, glint, grain, haze,
+  line, linear, oval, place, poly, radial, response, seam, shadow, shape, visible,
+} from './paint'
+
+const path = trail([253, 778, 1380, 1864], [
+  [0, 367], [136, 382], [393, 382], [638, 431], [882, 431], [1094, 486],
+  [1503, 486], [1727, 417], [1988, 417], [2100, 385],
+], 'stone')
+const sights: World['sights'] = [
+  { x: 517, y: 179, rx: 64, ry: 96, name: '点亮灯塔', result: '转动航标灯，扫出两道金色光束' },
+  { x: 1080, y: 299, rx: 115, ry: 70, name: '拉响汽笛', result: '小拖船扬起彩旗，烟囱喷出水汽' },
+]
 
 const ink = '#243344'
 const cocoa = '#63322e'
@@ -65,7 +78,7 @@ function sail(g: Pen, x: number, y: number, scale: number, c: string) {
 }
 
 function headland(g: Pen) {
-  for (const [x, y, s] of [[435, 289, .93], [1631, 278, .7]]) {
+  for (const [x, y, s] of [[104, 284, .51], [1631, 278, .7]]) {
     place(g, x, y, () => {
       const trunk = 'M-34 0L-21 -135L22 -135L34 0Z'
       shape(g, trunk, across(g, -34, 34, '#ffdca0', '#fff1c7', '#c97957'), '#c55e44')
@@ -362,6 +375,142 @@ function van(g: Pen) {
 }
 
 
+function quay(g: Pen) {
+  const r = randomSeed(44)
+  // Dark water is visible through the trestlework. Lower benches of brick
+  // carry the stalls while the central floating pier is timber.
+  for (let x = 0; x < 2140; x += 97) {
+    const y = path.y(x)
+    line(g, x + 3, y + 91, x + 102, path.y(x + 97) + 44, '#422635', 13)
+    line(g, x, y + 91, x + 98, path.y(x + 97) + 45, '#8c4131', 4)
+    box(g, x - 13, y + 32, 26, 108, across(g, x - 13, x + 13, '#ab5731', '#542631', '#2a2635'), 5)
+    for (let k = 0; k < 5; k++) {
+      box(g, x - 17, y + 62 + 6 * k, 34, 6, bronze(g, x - 16, 32), 2, '#773520')
+    }
+    oval(g, x, y + 134, 29, 6, '#174352b8')
+    for (let i = 0; i < 5; i++) line(g, x - r(2, 18), y + 141 + i * 5, x + r(4, 16), y + 141 + i * 5, '#f3a75883', 2)
+    if (x % 3 === 0) {
+      place(g, x + 42, path.y(x + 42) + 75, () => {
+        dot(g, 0, 0, 29, undefined, '#502938', 15)
+        dot(g, 0, 0, 28, undefined, '#ff6133', 10)
+        for (let j = 0; j < 4; j++) {
+          box(g, -5, -34, 10, 13, '#ffeac5', 1)
+          g.rotate(Math.PI * .5)
+        }
+        dot(g, 0, 0, 19, undefined, '#f2b460', 2)
+      })
+    }
+  }
+  for (let x = 0; x <= 2120; x += 86) {
+    if (x > 900 && x < 1210) continue
+    const y = path.y(x) - 45
+    box(g, x - 4, y - 41, 8, 47, pine)
+    dot(g, x, y - 41, 6, bronze(g, x - 6, 13), ink)
+    if (x < 902 && x > 794) continue
+    for (const off of [-32, -9]) {
+      line(g, x, y + off, x + 87, path.y(x + 86) - 45 + off, '#1e474b', 5)
+      line(g, x, y + off - 2, x + 87, path.y(x + 86) - 47 + off, '#ffbd5d', 1.4)
+    }
+  }
+  band(g, path, -48, 65, '#623038')
+  band(g, path, -44, 32, '#874a37')
+  seam(g, path, -46, '#ffda7d', 5)
+  for (let row = 0; row < 4; row++) {
+    const top = [-44, -31, -14, 6, 33][row]
+    const bottom = [-44, -31, -14, 6, 33][row + 1] - 1
+    const step = 56 + row * 9
+    for (let x = row % 2 ? -step / 2 : 0; x < 2114; x += step) {
+      const a = path.y(x), b = path.y(x + step)
+      const shade = ['#df8c55', '#d77f49', '#eaa059', '#dfa354'][Math.floor(r(0, 4))]
+      poly(g, [x + 1, a + top, x + step - 1, b + top, x + step - 1, b + bottom, x + 1, a + bottom],
+        down(g, (a + b) / 2 + top, (a + b) / 2 + bottom, '#ffd27b', shade, '#c06739'))
+      line(g, x + 1, a + top, x + step - 1, b + top, '#ffe49b', 1.4)
+      for (let j = 0; j < 8; j++) {
+        const u = x + r(3, step - 3)
+        oval(g, u, path.y(u) + r(top + 2, bottom - 1), r(.5, 2), .7, '#61242b47')
+      }
+    }
+  }
+  for (let x = 890; x < 1240; x += 23) {
+    const y = path.y(x), v = path.y(x + 23)
+    poly(g, [x, y - 47, x + 22, v - 47, x + 22, v + 35, x, y + 35], down(g, y - 47, y + 34, '#ffbb66', '#d16e37', '#a5422a'))
+    for (let j = 0; j < 5; j++) {
+      const u = x + r(1, 21), start = path.y(u) - r(8, 40)
+      line(g, u, start, u, start + r(12, 39), '#803c2982')
+    }
+    for (const off of [-41, 26]) dot(g, x + 12, y + off, 2, '#73372d', '#f2b353')
+  }
+  for (const x of [137, 652, 1229, 1603, 1930]) along(g, path, x, 17, () => {
+    line(g, -30, 2, 24, 2, '#86402d7a', 2)
+    for (let j = -2; j <= 2; j++) line(g, j * 11, -1, j * 11, 5, '#ffe3a4', 1.5)
+    line(g, 10, 2, 63, 2, '#fff9bc69')
+  })
+  seam(g, path, 34, '#ffcd65', 5)
+  for (let x = 0; x < 2130; x += 85) {
+    const a = path.y(x), b = path.y(x + 85)
+    poly(g, [x, a + 36, x + 83, b + 36, x + 83, b + 62, x, a + 62], walnut(g, a + 31, 37), '#5d2730')
+    line(g, x + 1, a + 39, x + 81, b + 39, '#ffba58', 1.7)
+    for (const p of [9, 74]) dot(g, x + p, path.y(x + p) + 49, 3.6, bronze(g, x + p - 4, 8), cocoa)
+  }
+}
+
+function lanternTower(g: Pen) {
+  const { x, y } = sights[0]
+  place(g, x, y, () => {
+    shape(g, 'M-92 149Q-11 135 86 154L96 197L79 216L17 200L-29 204L-98 183Z', '#673536', cocoa, 2)
+    for (let j = 0; j < 9; j++) {
+      const u = j * 19 - 87, v = path.y(x + u) - y - 35
+      box(g, u, 145, 19, v - 134, across(g, u, u + 18, '#7b442e', '#eb9945', '#71311f'), 2, cocoa)
+      box(g, u, 159, 19, 6, '#ba6431', 1)
+      dot(g, u + 10, 162, 2.1, '#ffdc93')
+    }
+    for (let k = 0; k < 6; k++) {
+      const a = k * 2.5 + 16
+      box(g, -a, 155 + k * 8, a * 2, 9, walnut(g, 155 + k * 8, 9), 1)
+    }
+    leaves(g, 57, 199, .46)
+    leaves(g, -61, 174, .43)
+    for (const u of [-91, 93]) {
+      box(g, u - 5, 128, 10, 54, bronze(g, u - 5, 10))
+      dot(g, u, 127, 10, '#fff9ad', '#62372b', 2)
+      haze(g, u, 125, 32, 36, '#ffc5569f')
+    }
+    shape(g, 'M-44 145L-27 6H27L44 145Q0 158 -44 145Z',
+      across(g, -46, 47, '#d16a3f', '#fff5c7', '#ffe2a0', '#9c5141'), '#7c3929', 2)
+    for (let i = 0; i < 3; i++) {
+      const y = 19 + i * 45, a = 27 + .12 * y, b = a + 3
+      poly(g, [-a, y, a, y, b, y + 23, -b, y + 23],
+        across(g, -b, b, '#ac392b', '#f77032', '#e8401e', '#7a2930'), '#a33e2c')
+      line(g, -a, y, a, y, '#ffe79f8a')
+      for (let j = -1; j <= 1; j++) {
+        const u = j * (18 + i * 4)
+        box(g, u - 5, y + 5, 10, 18, ink, 4, '#ffe6aa')
+        box(g, u - 3, y + 8, 5, 11, '#ffc560', 2)
+      }
+    }
+    box(g, -14, 112, 28, 40, pine, 12, '#581f2a', 2)
+    box(g, -11, 117, 22, 36, across(g, -12, 11, '#c87a41', '#ffcb6a', '#ad4f30'), 9)
+    for (let j = 0; j < 3; j++) box(g, -17 - j * 4, 148 + j * 6, 34 + j * 8, 7, walnut(g, 148 + 6 * j, 7))
+    box(g, -29, -55, 58, 59, down(g, -51, -5, '#4f6360', '#245153'), 6, ink, 2)
+    for (const u of [-38, -23, 23, 38]) line(g, u, -6, u, 9, ink, 3)
+    oval(g, 0, -6, 45, 7, undefined, cocoa, 3)
+    box(g, -47, 6, 94, 12, walnut(g, 6, 12), 3, ink, 1.6)
+    line(g, 0, -112, 0, -61, ink, 3)
+    dot(g, 0, -112, 5, '#ffc961', cocoa)
+    shape(g, 'M-39 -56Q-34 -94 0 -95Q31 -94 39 -56Z', across(g, -39, 39, '#992935', '#ff7842', '#e64127', '#782e38'), ink, 2)
+    shape(g, 'M-31 -57Q-21 -88 0 -95Q20 -89 31 -57M-8 -56L0 -94L9 -56', undefined, '#fc9045', 1.6)
+    box(g, -42, -59, 84, 8, '#424442', 3, ink, 2)
+    for (const u of [-59, 59]) {
+      place(g, u, 122 + u * .085, () => {
+        box(g, -22, -8, 44, 43, '#f6c984', 2, cocoa)
+        poly(g, [-29, -4, 0, -31, 28, -4], '#2f6672', ink, 2)
+        box(g, -11, 3, 23, 20, '#ff9b3d', 2, pine, 3)
+        line(g, 0, 2, 0, 24, pine, 2)
+      })
+    }
+  })
+}
+
 function promenade(g: Pen) {
   const r = randomSeed(82)
   for (let k = 0; k < 4; k++) {
@@ -376,30 +525,10 @@ function promenade(g: Pen) {
       }
     })
   }
-  for (let j = 0; j < 34; j++) {
-    const x = j * 65
-    box(g, x - 4, 343, 7, 54, ink)
-    dot(g, x, 344, 6, bronze(g, x - 5, 11), ink)
-    for (const y of [351, 374]) {
-      box(g, x, y, 66, 6, pine)
-      box(g, x, y, 66, 2, '#ffbd59')
-    }
-  }
-  box(g, 0, 387, 2100, 173, down(g, 387, 546, '#df9951', '#8c5444', '#173743'))
-  for (let j = 0; j < 6; j++) {
-    const w = 54 + 10 * j, h = 12 + j * 3, y = 389 + 12 * j + 1.5 * j * (j - 1)
-    for (let x = -(j % 2) * w / 2; x < 2100; x += w) {
-      const tone = ['#df8c55', '#d77f49', '#eaa059', '#efa956'][Math.floor(r(0, 4))]
-      box(g, x + 1, y + 1, w - 2, h - 1, down(g, y, y + h, '#ffd57e', tone, '#c36e43'), 3)
-      for (let k = 0; k < 9; k++) oval(g, x + r(1, w), y + r(1, h), r(.6, 3.2), .7, '#78352748')
-    }
-  }
-  box(g, 0, 498, 2100, 62, down(g, 498, 560, '#d27c4b', '#703a38', '#1f3943'))
-  for (let x = 0; x < 2100; x += 78) {
-    box(g, x, 498, 76, 25, walnut(g, 498, 25), 4, '#562e2e')
-    for (const k of [10, 66]) dot(g, x + k, 510, 3, bronze(g, x + k - 3, 6))
-  }
-  for (const x of [46, 547, 1023, 1552, 2055]) {
+  quay(g)
+  lanternTower(g)
+  for (const x of [26, 911, 1582, 2072]) {
+    const scale = (path.y(x) - 36) / 401
     place(g, x, 0, () => {
       poly(g, [-16, 386, 23, 386, -139, 495, -218, 495], '#64263050')
       shape(g, 'M-19 401L-9 225Q-9 173 -52 138L-88 67L-40 113L1 147L-2 12L24 50L13 204L62 145L99 105L56 179L12 241L19 401Z',
@@ -420,16 +549,16 @@ function promenade(g: Pen) {
       }
       leaves(g, 12, 375, .83)
       planter(g, 46, 403, .72)
-      if (x === 547 || x === 2055) cycle(g, -29, 413, .7)
-    })
+      if (x === 2072) cycle(g, -29, 413, .7)
+    }, .75, 0, scale)
   }
   for (let j = 0; j < 463; j++) {
-    const x = r(0, 2100), y = r(395, 498)
+    const x = r(0, 2100), y = path.y(x) + r(-35, 27)
     if (Math.abs(Math.sin((x - 44) / 159)) < .76) oval(g, x - 33, y, r(3, 14), r(1, 3), '#67372d39', undefined, 0, -.34)
   }
   const shops = [cafe, desk, workshop, van]
-  STOPS.forEach((x, i) => place(g, x, 423, () => shops[i](g)))
-  for (let j = 0; j < 22; j++) leaves(g, j * 103, r(539, 591), r(.65, 1.22))
+  path.stops.forEach((x, i) => place(g, x, path.y(x) - 19, () => shops[i](g)))
+  for (const x of [33, 106, 601, 760, 1292, 1543, 2090]) leaves(g, x, r(551, 575), r(.62, 1.14))
   grain(g, .055)
 }
 
@@ -450,15 +579,195 @@ function steam(g: Pen, x: number, y: number, t: number, force: number) {
   }
 }
 
+function deepWater(g: Pen, f: WorldFrame, t: number) {
+  box(g, f.camera, 341, f.width, 219, down(g, 341, 560, '#3d918e00', '#226274', '#123953'))
+  for (let j = 0; j < 119; j++) {
+    const x = (j * 431 + 15 * Math.cos(t + j)) % 2100
+    if (!visible(f, x, 67)) continue
+    const y = 407 + (j * 37) % 151 + 3 * Math.sin(t + j)
+    oval(g, x, y, 16 + 15 * Math.cos(t * 1.2 + j), 1.1, j % 2 ? '#62bfbc75' : '#fbc26567')
+  }
+}
+
+function beacon(g: Pen, f: WorldFrame, t: number) {
+  const { x, y } = sights[0]
+  if (!visible(f, x, 575)) return
+  const { hits, pulse, progress, focus } = gesture(f.sights[0], f.reduced, 3.6)
+  const lit = hits > 0
+  const tint = hits % 2 ? '#ffdf6e' : '#cdf4ff'
+  const angle = t * .72 + (hits ? (hits - 1) * .76 + progress * (Math.PI * 2 + .76) : 0)
+  place(g, x, y - 29, () => {
+    if (lit) {
+      for (const s of [-1, 1]) {
+        const reach = 408 + 74 * Math.sin(angle) + 80 * pulse
+        const u = s * reach, v = s * Math.cos(angle) * 105 + 25
+        poly(g, [0, -13, u, v - 56, u, v + 55, 0, 13],
+          across(g, 0, u, tint + 'd8', tint + '66', tint + '00'))
+        line(g, 0, 0, u, v, across(g, 0, u, '#ffffee', '#fff39b00'), 3)
+      }
+    }
+    box(g, -25, -21, 50, 41, down(g, -21, 20, '#6b7364', lit ? tint : '#d79748', '#7d433b'), 4)
+    dot(g, 0, -1, 16, lit ? '#fffbc2' : '#ffbf6d', '#663f33', 3)
+    for (const u of [-25, -11, 11, 25]) line(g, u, -21, u, 21, ink, 3)
+    haze(g, 0, 0, 37 + 34 * focus + (lit ? 52 : 0), 29 + (lit ? 62 : 0), lit ? tint + 'ef' : '#ffb54c75')
+    glint(g, 0, -1, 7 + focus * 7 + (lit ? 14 : 0) + pulse * 17)
+    if (lit) {
+      const height = 5 * Math.sin(t * 3)
+      poly(g, [0, -78, 28, -78 + height, 43, -70 - height * .4, 28, -62 + height, 0, -60], hits % 2 ? '#ed552a' : '#48b6b7', '#ffdf96')
+      glint(g, 21, -69 + height, 7)
+    }
+  })
+}
+
+function tugboat(g: Pen, f: WorldFrame, t: number) {
+  const { x, y } = sights[1]
+  if (!visible(f, x, 235)) return
+  const { hits, pulse, u, focus } = gesture(f.sights[1], f.reduced, 2.75)
+  const tint = ['#bd4934', '#177b7a', '#db5c27', '#495baf'][hits % 4]
+  place(g, x, y, () => {
+    haze(g, 0, 65, 148, 22, '#173b4ece')
+    for (let i = 0; i < 25; i++) {
+      const v = 74 + 2.37 * i
+      const w = (117 - i * 2) * (.6 + .33 * Math.cos(i * 233 + t * 3))
+      oval(g, 13 * Math.sin(i + t), v, w, .97, i % 2 ? tint + '99' : '#fff6b395')
+    }
+    for (let i = 0; i < 6; i++) oval(g, -22, 65 + i * 3, 97 + 16 * Math.sin(t + i) + 30 * pulse, 3, undefined, '#fffab67f')
+    place(g, -9 + 13 * pulse, 5 * Math.sin(2 * t) - 9 * pulse, () => {
+      line(g, 47, 5, 47, -106, cocoa, 3.1)
+      dot(g, 47, -106, 5, '#ffd168')
+      line(g, 48, -96, -95, -18, '#613329', 1.5)
+      line(g, 48, -96, 104, 12, '#6a352a', 1.4)
+      shape(g, 'M46 -105Q25 -99 8 -108L22 -91L4 -86Q27 -81 46 -86Z', tint, '#ffde84', 1)
+      if (hits) {
+        for (let i = 0; i < 7; i++) {
+          const u = -75 + 17 * i, v = -29 - i * 9.4
+          poly(g, [u, v, u + 15, v - 8, u + 11, v + 10 + 6 * Math.cos(3 * t + i)], awningColors[(i + hits) % 4], '#ffee9c')
+        }
+      }
+      box(g, -73, -56, 35, 78, bronze(g, -73, 35), 5, cocoa, 2)
+      box(g, -76, -62, 41, 10, ink, 3)
+      box(g, -74, -44, 37, 18, tint, 2)
+      box(g, -32, -45, 76, 62, down(g, -44, 11, '#fff6c5', '#eead52'), 7, ink, 2)
+      for (let i = 0; i < 3; i++) {
+        const u = -26 + 23 * i
+        box(g, u, -35, 17, 27, down(g, -34, -8, '#29697c', '#244355'), 4, '#885631')
+        line(g, u + 4, -26, u + 10, -30, '#8dd6df', 2)
+      }
+      box(g, -39, -49, 90, 10, tint, 3, ink, 2)
+      shape(g, 'M-112 -1L33 8Q82 2 116 -12L99 32Q84 63 43 65L-63 65Q-89 59 -103 35Z',
+        down(g, -9, 69, tint, '#295066', '#193046'), ink, 3)
+      shape(g, 'M-110 6Q20 22 110 -3L105 11Q9 30 -104 16Z', '#ffeab9')
+      for (let i = 0; i < 7; i++) {
+        const u = -75 + 25 * i
+        dot(g, u, 33, 8, '#173146', '#ffb34d', 2)
+        dot(g, u - 2, 31, 3, '#a9ece4')
+      }
+      const a = hits ? u * Math.PI * 4 : 0
+      place(g, -36, 31, () => {
+        dot(g, 0, 0, 33, '#733d2e', '#ffda79', 3)
+        dot(g, 0, 0, 26, '#173449', '#eb6630', 4)
+        for (let j = 0; j < 9; j++) {
+          line(g, 0, 0, 0, -28, '#ffb94b', 2.5)
+          box(g, -7, -33, 14, 6, '#d65d2d', 1, '#ffe9a2')
+          g.rotate(Math.PI * 2 / 9)
+        }
+        dot(g, 0, 0, 9, bronze(g, -9, 18), '#863819')
+      }, 1, t * .72 + a)
+      glint(g, 46, -91, 4 + 9 * focus)
+      for (let i = 0; i < 6; i++) {
+        const q = (i / 6 + t * .45) % 1
+        const v = -67 - q * (56 + 39 * focus + 80 * pulse)
+        haze(g, -56 - 54 * q - 12 * Math.sin(i + t), v, 10 + q * 19 + pulse * 18, 12 + q * 14 + pulse * 21, '#fffcd7a6')
+      }
+    }, .92, .035 * Math.cos(t * 2) - .085 * pulse)
+  })
+}
+
+function humpback(g: Pen, t: number, color: string) {
+  const flap = .26 * Math.sin(t * 2.83)
+  place(g, -108, 5, () => {
+    shape(g, 'M15 -7Q-11 5 -31 -23C-43 -50 -40 -64 -55 -63Q-89 -64 -107 -98Q-58 -99 -41 -86Q-25 -109 9 -102Q-4 -77 -24 -68Q-22 -30 11 -27Z',
+      linear(g, -80, -97, 5, -3, '#82b8ba', color, '#172846'), '#132d4c', 2)
+    shape(g, 'M-96 -95Q-57 -84 -34 -71Q-11 -78 3 -97Q-8 -77 -27 -66Q-23 -43 -14 -28Q-28 -34 -39 -65Q-78 -74 -96 -95Z', '#d6d4ac')
+    shape(g, 'M-103 -97Q-62 -99 -41 -86Q-26 -108 7 -102', undefined, '#ffda92', 2.5)
+  }, 1, flap)
+  shape(g, 'M-131 -24Q-93 -20 -67 -40L-75 -62Q-53 -63 -38 -52C12 -80 95 -82 146 -40Q181 -11 158 19Q141 56 64 63Q-18 62 -63 28Q-97 8 -135 -8Z',
+    down(g, -70, 68, '#6da1ad', color, '#1d3a57', '#173348'), '#142946', 2)
+  shape(g, 'M-87 11Q-56 10 -22 31Q68 55 165 -8C164 39 117 66 54 65Q-21 57 -87 11Z',
+    down(g, -4, 66, '#fee5ab', '#e2d4b0', '#9ecacb'), '#214352', 1.4)
+  for (let i = 0; i < 6; i++) {
+    g.beginPath()
+    g.moveTo(16 + 10 * i, 38 + i * 4.9)
+    g.quadraticCurveTo(98 + i * 5, 34 + i * 5.4, 157 + i, 2 + i * 2)
+    g.strokeStyle = '#3f60749c'
+    g.lineWidth = 1.35
+    g.stroke()
+  }
+  shape(g, 'M-104 -23Q-64 -42 -42 -51Q63 -97 145 -40', undefined, '#ffdb9b', 2.4)
+  shape(g, 'M15 -51C68 -61 111 -42 136 -36Q107 -71 40 -65Z', '#a9e0da48')
+  for (let j = 0; j < 17; j++) oval(g, 24 + j * 7, -33 + 7 * Math.sin(j) + j * .58, 1 + j % 3, 1.4, '#94cfc4d0')
+  dot(g, 102, -5, 7, ink, '#76a6b4', 2)
+  dot(g, 104, -7, 2.6, '#fff8db')
+  place(g, 35, 14, () => {
+    shape(g, 'M0 0Q-39 -28 -105 35L-149 74C-90 76 -19 50 0 0Z',
+      linear(g, -110, 30, -99, 79, '#244d6d', '#499ba6', '#c7e6cd'), '#183851', 1.7)
+    shape(g, 'M-148 73Q-57 61 -6 9Q-39 70 -148 73Z', '#fbefc1')
+    for (let i = 0; i < 9; i++) oval(g, -126 + i * 10, 60 - i * 5.4, 4.1, 1.6, '#fff1bc92', undefined, 0, -.4)
+  }, 1, .24 * Math.cos(t * 4))
+}
+
+function breach(g: Pen, f: WorldFrame, t: number) {
+  const { active, u, first, pulse } = duet(f, 4.35)
+  if (!active) return
+  const center = first ? 605 : 1080
+  const x = center + (f.reduced ? -36 : (u * 2 - 1) * 84)
+  if (!visible(f, x, 362)) return
+  const water = first ? 288 : 313
+  const lift = f.reduced ? .89 : pulse
+  const y = water - 11 - 177 * lift
+  const roll = f.reduced ? -.23 : -.57 * Math.sin(u * Math.PI * 2) - .045 * Math.sin(t * 2)
+  g.save()
+  g.beginPath()
+  g.rect(x - 340, 0, 680, water + 1)
+  g.clip()
+  place(g, x, y, () => {
+    const plume = (1 - lift) * (37 + 15 * Math.sin(4 * t))
+    for (let i = -2; i <= 2; i++) {
+      g.beginPath()
+      g.moveTo(48, -59)
+      g.quadraticCurveTo(48, -68 - plume * 1.7, 48 + i * plume * .75, -73 - plume)
+      g.lineWidth = 3
+      g.strokeStyle = '#fffce9d9'
+      g.stroke()
+    }
+    humpback(g, t, (f.sights[0].hits + f.sights[1].hits) % 2 ? '#357f9c' : '#216181')
+  }, .72 + .28 * lift, roll)
+  g.restore()
+  for (let i = 0; i < 48; i++) {
+    const s = i % 2 ? -1 : 1
+    const q = (i / 48 + .54 * t) % 1
+    const u = x + s * (24 + 142 * q)
+    const v = water + 3 + 4 * Math.cos(i) - 103 * q * (1 - q) * (1 + lift * 1.2)
+    oval(g, u, v, 2.5 + q * 4.7, 2.25, '#dcfff6bf', undefined, 0, s * (q - .5))
+    oval(g, u, water + 11 + q * 22, 4 + q * 13, 1.15, '#fff7baee')
+  }
+}
+
 export const port: World = {
+  trail: path,
+  sights,
+  duet: '鲸跃橘子海',
   title: '港口咖啡馆',
   accent: '#ffd078',
-  labels: [132, 132, 134, 154],
+  labels: [87, 125, 168, 123],
   sky: bay,
   scenery: headland,
   deck: promenade,
   air(g, f) {
     const t = f.reduced ? 0 : f.t
+    deepWater(g, f, t)
+    breach(g, f, t)
+    tugboat(g, f, t)
     for (let j = 0; j < 14; j++) {
       const x = (j * 376 + t * 29) % 2260 - 80
       if (!visible(f, x, 41)) continue
@@ -474,10 +783,11 @@ export const port: World = {
   },
   animate(g, f) {
     const t = f.reduced ? 0 : f.t
-    STOPS.forEach((x, i) => {
+    beacon(g, f, t)
+    path.stops.forEach((x, i) => {
       if (!visible(f, x)) return
-      const { light, phase, visited, pulse, hovering } = response(f, i)
-      place(g, x, 423, () => {
+      const { light, phase, visited, pulse, hovering } = response(f, i, path)
+      place(g, x, path.y(x) - 19, () => {
         if (i === 0) {
           steam(g, 57, -68, t, light + pulse * 1.7)
           haze(g, 23, -79, 35 + light * 46, 32 + light * 37, '#ffe68989')
@@ -519,10 +829,23 @@ export const port: World = {
   },
   foreground(g, f) {
     const t = f.reduced ? 0 : f.t
+    for (const x of [12, 442, 935, 1180, 1625, 2090]) if (visible(f, x, 89)) {
+      const y = path.y(x)
+      place(g, x, y + 66, () => {
+        line(g, -74, 12, 0, -23, '#7d482e', 6)
+        line(g, -74, 10, 0, -25, '#ffd678', 2.3)
+        box(g, -13, -49, 26, 71, across(g, -13, 13, '#16293a', '#496261', '#152837'), 7, '#392131')
+        box(g, -19, -52, 38, 12, down(g, -52, -38, '#ffe291', '#946340', '#462c2b'), 5, '#311c25')
+        for (let k = 0; k < 3; k++) {
+          line(g, -17, -32 + k * 6, 16, -28 + k * 6, '#71402c', 7)
+          line(g, -17, -33 + k * 6, 16, -29 + k * 6, '#f8bf68', 4)
+        }
+      }, .9, Math.atan(path.slope(x)))
+    }
     for (let j = 0; j < 24; j++) {
       const x = 87 * j - 37 * Math.sin(j + t * .62)
       if (!visible(f, x, 26)) continue
-      const y = 429 + ((41 * j + 16 * t) % 149)
+      const y = path.y(x) + ((41 * j + 16 * t) % 145)
       oval(g, x, y, 7, 2.7, j % 2 ? '#ffb52d' : '#f97c28', '#ffe28d', .6, .75 * Math.sin(j + t))
     }
   },

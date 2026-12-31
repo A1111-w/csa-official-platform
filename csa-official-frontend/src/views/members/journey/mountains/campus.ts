@@ -1,4 +1,6 @@
-import { STOPS, randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import { trail } from '../trail'
+import { bank, edge, event, signal, span, wrap } from './terrain'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
 import {
   across, at, box, cast, clip, cloud, down, fade, glint, glow, grain, light,
   line, onStage, oval, polygon, shape, tau, type Dice
@@ -254,16 +256,27 @@ function district(g: Pen) {
   grain(g, .062)
 }
 
+const route = trail([286, 865, 1267, 1847], [
+  [0, 370], [395, 370], [711, 458], [971, 458], [1088, 413],
+  [1160, 420], [1394, 420], [1516, 462], [1584, 462], [1731, 406], [1980, 406], [2100, 431],
+], 'water')
+
 export const campus: World = {
-  title: '雨夜钟楼', accent: '#91edec', labels: [201, 200, 158, 180],
+  trail: route,
+  sights: [
+    { x: 567, y: 292, rx: 109, ry: 72, name: '招呼校车', result: '校车进站，车门打开，站灯变绿' },
+    { x: 1556, y: 345, rx: 78, ry: 60, name: '摇响车铃', result: '车轮飞转，骑手沿湖穿行' },
+  ],
+  duet: '雨霁长虹',
+  title: '雨夜钟楼', accent: '#91edec', labels: [135, 133, 140, 154],
   sky: squall, scenery: district,
   deck: quayside,
-  air: (g, f) => ripples(g, f, true),
+  air: street,
   animate: shelter,
   foreground: rain,
 }
 
-const lamps = [89, 527, 1041, 1558, 2018]
+const lamps = [89, 405, 746, 1036, 1443, 1695, 2018]
 
 function lamppost(g: Pen, x: number, y: number, s: number) {
   at(g, x, y, () => {
@@ -287,50 +300,129 @@ function lamppost(g: Pen, x: number, y: number, s: number) {
   }, s)
 }
 
-function walk(g: Pen, r: Dice) {
-  box(g, 0, 392, 2100, 168, down(g, 392, 556, '#3e6874', '#2e596a', '#163c53', '#071d35'))
-  for (let x = 0; x <= 2100; x += 77) {
-    at(g, x, 393, () => {
-      box(g, -3, -55, 6, 59, across(g, -3, 3, ...iron))
-      oval(g, 0, -56, 5, 5, ink, '#8a794d')
-      for (let i = 1; i < 4; i++) box(g, 19 * i - 1, -41, 2.7, 42, ink)
-      line(g, 'M0-30 Q21-7 38-33 Q52-7 77-30 M0-12 Q21-38 38-10 Q52-38 77-12', ink, 2.3)
-      oval(g, 38, -22, 8, 13, null, '#0a2830', 2.2)
-      shape(g, 'M38-27 L41-22 38-17 35-22Z', '#b89349')
+function balustrade(g: Pen, x: number) {
+  const y = route.y(x) - 41
+  const v = route.y(x + 66) - 41
+  at(g, x, y, () => {
+    g.transform(1, (v - y) / 66, 0, 1, 0, 0)
+    box(g, -3, -53, 6, 57, across(g, -3, 3, ...iron))
+    oval(g, 0, -53, 5, 5, ink, '#a09563')
+    for (let i = 1; i < 4; i++)box(g, 16 * i - 1, -41, 2.6, 42, ink)
+    line(g, 'M0-46 H66 M0-10 H66', ink, 4)
+    line(g, 'M0-48 H66', '#b9b6a6', 1.3)
+    line(g, 'M0-30 Q17-7 33-33 Q48-7 66-30 M0-12 Q16-38 33-10 Q49-38 66-12', ink, 2.3)
+    oval(g, 33, -22, 8, 13, null, '#123d47', 2.3)
+    shape(g, 'M33-27 L36-22 33-17 30-22Z', '#c39145')
+  })
+}
+
+function gallery(g: Pen, x: number, y: number) {
+  // Glazed canopy over the path from the library to the hall. Leading and
+  // wet panes have separate highlights under the old copper ridge.
+  at(g, x, y, () => {
+    for (const u of [-109, 108]) {
+      box(g, u - 7, -220, 15, 217, across(g, u - 7, u + 8, ...iron))
+      box(g, u - 12, -32, 24, 34, across(g, u - 12, u + 12, '#927858', '#5b4e41', '#253447'))
+      for (const v of [-211, -190, -44, -32]) box(g, u - 10, v, 21, 5, '#be905a', 2)
+      box(g, u - 8, -155, 16, 31, down(g, -155, -126, '#be6a2f', ivory, '#cf8942'), 3)
+      glow(g, u, -140, 59, 65, gold, .62)
+      line(g, 'M' + u + ' -156 v-47', ink, 2)
+    }
+    const roof = 'M-139-187 Q0-293 139-187Z'
+    shape(g, roof, down(g, -245, -187, '#597d8899', '#669b8d94', '#1d3248c9'), ink, 5)
+    clip(g, roof, () => {
+      for (let u = -112; u <= 120; u += 22) {
+        polygon(g, [u, -183, u + 25, -260], null, ink, 2.9)
+        polygon(g, [u + 3, -183, u + 28, -260], null, '#d3e9d0b7', 1.1)
+      }
+      line(g, 'M-108-187 Q0-265 112-187 M-81-187 Q0-238 81-187', ink, 2.2)
     })
+    box(g, -139, -189, 278, 8, across(g, -139, 139, '#674d35', '#c28d57', '#342a2c'), 3)
+    for (const sign of [-1, 1]) {
+      at(g, 0, 0, () => {
+        g.scale(sign, 1)
+        line(g, 'M110-141 Q105-180 62-181 Q90-179 90-158 Q91-148 80-150 Q71-153 79-160', ink, 4)
+      })
+    }
+    for (let i = -4; i <= 4; i++) {
+      const u = i * 20
+      oval(g, u, -178, 3.2, 4, ivory)
+      glow(g, u, -176, 19, 21, gold, .46)
+    }
+  })
+}
+
+function walk(g: Pen, r: Dice) {
+  for (let x = 0; x < 2100; x += 66) {
+    if ((x < 396 || x >= 726) && (x < 1400 || x >= 1716)) balustrade(g, x)
   }
-  box(g, 0, 344, 2100, 5, down(g, 344, 349, '#7a8e90', '#0b2032', '#091820'))
-  box(g, 0, 382, 2100, 5, ink)
-  box(g, 0, 392, 2100, 8, down(g, 392, 400, '#799592', '#344652', '#132b3b'))
-  for (const [y, h, w] of [[400, 18, 91], [419, 26, 125], [446, 38, 165], [485, 48, 216], [534, 49, 252]]) {
-    for (let x = -w * .6; x < 2100; x += w) {
-      const u = x + Math.sin(x / 143) * h * .54
+  bank(g, route, -41, down(g, 312, 560, '#526e7a', '#36596c', '#173445', '#113449'))
+  // Individual wet slabs narrow with distance. Corners sample the changing
+  // grade independently to keep their outer joints continuous on each slope.
+  for (const [level, h, step] of [[-39, 15, 57], [-23, 24, 81], [2, 26, 105], [29, 28, 120]]) {
+    for (let x = -31; x < 2100; x += step) {
+      const right = x + step, y = route.y(x) + level, v = route.y(right) + level
       const c = paving[Math.floor(r(0, paving.length))]
-      polygon(g, [x, y, x + w - 1, y, u + w - 2, y + h - 1, u, y + h - 1], c + '56', '#08253c', 1.5)
-      polygon(g, [x + 1, y + 2, x + w - 2, y + 1, u + w - 4, y + 4], '#bed4d248')
-      polygon(g, [x + 2, y + 1, u + 3, y + h - 2, u + 5, y + h - 2], '#a2c3be65')
-      for (let j = 0; j < 27; j++) {
-        const px = x + r(0, w), v = y + r(1, h)
-        polygon(g, [px - r(0, 20), v, px + r(3, 31), v - 1, px, v + r(0, 1.3)], j % 3 ? '#0a2e465e' : '#b1d9ce4a')
+      const w = right - Math.cos(right / 173) * 9, u = x - Math.cos(x / 173) * 9
+      polygon(g, [x, y, right, v, w, route.y(w) + level + h, u, route.y(u) + level + h], c + '61', '#082839', 1.8)
+      polygon(g, [x + 3, y + 1, right - 2, v + 1, right - 6, v + 2, x + 8, y + 4], '#bdcec782')
+      for (let j = 0; j < 19; j++) {
+        const a = r(1, step), b = r(1, h), u = x + a, v = route.y(u) + b + level
+        polygon(g, [u, v, u + r(3, 28), v - 1, u - r(4, 13), v + 1], j % 2 ? '#44849e6a' : '#aecbc445')
       }
     }
   }
-  for (const x of [...lamps, ...STOPS]) {
-    const c = lamps.includes(x) ? gold : x === 300 ? '#ff4141' : ivory
-    glow(g, x, 424, 114, 56, c, .39)
-    glow(g, x, 489, 71, 102, c, .27)
-    for (let i = 0; i < 78; i++) {
-      const u = x + r(-44, 44), v = r(410, 562)
-      box(g, u, v, r(3, 24), r(.4, 2.15), c + (i % 3 ? '3b' : '76'))
+  edge(g, route, -41, '#749eab', 4)
+  edge(g, route, 55, '#102c41', 7)
+  edge(g, route, 53, '#8ea6a4', 2)
+  for (const x of [...lamps, ...route.stops]) {
+    const y = route.y(x)
+    const c = lamps.includes(x) ? gold : x === route.stops[0] ? '#ff4141' : ivory
+    glow(g, x, y - 18, 106, 36, c, .43)
+    glow(g, x, y + 45, 67, 78, c, .29)
+    for (let i = 0; i < 69; i++) {
+      const u = x + r(-37, 37), v = y + r(-24, 94)
+      box(g, u, v, r(3, 20), r(.35, 2.2), c + (i % 3 ? '40' : '89'))
     }
   }
-  for (let i = 0; i < 51; i++) {
-    const x = r(-24, 2110), y = r(452, 552), w = r(11, 66), h = w * r(.07, .17)
-    oval(g, x, y, w, h, '#0a466084', '#b7e5db56', 1.05)
-    oval(g, x + 3, y - 2, w * .5, h * .4, '#77bdc62a')
-    box(g, x - w * .3, y + h, w * .68, 1.15, '#e2f5e375')
+  for (let i = 0; i < 63; i++) {
+    const x = r(-20, 2120), y = route.y(x) + r(16, 109), w = r(12, 68), h = w * r(.08, .17)
+    oval(g, x, y, w, h, '#10486879', '#c0edd847', 1.06)
+    box(g, x - w * .35, y + h, w * .77, 1.13, '#c9ffeb75')
   }
-  for (const x of lamps) lamppost(g, x, 406, x === 1041 ? 1.18 : 1)
+  for (let x = 0; x < 2100; x += 17) {
+    const y = route.y(x) + r(57, 130)
+    const h = r(15, 51)
+    for (let k = 0; k < 8; k++) {
+      const u = x + r(-8, 8)
+      polygon(g, [u - 3, y, u + r(-28, 28), y - r(9, h), u + 3, y], k % 3 ? '#174450' : '#1e5e55')
+    }
+  }
+  for (const x of lamps) lamppost(g, x, route.y(x) - 36, x === 1036 ? 1.07 : .89)
+  gallery(g, 864, route.y(864) - 26)
+  for (const x of [1459, 1668]) {
+    const y = route.y(x) - 37
+    box(g, x - 7, y - 58, 14, 61, across(g, x - 7, x + 7, ...iron), 3)
+    box(g, x - 8, y - 52, 16, 5, ivory)
+    box(g, x - 10, y - 5, 20, 7, '#182430', 2)
+  }
+}
+
+function reflections(g: Pen) {
+  const copy = document.createElement('canvas')
+  copy.width = 2100; copy.height = 560
+  const pen = copy.getContext('2d')
+  if (!pen) return
+  pen.setTransform(g.getTransform().inverse())
+  pen.drawImage(g.canvas, 0, 0)
+  for (const x of [...route.stops, ...lamps]) {
+    const w = lamps.includes(x) ? 51 : 88
+    const y = route.y(x)
+    for (let j = 0; j < 39; j++) {
+      const u = Math.cos(j * 9.31) * j * .22
+      fade(g, .35 * (1 - j / 42), () => g.drawImage(copy, x - w, y - 8 - j * 4.7, w * 2, 4.8, x - w + u, y + 6 + j * 2.2, w * 2, 2.5))
+    }
+  }
 }
 
 function hydrangea(g: Pen, r: Dice, x: number, y: number, s: number) {
@@ -357,10 +449,10 @@ function hydrangea(g: Pen, r: Dice, x: number, y: number, s: number) {
 function promenade(g: Pen) {
   const r = randomSeed(822)
   walk(g, r)
-  for (const x of [11, 490, 561, 998, 1492, 1596, 2064]) hydrangea(g, r, x, 410, r(.59, 1.15))
+  for (const x of [11, 398, 672, 838, 998, 1421, 1690, 1954, 2064]) hydrangea(g, r, x, route.y(x) - 33, r(.59, 1.08))
   for (const x of [-7, 65, 426, 525, 998, 1097, 1514, 1883, 2025, 2095]) hydrangea(g, r, x, 576, r(.99, 1.7))
   for (const x of [-4, 2104]) {
-    at(g, x, 432, () => {
+    at(g, x, route.y(x) - 13, () => {
       if (x > 0) g.scale(-1, 1)
       shape(g, 'M-18 0 Q9-114-22-248 Q-51-339 54-433 H110 Q8-335 16-244 Q45-88 51 0Z',
         across(g, -26, 62, '#14272e', '#10212a', '#332d2b', '#0b1c26'))
@@ -592,7 +684,8 @@ function readingNook(g: Pen) {
 function quayside(g: Pen) {
   promenade(g)
   const items = [bench, directions, library, readingNook]
-  STOPS.forEach((x, i) => at(g, x, 433, () => items[i](g)))
+  route.stops.forEach((x, i) => at(g, x, route.y(x) - 9, () => items[i](g)))
+  reflections(g)
   grain(g, .039)
 }
 
@@ -634,7 +727,10 @@ function ginger(g: Pen, t: number, lift: number, awake: boolean) {
 }
 
 function rain(g: Pen, f: WorldFrame) {
-  const t = f.reduced ? 0 : f.t
+  roadside(g, f)
+  const { time: t, both, age } = event(f)
+  if (both && age > 1.4) return
+  if (both) g.globalAlpha *= 1 - Math.min(1, age / 1.4)
   for (let batch = 0; batch < 3; batch++) {
     g.beginPath()
     for (let j = batch; j < 444; j += 3) {
@@ -657,8 +753,8 @@ function rain(g: Pen, f: WorldFrame) {
 function ripples(g: Pen, f: WorldFrame, lake: boolean) {
   const t = f.reduced ? 0 : f.t
   for (let i = lake ? 1 : 0; i < 55; i += 2) {
-    const y = lake ? 287 + i % 10 * 6.7 : 448 + (i * 16.43) % 108
     const x = i * 38.7 + 9 * Math.cos(i * 7)
+    const y = lake ? 287 + i % 10 * 6.7 : route.y(x) + 14 + (i * 16.43) % 106
     if (!onStage(f, x, 35)) continue
     const k = (t * 1.1 + i * .677) % 1
     const w = (i % 2 ? 15 : 23) * k + .2
@@ -668,7 +764,7 @@ function ripples(g: Pen, f: WorldFrame, lake: boolean) {
     })
   }
   const p = f.pointer
-  if (p && (lake ? p.y > 277 && p.y < 338 : p.y > 443)) {
+  if (p && (lake ? p.y > 277 && p.y < 338 : p.y > route.y(p.x) + 1)) {
     for (let j = 0; j < 3; j++) {
       const k = (t * .73 + j * .33) % 1
       fade(g, 1 - k, () => oval(g, p.x, p.y, 51 * k, 9 * k, null, '#c5f3ff', 1.5))
@@ -677,10 +773,11 @@ function ripples(g: Pen, f: WorldFrame, lake: boolean) {
 }
 
 function shelter(g: Pen, f: WorldFrame) {
-  STOPS.forEach((x, i) => {
+  bicycles(g, f)
+  route.stops.forEach((x, i) => {
     if (!onStage(f, x)) return
-    const { t, age, power, burst, visited, hover } = light(f, i)
-    at(g, x, 433, () => {
+    const { t, age, power, burst, visited, hover } = light(f, i, route)
+    at(g, x, route.y(x) - 9, () => {
       glow(g, 0, 2, 114, 19, gold, power * .45)
       if (i === 0) {
         const angle = .14 + .038 * Math.sin(t * 2.24) + .09 * hover - .34 * burst
@@ -740,4 +837,362 @@ function shelter(g: Pen, f: WorldFrame) {
       }
     })
   })
+}
+
+function rubber(g: Pen, x: number, y: number, r: number, spin: number) {
+  at(g, x, y, () => {
+    oval(g, 0, 0, r, r, '#132131', '#060e1b', 2)
+    oval(g, 0, 0, r * .67, r * .67, down(g, -r, r, '#e4e1bd', '#6b8390', '#273c4c'), '#273345', 1.8)
+    for (let i = 0; i < 6; i++) {
+      const a = i * tau / 6
+      oval(g, Math.cos(a) * r * .43, Math.sin(a) * r * .43, 1.9, 1.9, ink)
+    }
+    oval(g, 0, 0, r * .28, r * .28, '#62717a', ivory, 1.3)
+  }, 1, spin)
+}
+
+function shuttle(g: Pen, rolling: number, open: number, bright: number, wiper: number) {
+  cast(g, 3, -1, 116)
+  for (const x of [-71, 68]) rubber(g, x, -17, 18, rolling * .07)
+  const crimson = down(g, -91, -13, '#f3773d', '#e45636', '#bc2b29', '#6b1520')
+  const van = 'M-99-18 Q-113-18-112-32 L-110-92 Q-107-108-85-111 H72 Q91-111 99-92 L114-50 116-24 Q116-18 107-18 H90 Q88-41 67-41 Q49-41 46-18 H-50 Q-55-43-72-41 Q-92-39-93-18Z'
+  shape(g, van, crimson, ink, 3)
+  clip(g, van, () => {
+    box(g, -119, -113, 241, 63, down(g, -115, -50, '#ffe4a1', '#f0c688', '#fff0b1'))
+    box(g, -115, -101, 230, 48, '#714335')
+    shape(g, 'M70-116 H109 V-15 H72 Q92-47 70-116Z', '#831f2366')
+    for (let u = -108; u < 112; u += 25) {
+      box(g, u, -36, 24, 14, '#9e1e24')
+      box(g, u, -36, 24, 1, '#ed6e39')
+    }
+    box(g, -113, -49, 231, 4, '#ffda92')
+    box(g, -113, -43, 231, 1, '#fbc15c')
+    box(g, -111, -26, 226, 4, '#ff9b4b')
+    for (let n = 0; n < 5; n++) {
+      const u = -104 + n * 25
+      box(g, u, -96, 22, 39, down(g, -96, -57, '#1a3347', '#3a6a76', '#2d454b'), 2)
+      box(g, u, -95, 22, 4, '#9e875a', 1)
+      if (n % 3 !== 0) {
+        oval(g, u + 10, -73, 7, 7, '#1c3840')
+        oval(g, u + 13, -64, 9, 7, '#17303b')
+        box(g, u + 3, -61, 17, 4, '#162935')
+      }
+      polygon(g, [u + 3, -61, u + 13, -92, u + 21, -92, u + 6, -60], '#c7eff54e')
+      box(g, u + 1, -80, 20, 1.7, '#948675')
+    }
+    shape(g, 'M62-96 H92 L107-59 H61Z', down(g, -97, -62, '#356380', '#294255', '#153243'), '#f0cc90', 1.6)
+    shape(g, 'M67-61 L76-94 84-94 76-61Z M82-64 L90-90 94-82 89-65Z', '#c8ebe355')
+    oval(g, 72, -73, 8.5, 8.5, '#542b21')
+    shape(g, 'M69-80 Q82-79 80-71 L83-70 76-64 69-65Z', '#eabc82')
+    box(g, 64, -81, 17, 4, ink)
+    line(g, 'M80-65 L91-67', steelBlue, 2)
+    at(g, 100, -62, () => line(g, 'M0 0 L-9-28', ink, 2.4), 1, wiper)
+    line(g, 'M-108-100 H63 M69-53 H112', '#f6ca77', 1.6)
+  })
+  shape(g, 'M-104-100 Q-98-111-81-111 H73 Q88-109 94-101Z', '#e59753', '#452a2d', 2)
+  box(g, -60, -117, 81, 7, down(g, -117, -109, '#e9d8ab', '#67514a'), 3)
+  line(g, 'M-64-106 H19 M-89-105 H-74 M52-105 H77', '#ffe6aa', 1.7)
+  box(g, 21, -96, 38, 78, ink, 3)
+  box(g, 24, -89, 32, 66, down(g, -90, -24, '#8d532e', '#fee58e', '#d47836'))
+  for (const y of [-42, -34, -26]) box(g, 24, y, 32, 4, '#5b3e3e')
+  for (const sign of [-1, 1]) {
+    at(g, 40 + sign * 17, -93, () => {
+      g.scale(-sign * (1 - .83 * open), 1)
+      box(g, 0, 0, 17, 72, '#692b2a')
+      box(g, 2, 4, 13, 43, down(g, 6, 50, '#659697', '#163444'))
+      box(g, 2, 52, 13, 15, '#bc5434')
+      box(g, 14, 3, 1.6, 64, '#dfaa67')
+    })
+  }
+  glow(g, 40, -52, 47, 68, gold, .7 * open)
+  box(g, 58, -86, 4, 38, '#dbcba1')
+  box(g, -118, -26, 23, 9, '#152737', 2)
+  box(g, 94, -27, 26, 10, '#152737', 2)
+  oval(g, -106, -40, 4.5, 5, '#ff3a20', '#ffbe6b')
+  oval(g, 105, -38, 6, 7, '#fff6ad', '#843628', 1.5)
+  box(g, 61, -108, 21, 5, ivory, 2)
+  glow(g, 104, -38, 47, 43, '#ffd474', .72)
+  glow(g, -106, -40, 23, 24, '#ff1f19', bright)
+  shape(g, 'M105-39 L231-23 243 1 105-33Z', across(g, 105, 224, '#ffeb9d73', '#fff0a300'))
+  shape(g, 'M-29-38 Q-23-43-15-37 Q-8-43-1-38 L-1-28 Q-7-32-15-27 Q-22-32-29-28Z', ivory)
+  line(g, 'M-15-37 V-28', '#932a28', 1.6)
+}
+
+const steelBlue = '#173345'
+function busStop(g: Pen, f: WorldFrame) {
+  const { active, emphasis, age, burst } = signal(f.sights[0], f.reduced)
+  const { time, both } = event(f)
+  const c = active ? '#52faba' : '#ffbe55'
+  const phase = Number.isFinite(age) ? age : 8
+  const arriving = Math.max(0, 1 - phase / .83)
+  const x = active ? 576 - 238 * arriving * arriving : 532
+  const door = active ? Math.max(0, Math.min(1, (phase - .61) * 2.4)) : emphasis * .22
+  at(g, 674, 345, () => {
+    box(g, -3, -143, 6, 148, across(g, -3, 3, ...iron))
+    box(g, -9, -8, 18, 8, ink, 2)
+    box(g, -21, -137, 42, 52, '#122739', 9)
+    box(g, -17, -133, 34, 28, active ? '#22755f' : '#31536a', 5)
+    box(g, -11, -128, 22, 17, c, 4)
+    box(g, -9, -125, 18, 7, '#183648')
+    for (const u of [-7, 7]) oval(g, u, -111, 2.7, 2.7, '#182735')
+    box(g, -11, -100, 22, 8, c, 4)
+    glow(g, 0, -105, 52, 64, c, .37 + emphasis * .28 + burst * .3)
+  })
+  at(g, x, 349, () => {
+    const bright = .5 + .32 * Math.cos(time * 3.5)
+    shuttle(g, x, door, bright, both ? 0 : .45 * Math.sin(time * 4))
+    for (let i = 0; i < 10; i++) {
+      const u = (Math.sin(i * 79) * 46 - 8)
+      box(g, u, 3 + i * 2, 38, 1.6, '#ff5c365e')
+    }
+    glow(g, 42, 1, 63, 11, gold, door * .81)
+    if (active) {
+      const scale = .86 + burst * .14
+      at(g, 34, -31, () => {
+        oval(g, 0, -27, 7, 8, '#efaf77')
+        box(g, -6, -36, 13, 6, '#902e25', 2)
+        box(g, -7, -21, 15, 18, '#2b796d', 4)
+        line(g, 'M-3-4 L-4 2 M4-4 L6 2', ink, 3.5)
+        at(g, 5, -18, () => line(g, 'M0 0 L5-13', '#d5915c', 4.5), 1, Math.sin(time * 8) * .4)
+      }, scale)
+    }
+  })
+  glow(g, 567, 263, 135, 94, gold, emphasis * .31)
+}
+
+function cycle(g: Pen, spin: number, rider: boolean, wave = 0) {
+  const paint = rider ? '#fb6a28' : '#46d7bd'
+  for (const x of [-44, 43]) {
+    at(g, x, 0, () => {
+      oval(g, 0, 0, 28, 28, null, ink, 6)
+      oval(g, 0, 0, 25, 25, null, '#c2c2b6', 1.8)
+      for (let j = 0; j < 8; j++) {
+        const a = j * tau / 8 + spin
+        polygon(g, [0, 0, 25 * Math.cos(a), 25 * Math.sin(a)], null, '#b9e1e4', 1.05)
+      }
+      oval(g, 0, 0, 5, 5, '#867765', ink, 1.4)
+      line(g, 'M-30 0 Q-27-31-2-31 Q17-31 25-17', paint, 3)
+    })
+  }
+  line(g, 'M-44 0 L-18-40 -5 0 H-44 M-5 0 L32-45 44 0 M33-37 L-16-31 M-6-1 L-20-45', ink, 7)
+  line(g, 'M-44 0 L-18-40 -5 0 H-44 M-5 0 L32-45 44 0 M33-37 L-16-31', paint, 4)
+  line(g, 'M31-44 L29-57 38-67 50-68', ink, 4.5)
+  line(g, 'M31-45 L29-56 38-66 49-67', '#b2bcc0', 1.6)
+  box(g, -32, -51, 26, 7, '#42202a', 3)
+  line(g, 'M-61-32 H-27 M-44-31 V2', ink, 2.8)
+  oval(g, -6, 0, 11, 11, '#97836d', ink, 2)
+  oval(g, -6, 0, 7.7, 7.7, null, '#ffedc1', 1.4)
+  for (const s of [-1, 1]) {
+    const x = -6 + 13 * s * Math.cos(spin), y = s * 13 * Math.sin(spin)
+    line(g, 'M-6 0 L' + x + ' ' + y, ink, 2.6)
+    box(g, x - 6, y - 1, 12, 4, '#202230', 2)
+    if (rider) {
+      polygon(g, [-20, -51, 5 + s * 6, -28 + y * .45, x, y], null, '#142c41', 8)
+      line(g, 'M' + (x - 3) + ' ' + (y - 4) + 'h11', ivory, 4.2)
+    }
+  }
+  if (!rider) {
+    shape(g, 'M38-58 L73-58 68-37 44-37Z', down(g, -58, -36, '#f7c35f', '#af6c3d', '#613424'), ink, 1.8)
+    for (let i = 0; i < 4; i++)box(g, 40 + i, -55 + i * 5, 31 - i * 2, 2, '#edbe77', 1)
+    for (let i = 0; i < 7; i++) {
+      const u = 42 + i * 5, v = -62 + Math.sin(i * 37) * 5
+      oval(g, u, v, 5, 6, i % 2 === 1 ? '#ffa23d' : '#f46d86', ivory, .7)
+      oval(g, u, v, 2, 2, ivory)
+    }
+    oval(g, 33, -64, 5, 5, gold, ink)
+    box(g, -66, -55, 36, 25, down(g, -55, -30, '#6a332c', '#b66f3a', '#7a3724'), 3)
+    box(g, -69, -55, 42, 7, '#553637', 2)
+    for (const u of [-61, -41]) box(g, u, -54, 4, 24, '#edb66a')
+  } else {
+    at(g, -19, -49, () => {
+      shape(g, 'M-9 0 Q-6-36 11-38 Q31-29 21-2Z', down(g, -42, 0, '#ffde73', '#f58822', '#e45121'), ink, 2)
+      line(g, 'M-4-33 Q-18-33-26-28 L-36-35', '#d72f36', 5)
+      box(g, -11, -32, 14, 28, '#154953', 3)
+      line(g, 'M5-26 L22-9 47-11', ink, 9)
+      line(g, 'M5-26 L22-9 46-11', '#ffb531', 5)
+      oval(g, 48, -11, 4.5, 5.2, '#edb778')
+      oval(g, 13, -46, 13, 14, '#f1c69b', ink, 1.7)
+      shape(g, 'M-1-43 Q-7-61 12-62 Q24-62 28-47 L33-44 7-47 4-42Z', '#fb9c2d', ink, 1.6)
+      line(g, 'M2-50 Q13-52 25-48', ivory, 2.4)
+      oval(g, 20, -43, 1.5, 2.4, ink)
+      line(g, 'M17-37 H21', '#a64131', 1.2)
+    }, 1, .22 + wave * .05)
+    glow(g, 52, -34, 27, 27, gold, .64)
+    oval(g, 52, -34, 4, 5, ivory)
+  }
+}
+
+function bicycles(g: Pen, f: WorldFrame) {
+  if (!onStage(f, 1556, 142)) return
+  const { active, emphasis, burst, age, hits } = signal(f.sights[1], f.reduced)
+  const { time } = event(f)
+  const spin = active ? (Number.isFinite(age) ? time * 4 + burst * 5 + hits : 1.2 * hits) : emphasis * .17
+  cast(g, 1557, 439, 78)
+  at(g, 1556, 406, () => {
+    glow(g, 20, -49, 115, 94, '#5af8d9', emphasis * .42 + burst * .21)
+    cycle(g, spin, false)
+    if (active) {
+      shape(g, 'M32-69 Q40-81 50-72 L52-65 H32Z', down(g, -80, -67, ivory, '#ffc54a', '#b86c21'), ink, 1.4)
+      glint(g, 43, -74, 7 + burst * 6, '#fff4a8')
+      for (let j = 0; j < 3; j++) {
+        const k = wrap(j * .333 + (Number.isFinite(age) ? age * .68 : .013), 1)
+        fade(g, (1 - k) * (.5 + burst * .5), () => {
+          at(g, 40, -80, () => {
+            g.beginPath()
+            g.arc(0, 0, 13 + 44 * k, -2.1, -.38)
+            g.strokeStyle = '#fff3a8'; g.lineWidth = 3.3; g.stroke()
+          })
+        })
+      }
+    } else {
+      glint(g, 33, -64, 4 + emphasis * 7, '#ffe77d')
+    }
+  }, 1.11)
+}
+
+function cyclist(g: Pen, f: WorldFrame) {
+  const { active, age } = signal(f.sights[1], f.reduced)
+  if (active) {
+    const t = Number.isFinite(age) ? age : event(f).time + 1.15
+    const offset = wrap(167 + Math.pow(Math.min(1, t * .47), 1.4) * 109 + Math.max(0, t - 2.13) * 142, 2300)
+    const x = 1742 - offset + (offset > 1875 ? 2300 : 0)
+    if (onStage(f, x, 142)) {
+      const y = route.y(x) - 100
+      at(g, x, y, () => {
+        g.scale(-1, 1)
+        shadowWheels(g)
+        cycle(g, -t * 6.4, true, Math.sin(t * 6))
+      }, .78, Math.atan(route.slope(x)))
+    }
+  }
+}
+
+function shadowWheels(g: Pen) {
+  oval(g, 0, 30, 71, 6, '#04172775')
+  oval(g, 0, 33, 56, 2.5, '#afd4c053')
+}
+
+function daylight(g: Pen, f: WorldFrame) {
+  const { age, time, both } = event(f)
+  if (!both) return
+  const q = Math.min(1, age * .6)
+  fade(g, q, () => {
+    // After the downpour the sky, tile roofs and lake all catch the same light.
+    g.save()
+    g.globalCompositeOperation = 'screen'
+    box(g, 0, 0, 2100, 421, down(g, 0, 421, '#72b7db', '#83b6c194', '#f3cd8782', '#ff9c3526', '#fff1a300'))
+    glow(g, 938, 29, 498, 343, '#ffdb83', .83)
+    glow(g, 932, 100, 97, 91, '#ffe798', .95)
+    oval(g, 930, 103, 32, 32, '#fff7ce')
+    for (let i = 0; i < 14; i++) {
+      const u = i * 58 + 647
+      polygon(g, [911 + (u - 930) * .34, -7, 937 + (u - 930) * .31, -7, u * 1.4 - 427, 369, u * 1.4 - 516, 374],
+        down(g, 0, 352, '#fff6ce65', '#ffe9bb00'))
+    }
+    g.restore()
+    const hues = ['#ed684a', '#ffac55', '#f9e969', '#67dba8', '#4dbedc', '#687adc', '#c88ddc']
+    for (const [delta, opacity] of [[0, .54], [-37, .15]]) {
+      fade(g, opacity, () => {
+        const count = 94
+        const width = Math.min(1, age * .58)
+        for (const [n, c] of hues.entries()) {
+          g.beginPath()
+          const y = 332 + delta + n * 6.3
+          g.ellipse(1088, y, 924 + delta * .95, 298, 0, Math.PI, Math.PI + Math.PI * width)
+          g.strokeStyle = across(g, 135, 2054, c + '00', c, c, c, c + '00')
+          g.lineWidth = 7.3
+          g.stroke()
+        }
+        for (let j = 0; j < count; j++) {
+          const u = 136 + j * 20
+          const v = 317 + 26 * Math.cos(j * 9.3 + time)
+          box(g, u, v, 14, 1.6, hues[j % 7])
+        }
+      })
+    }
+    for (let j = 0; j < 10; j++) {
+      const u = wrap(j * 223 + time * 47, 2227) - 63
+      const v = 57 + 43 * Math.cos(time * 1.44 + j * 4.7)
+      if (!onStage(f, u, 47)) continue
+      at(g, u, v, () => {
+        const wing = Math.sin(time * 5.59 + j)
+        shape(g, 'M-11 2 L-23-5 -17 0 -23 3 -11 0 Q 0-9 10-1 L18 1 9 3 Q3 8-11 2Z', '#28415b')
+        at(g, -2, 0, () => {
+          g.scale(1, wing)
+          shape(g, 'M-5 0 Q-16-21-24-21 Q-3-17 5 0Z M-1 0 Q4-23 21-26 Q5-12 7 1Z', '#193959')
+        })
+      }, .45 + .31 * (j % 2), -.14)
+    }
+  })
+}
+
+function street(g: Pen, f: WorldFrame) {
+  const { time, both } = event(f)
+  const { active } = signal(f.sights[0], f.reduced)
+  if (!both) ripples(g, f, true)
+  daylight(g, f)
+  // Reflection of the lake is still visible above the level bus lane. The
+  // foreground pavement follows a separate route over the embankment.
+  const surface = down(g, 326, 432, '#547683', '#1c3348', '#0a2b42', '#223b4e')
+  shape(g, 'M276 330 H742 Q806 327 884 357 L877 447 H276Z', surface)
+  box(g, 321, 326, 454, 4, '#132e3a')
+  box(g, 321, 329, 455, 2, '#afcac2')
+  for (let j = 0; j < 10; j++) {
+    const x = 344 + j * 47
+    polygon(g, [x, 362, x + 29, 362, x + 36, 365, x + 4, 365], '#e9d790b4')
+  }
+  if (onStage(f, 567, 322)) busStop(g, f)
+  if (active) {
+    for (let n = 0; n < 9; n++) {
+      const x = 686 + n * 6, y = 341 + Math.sin(n + time) * 2
+      box(g, x, y, 8, 1.3, '#68d3ac68')
+    }
+  }
+  span(g, route, 1408, 1719, -96, -36, '#284e5a')
+  span(g, route, 1408, 1719, -83, -81, '#7a9295')
+  cyclist(g, f)
+}
+
+function roadside(g: Pen, f: WorldFrame) {
+  const { time, both, age } = event(f)
+  if (both) {
+    const bloom = Math.min(1, age * .67)
+    fade(g, bloom * .41, () => {
+      g.save()
+      g.globalCompositeOperation = 'screen'
+      box(g, 0, 0, 2100, 560, down(g, 0, 558, '#ffda7300', '#ffeaab37', '#f3c88866', '#e790497c'))
+      glow(g, 834, 435, 594, 271, '#ffbb65', .5)
+      for (let i = 0; i < 42; i++) {
+        const x = (i * 137.33) % 2100
+        const y = route.y(x) + 18 + Math.sin(i) * 17
+        if (onStage(f, x, 32)) glint(g, x, y, 3.4 + Math.sin(i * 5.38 + time * 2) * 2.8, '#fffacd')
+      }
+      g.restore()
+    })
+  }
+  for (const x of [56, 416, 697, 1046, 1417, 1663, 2017]) {
+    if (!onStage(f, x, 136)) continue
+    at(g, x, route.y(x) + 55, () => {
+      for (let j = 0; j < 10; j++) {
+        const n = Math.cos(j * 71) * 47
+        const tint = j % 2 ? '#287865' : '#163e46'
+        at(g, n, -9 + 4 * Math.sin(j), () => {
+          shape(g, 'M-3 22 Q-14-10 3-53 Q3-8 9 9Z', tint, '#367863', .83)
+          line(g, 'M-1 10 Q0-13 3-43', '#64b88391', 1.3)
+          if (j % 3 === 0) {
+            oval(g, 5, -41, 4, 12, both ? '#ffd762' : '#a57246')
+            oval(g, 4, -45, 1, 6, ivory)
+          }
+        }, .61 + .42 * Math.sin(6 * j + 9), Math.sin(n + time * 1.62) * .14 + Math.cos(j) * .78)
+      }
+    })
+  }
+  // A second, softer reflection of the parasol breaks up across the wet stones.
+  const amber = route.y(route.stops[0]) + 63
+  if (onStage(f, 286)) {
+    for (let i = 0; i < 13; i++) {
+      const a = i / 13, x = 303 + (8 - i) * 3 * Math.sin(i + time * .6), w = 55 * (1 - a * a)
+      box(g, x - w, amber + i * 1.98, w * 2, 1.5, '#ff726657')
+    }
+  }
 }

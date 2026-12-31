@@ -1,4 +1,5 @@
-import { STOPS, randomSeed, type Pen, type WorldFrame } from '../world'
+import type { Trail } from '../trail'
+import { randomSeed, type Pen, type SightState, type WorldFrame } from '../world'
 
 type Paint = string | CanvasGradient | CanvasPattern
 
@@ -157,17 +158,64 @@ export function visible(f: WorldFrame, x: number, margin = 175) {
 
 // Each object has a persistent physical sign of a visit plus a short action.
 // With reduced motion the completed pose is drawn immediately.
-export function response(f: WorldFrame, i: number) {
-  const x = STOPS[i]
+export function response(f: WorldFrame, i: number, path: Trail) {
+  const x = path.stops[i]
   const visited = !!(f.visited & (1 << i))
   const p = f.pointer
-  const hovering = !!p && Math.abs(p.x - x) < 125 && p.y > 116 && p.y < 448
+  const hovering = !!p && Math.abs(p.x - x) < 144 && p.y > 76 && p.y < path.y(p.x)
   const near = Math.min(1, Math.max(0, (245 - Math.abs(f.x - x)) / 125))
   const light = hovering ? 1 : Math.max(f.focus === i ? .76 : 0, near * .72, visited ? .36 : 0)
   const age = f.hit === i && !f.reduced ? f.age : Infinity
   const phase = Math.min(1, age / 1.65)
   const pulse = phase < 1 ? Math.sin(Math.PI * phase) : 0
   return { visited, light, age, phase, pulse, hovering }
+}
+
+export function gesture(state: SightState, reduced: boolean, seconds: number) {
+  const { hits, near, hover } = state
+  const u = reduced || !hits ? 1 : Math.min(1, state.age / seconds)
+  const focus = hover ? 1 : near ? .7 : 0
+  const pulse = u === 1 ? 0 : Math.sin(u * Math.PI)
+  return { hits, focus, u, pulse, progress: 1 - (1 - u) ** 3 }
+}
+
+export function duet(f: WorldFrame, duration: number) {
+  const [left, right] = f.sights
+  const active = left.hits > 0 && right.hits > 0
+  const u = active && !f.reduced ? Math.min(1, f.duetAge / duration) : 1
+  // Pausing clears both ages. Keep the combined tableau in view when the
+  // first of the two attractions is selected last in reduced motion.
+  const first = left.age === right.age ? left.near : left.age < right.age
+  return { active, u, pulse: u < 1 ? Math.sin(u * Math.PI) : 0, first }
+}
+
+// Both edges follow exactly the same cubic profile as the feet. Store no
+// transformed vertices, so all four terrains can also render as thumbnails.
+export function band(g: Pen, path: Trail, top: number, bottom: number, paint: Paint) {
+  g.beginPath()
+  path.trace(g, top)
+  const knots = path.knots
+  const end = knots[knots.length - 1]
+  g.lineTo(end[0], end[1] + bottom)
+  for (let i = knots.length - 1; i > 0; i--) {
+    const [x, y] = knots[i], [u, v] = knots[i - 1], third = (x - u) / 3
+    g.bezierCurveTo(x - third, y + bottom, u + third, v + bottom, u, v + bottom)
+  }
+  g.closePath()
+  g.fillStyle = paint
+  g.fill()
+}
+
+export function seam(g: Pen, path: Trail, offset: number, color: Paint, width: number) {
+  g.beginPath()
+  path.trace(g, offset)
+  g.strokeStyle = color
+  g.lineWidth = width
+  g.stroke()
+}
+
+export function along(g: Pen, path: Trail, x: number, dy: number, paint: () => void, scale = 1) {
+  place(g, x, path.y(x) + dy, paint, scale, Math.atan(path.slope(x)))
 }
 
 // A folded bird shared by the paper-mail and the piano worlds.

@@ -84,7 +84,7 @@ dialog.j-public { margin:auto; width:min(94vw,80rem); max-width:none; max-height
 dialog.j-public:not([open]) { display:none; }
 dialog.j-public::backdrop { background:#020c1bd4; }
 #journey { min-width:0; }
-.j-public .journey { padding-inline:max(4%, (100% - 91rem) / 2); }
+.j-public :deep(.journey:not(.j-expanded)) { padding-inline:max(4%, (100% - 91rem) / 2); }
 .j-inline { scroll-margin-top:5rem; margin-top:1rem; border-radius:1rem; overflow:hidden; }
 dialog .j-inline { margin:0; scroll-margin-top:0; }
 .j-public .j-back,.j-public .j-nav a,.j-public .j-gallery {

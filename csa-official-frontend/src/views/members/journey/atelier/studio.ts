@@ -1,5 +1,18 @@
-import { randomSeed, STOPS, type Pen, type World } from '../world'
-import { across, box, cat, clip, dot, down, glint, grain, haze, line, linear, oval, place, poly, radial, response, shadow, shape, visible } from './paint'
+import { trail } from '../trail'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import {
+  across, along, band, box, cat, clip, dot, down, duet, gesture, glint, grain, haze,
+  line, linear, oval, place, poly, radial, response, seam, shadow, shape, visible,
+} from './paint'
+
+const path = trail([264, 816, 1264, 1836], [
+  [0, 425], [134, 462], [409, 462], [678, 391], [931, 391],
+  [1142, 470], [1403, 470], [1700, 409], [1969, 409], [2100, 446],
+], 'paper')
+const sights: World['sights'] = [
+  { x: 536, y: 223, rx: 83, ry: 92, name: '叫醒站长', result: '猫站长举爪摇铃，换上新制服' },
+  { x: 1554, y: 224, rx: 85, ry: 91, name: '转动纸风车', result: '风车换色，展开一串手绘相片' },
+]
 
 const candy = ['#ff828b', '#ffcc65', '#69c8bf', '#b191df']
 const violet = '#534377'
@@ -323,28 +336,134 @@ function paperRoll(g: Pen, x: number, y: number, color: string) {
   }, .8)
 }
 
-function floor(g: Pen) {
+function paperTown(g: Pen) {
+  const r = randomSeed(1177)
+  for (let x = -6; x < 2180; x += 68) {
+    const height = r(49, 122)
+    const y = path.y(x) - 44 - height
+    place(g, x, y, () => {
+      const color = candy[Math.floor(r(0, 4))]
+      box(g, -34, 0, 69, height + 45, down(g, 0, height + 35, '#ffefc7', '#ffd8c0', '#b77b9c'), 3)
+      box(g, 19, 0, 16, height + 45, '#77477635')
+      poly(g, [-40, 3, -7, -33, 25, 3], color, '#fffdde', 2)
+      poly(g, [-7, -33, 7, -33, 42, 3, 25, 3], '#997ba8')
+      for (let j = 0; j < height / 32; j++) for (const u of [-22, -2]) {
+        const v = 10 + j * 27
+        box(g, u, v, 12, 19, '#a87695', 6, '#fffbde', 2)
+        box(g, u + 2, v + 3, 9, 14, j % 2 ? '#fff3a8' : '#e5b3c5', 4)
+        line(g, u - 1, v + 18, u + 13, v + 18, '#924e6a', 2)
+      }
+      if (x % 5) {
+        dot(g, -7, -11, 7, '#fff6cd', '#be8193', 2)
+        dot(g, -7, -11, 4, '#c2749a')
+      } else cat(g, -9, 19, .55)
+    })
+  }
+  for (let x = -3; x < 2112; x += 13) {
+    const y = path.y(x) - 51 + r(-10, 14)
+    dot(g, x, y, r(13, 28), down(g, y - 18, y + 17, '#a1e6bd', '#5db2a6', '#388b8a'))
+    if (r() < .4) blossom(g, x, y - 7, r(.42, .98), x)
+  }
+}
+
+function scrapbook(g: Pen) {
   const r = randomSeed(732)
-  box(g, 0, 377, 2100, 183, down(g, 375, 495, '#80c4c1', '#fff1c8', '#f5cca8', '#e9a89c'))
-  for (let i = -16; i <= 16; i++) {
-    const x = 1050 + i * 83
-    line(g, x, 377, x + i * 14, 510, '#f9f7ce83', 1.5)
+  band(g, path, -43, 223, '#6c4475')
+  for (let k = 0; k < 5; k++) {
+    const y = 52 + k * 31
+    band(g, path, y, y + 29, ['#af7c9a', '#b7547b', '#5299a6', '#e19762', '#81599b'][k])
+    band(g, path, y + 2, y + 24, '#fcd1b2')
+    seam(g, path, y + 8, '#fff5d3', 8)
+    for (const h of [3, 9, 16, 21]) seam(g, path, y + h, '#e5978990', .75)
   }
-  for (let i = 0; i < 7; i++) line(g, 0, 381 + i * i * 3.7, 2100, 381 + i * i * 3.7, '#fffde687', 1.2)
-  for (let i = 0; i < 32; i++) {
+  for (let x = 32; x < 2110; x += 132) {
+    const y = path.y(x) + 95, c = candy[Math.floor(r(0, 4))]
+    poly(g, [x, y, x + 24, y, x + 29, y + 48, x + 17, y + 37, x + 6, y + 49], c, '#a66978')
+    line(g, x + 2, y + 3, x + 23, y + 3, '#fff3b4', 2)
+  }
+  band(g, path, -54, 52, linear(g, 0, 385, 0, 497, '#fff3da', '#ffeabb', '#fbc8b2'))
+  seam(g, path, -51, '#fffae9', 7)
+  seam(g, path, -23, '#f2baa055', 41)
+  for (let i = 0; i < 5; i++) seam(g, path, -37 + i * 20, '#c4748159', 1.2)
+  for (let x = 0; x < 2150; x += 48) {
+    const off = (x - 1050) * .022
+    line(g, x, path.y(x) - 50, x + off, path.y(x + off) + 49, '#d87c8c61')
+  }
+  for (let i = 0; i < 190; i++) {
     const x = r(0, 2100)
-    poly(g, [x, 377, x + r(14, 106), 377, x - 42, 501, x - 141, 501], '#fffede30')
+    oval(g, x, path.y(x) + r(-36, 44), r(1, 8), r(.5, 2.8), '#ed84934e', undefined, 0, r(-1, .3))
   }
-  for (let i = 0; i < 135; i++) oval(g, r(0, 2100), r(382, 504), r(1, 9), r(1, 3), '#ad548640', undefined, 0, r(-.8, .8))
-  box(g, 0, 495, 2100, 65, down(g, 495, 560, '#ffedbd', '#c7827e', '#a75570', '#83486c'))
-  box(g, 0, 507, 2100, 55, down(g, 507, 560, '#639795', '#5ba8a8', '#397a8d'))
-  for (let i = 0; i < 46; i++) {
-    const x = i * 47
-    box(g, x - 24, 505, 48, 36, down(g, 504, 541, '#fff3cb', '#ffbdb7', '#df8893'), 18)
-    blossom(g, x, 525, .83, 0)
+  // Rose stitching runs along both edges of the rolling desk mat.
+  for (const dy of [-45, 38]) {
+    seam(g, path, dy, '#df7289', 10)
+    g.setLineDash([10, 5])
+    seam(g, path, dy, '#fffac4', 1.8)
+    g.setLineDash([])
   }
-  for (const x of [11, 493, 993, 1516, 2006]) {
-    place(g, x, 394, () => {
+  band(g, path, 45, 91, '#7a4981')
+  band(g, path, 47, 89, '#59a9ad')
+  band(g, path, 48, 69, '#7dc8c9')
+  seam(g, path, 49, '#fff5c8', 3)
+  seam(g, path, 86, '#2b737e', 6)
+  for (let x = 0; x <= 2115; x += 19) along(g, path, x, 72, () => {
+    box(g, -5, -10, 11, 18, '#825168', 3)
+    box(g, -4, -11, 8, 16, '#eb9873', 2)
+  })
+  for (const dy of [63, 78]) {
+    seam(g, path, dy + 1, '#673c63', 6)
+    seam(g, path, dy, '#f7b34e', 4)
+    seam(g, path, dy - 1, '#fff8c2', 1.6)
+  }
+  for (let i = 0; i < 8; i++) {
+    const x = 46 + i * 281
+    place(g, x, path.y(x) + 39, () => {
+      for (let j = 0; j < 4; j++) {
+        const x = j * 12
+        dot(g, x, -4, 4.2, '#934561')
+        place(g, x, 0, () => {
+          shape(g, 'M0 -4C-9 -17 -13 6 1 11', undefined, '#9e5363', 4.4)
+          shape(g, 'M0 -5C-9 -17 -13 6 1 10', undefined, '#ffe28a', 2.6)
+        })
+      }
+    }, 1, Math.atan(path.slope(x)))
+  }
+}
+
+function platform(g: Pen) {
+  const [station, mill] = sights
+  place(g, station.x, station.y, () => {
+    for (const s of [-1, 1]) {
+      const height = path.y(station.x + 53 * s) - station.y - 84
+      box(g, 53 * s - 6, 45, 12, height, across(g, 53 * s - 6, 53 * s + 6, '#734881', '#fffebb', '#a85178'), 5)
+      box(g, 53 * s - 13, 38 + height, 26, 12, '#995889', 5)
+      poly(g, [s * 26, -40, s * 65, -102, s * 78, -25], '#eb8395', '#77496b', 3)
+      poly(g, [s * 48, -42, s * 65, -85, s * 71, -32], '#fff2cb')
+    }
+    box(g, -79, -43, 158, 133, across(g, -79, 77, '#e27b91', '#fff2c6', '#ffd999', '#b44f79'), 31, '#84476e', 2.5)
+    box(g, -67, -41, 134, 106, down(g, -37, 66, '#583d76', '#ab6397', '#fed395'), 26)
+    shape(g, 'M-86 -42C-75 -87 -31 -103 22 -92Q76 -82 86 -42Z', down(g, -95, -42, '#fff0c6', '#ffb6a1', '#eb708e'), '#934b70', 2)
+    for (let k = 0; k < 10; k++) box(g, -87 + k * 17.4, -47, 18, 21, k % 2 ? '#fff4ce' : '#f47992', 9, '#ea93a0')
+    for (const y of [59, 73, 86]) box(g, -84, y, 168, 14, down(g, y, y + 14, '#ffffd4', '#7ad4c2', '#346e84'), 6)
+    for (let i = 0; i < 9; i++) dot(g, -68 + i * 17, 80, 2.7, '#fffcc7', '#b18c83')
+    blossom(g, -4, -79, 1.95, .4)
+  })
+  place(g, mill.x, mill.y, () => {
+    shape(g, 'M-59 146L-30 9L30 9L65 146Z', across(g, -59, 56, '#a05c93', '#fff2cb', '#e7a7bb'), '#ae567a', 2)
+    box(g, -27, 84, 52, 60, down(g, 85, 146, '#865586', '#ffa17b', '#ffefb0'), 19, '#fff1bd', 3)
+    for (const k of [-1, 1]) {
+      box(g, 36 * k - 6, 92, 12, 21, '#744574', 5)
+      line(g, 36 * k, 96, 36 * k, 112, '#ffc96a', 3)
+    }
+    box(g, -67, 130, 135, 16, '#68c8b4', 6, '#fae9b9', 3)
+  })
+}
+
+function floor(g: Pen) {
+  paperTown(g)
+  scrapbook(g)
+  platform(g)
+  for (const x of [11, 530, 995, 1489, 2006]) {
+    place(g, x, path.y(x) - 46, () => {
       shadow(g, 23, 12, 78)
       shape(g, 'M-53 9Q6 -47 46 -22L91 -6L65 9L36 -7Q19 -14 -11 14Z', down(g, -22, 13, '#cda2ee', '#895399', '#834180'))
       shape(g, 'M-53 9C7 9 -8 -85 44 -53Q62 -40 70 -18Q48 -40 33 -16L13 10Z', linear(g, -11, -59, 18, 22, '#ff9587', '#ffdbb9', '#e46d85'), '#fff0c4')
@@ -352,25 +471,143 @@ function floor(g: Pen) {
     }, .81)
   }
   for (const x of [41, 1069, 2035]) {
-    paperRoll(g, x, 417, '#79cfbc')
-    paperRoll(g, x + 8, 397, '#ff9aab')
-    pearl(g, x + 43, 404, 12, '#b4abe8')
+    paperRoll(g, x, path.y(x) - 21, '#79cfbc')
+    paperRoll(g, x + 8, path.y(x) - 41, '#ff9aab')
+    pearl(g, x + 43, path.y(x + 43) - 34, 12, '#b4abe8')
   }
-  for (const x of [554, 1552]) {
-    proof(g, x - 22, 364, -.24, x === 554)
-    proof(g, x + 17, 366, .14, x !== 554)
-    pearl(g, x + 38, 393, 16, '#9adeca')
-    pearl(g, x + 7, 400, 10, '#ed84ab')
+  for (const x of [559, 1643]) {
+    const y = path.y(x)
+    if (x === 559) proof(g, x - 22, y - 70, -.24, true)
+    proof(g, x + 17, y - 72, .14, x !== 559)
+    pearl(g, x + 38, y - 37, 16, '#9adeca')
+    pearl(g, x + 7, y - 30, 10, '#ed84ab')
   }
   const objects = [instant, phone, planner, dispenser]
-  STOPS.forEach((x, i) => place(g, x, 421, () => objects[i](g)))
+  path.stops.forEach((x, i) => place(g, x, path.y(x) - 19, () => objects[i](g)))
   grain(g, .045)
 }
 
+function stationCat(g: Pen, f: WorldFrame, t: number) {
+  const { x, y } = sights[0]
+  if (!visible(f, x, 160)) return
+  const { hits, focus, pulse, u } = gesture(f.sights[0], f.reduced, 2.1)
+  const color = ['#45b99e', '#6954bd', '#ed536c', '#3986cb'][hits % 4]
+  const hop = 26 * pulse + 3 * focus + 1.7 * Math.sin(t * 3)
+  place(g, x, y, () => {
+    haze(g, 0, 9, 65 + focus * 17, 74, hits ? '#ffe479d7' : '#ff97778c')
+    line(g, -18, 42 - hop, -31, 50, '#f4ad6b', 11)
+    box(g, -29, 42 - hop, 60, hop + 12, color, 4, violet, 1.5)
+    place(g, 0, 1 - hop, () => {
+      shape(g, 'M-30 51Q-37 7 0 12Q37 8 32 51', color, violet, 2)
+      poly(g, [-23, 25, 0, 37, 24, 24, 19, 35, 0, 45, -18, 36], '#ffe591')
+      cat(g, -5, 1, 1.36, pulse > .44 || !hits)
+      if (hits) {
+        shape(g, 'M-30 -29Q-13 -49 21 -33L19 -23L-28 -21Z', color, violet, 2)
+        box(g, -31, -28, 52, 7, '#ffe691', 3)
+        shape(g, 'M-24 -23C-11 -12 12 -12 22 -23Z', violet)
+        glint(g, -6, -34, 6)
+      }
+      line(g, 17, 35, 37, 25 - 16 * pulse, '#fbbb77', 12)
+      const wave = pulse * Math.sin(u * 25) * 12
+      place(g, 37, 25 - 16 * pulse, () => {
+        place(g, 6, -9, () => {
+          line(g, 1, 0, 3, -32, '#944679', 5)
+          shape(g, 'M-14 -26L-11 -39Q2 -58 14 -39L21 -26Z',
+            across(g, -13, 21, '#cb6531', '#fff79d', '#f8a934'), '#823f66', 1.7)
+          oval(g, 4, -25, 17, 5, '#e38639', '#fff7b8', 2)
+          dot(g, 4, -21, 4, '#ffdf65')
+        }, 1, .22 + wave * .039)
+        oval(g, 0, 0, 12, 15, '#ffe2a7', violet, 1.6)
+        oval(g, 0, -2, 6, 5, '#f58983')
+      }, 1, .17 + wave * .02)
+    })
+    box(g, -61, 49, 121, 15, down(g, 49, 65, '#ffe7ba', color, violet), 6)
+    oval(g, -31, 50, 12, 9, '#ffdb9e', violet)
+    if (pulse > 0) {
+      for (let j = 0; j < 5; j++) {
+        const a = j * 1.26 + u * 2
+        blossom(g, Math.sin(a) * (95 + u * 20), -27 + Math.cos(a) * 69 - u * 30, pulse * 1.3, a)
+      }
+    }
+  })
+}
+
+function photoMill(g: Pen, f: WorldFrame, t: number) {
+  const { x, y } = sights[1]
+  if (!visible(f, x, 163)) return
+  const { hits, focus, pulse, progress } = gesture(f.sights[1], f.reduced, 2.45)
+  place(g, x, y, () => {
+    place(g, 0, 0, () => {
+      for (let j = 0; j < 4; j++) {
+        const color = candy[(j + hits) % 4]
+        shape(g, 'M0 0L-69 -55Q-25 -88 40 -64Q51 -15 0 0Z',
+          linear(g, -45, -72, 4, 0, '#fff6ca', color, '#c2618d'), '#fff4d0', 2.5)
+        shape(g, 'M0 0L40 -64Q7 -78 -12 -34Z', color, '#fffbdf', 1.6)
+        for (let k = 0; k < 4; k++) dot(g, -46 + k * 11, -56 - k * 1.6, 2.6, '#fffaed')
+        g.rotate(Math.PI / 2)
+      }
+      pearl(g, 0, 0, 20, '#fac562')
+      blossom(g, 0, 0, 1.3, .2)
+    }, 1 + focus * .05 + .09 * pulse, .24 + t * .21 + progress * Math.PI * 6)
+    if (hits) {
+      place(g, 0, 90, () => {
+        shape(g, 'M-102 -13Q-5 22 102 -13', undefined, '#8f4964', 2)
+        for (let j = 0; j < 3; j++) place(g, (j - 1) * 67, 33 - (j % 2 ? 0 : 8),
+          () => proof(g, 0, 0, .04 * Math.sin(t * 2 + j), !!((hits + j) % 2)), .92, (j - 1) * -.16)
+      }, .5 + .5 * progress, pulse * .065)
+    }
+  })
+}
+
+function carriage(g: Pen, x: number, t: number, index: number, color: string) {
+  along(g, path, x, 73, () => {
+    const engine = index === 0
+    oval(g, -2, 2, 49, 6, '#263c6f66')
+    for (const u of [-23, 23]) {
+      dot(g, u, -6, 9, violet, '#ffcf77', 2)
+      place(g, u, -6, () => line(g, -5, 0, 5, 0, '#ffe69b', 2), 1, t * 10)
+    }
+    box(g, -36, -48, 72, 36, down(g, -46, -10, '#fff2ba', color, '#a95486'), 8, violet, 1.4)
+    box(g, -42, -18, 84, 6, '#ffc375', 2, violet)
+    for (const u of [-15, 15]) {
+      box(g, u - 13, -49, 26, 27, '#67466d', 5, '#fff6db')
+      cat(g, u, -37 + 1.8 * Math.sin(t * 3 + u), .42, index % 2 === 1)
+    }
+    box(g, -39, -57, 78, 12, down(g, -56, -45, '#fffcca', color), 6, violet)
+    if (engine) {
+      box(g, 28, -47, 16, 28, '#f59680', 5, violet)
+      dot(g, 42, -32, 6.5, '#fff59f', '#cd6b72', 1.6)
+      haze(g, 45, -33, 22, 16, '#fff9b7da')
+      blossom(g, -1, -23, .94, t * .56)
+    }
+  })
+}
+
+function tram(g: Pen, f: WorldFrame, t: number) {
+  const { active, first } = duet(f, 5.52)
+  if (!active) return
+  const age = Number.isFinite(f.duetAge) && !f.reduced ? f.duetAge : 0
+  const base = (first ? sights[0] : sights[1]).x
+  // The line is a loop. Consecutive trains keep each stop in service even
+  // when the visitor walks away from the station where the bell was rung.
+  for (let j = 0; j < 3; j++) {
+    const lead = (base + 362 + age * 153 + j * 844) % 2532 - 306
+    if (!visible(f, lead, 307)) continue
+    for (let i = 2; i >= 0; i--) {
+      const u = lead - i * 79
+      if (i) line(g, u + 28, path.y(u + 28) + 54, u + 54, path.y(u + 54) + 54, violet, 5)
+      carriage(g, u, t, i, candy[(i + f.sights[0].hits) % 4])
+    }
+  }
+}
+
 export const studio: World = {
+  trail: path,
+  sights,
+  duet: '樱花猫咪专列',
   title: '樱花工作室',
   accent: '#ffaccf',
-  labels: [115, 131, 147, 116],
+  labels: [128, 86, 168, 91],
   sky: studioWindows,
   scenery: glass,
   deck: floor,
@@ -385,10 +622,13 @@ export const studio: World = {
   },
   animate(g, f) {
     const t = f.reduced ? 0 : f.t
-    STOPS.forEach((x, i) => {
+    stationCat(g, f, t)
+    photoMill(g, f, t)
+    tram(g, f, t)
+    path.stops.forEach((x, i) => {
       if (!visible(f, x)) return
-      const { light, pulse, visited, age, phase, hovering } = response(f, i)
-      place(g, x, 421, () => {
+      const { light, pulse, visited, age, phase, hovering } = response(f, i, path)
+      place(g, x, path.y(x) - 19, () => {
         if (i === 0) {
           const rise = age < .76 ? 1 - Math.pow(1 - age / .76, 3) : 1
           place(g, 5, -185, () => {
@@ -441,9 +681,19 @@ export const studio: World = {
   },
   foreground(g, f) {
     const t = f.reduced ? 0 : f.t
+    for (const x of [2, 443, 1117, 1468, 2070]) if (visible(f, x, 65)) {
+      along(g, path, x, 100, () => {
+        for (let j = 0; j < 5; j++) {
+          const a = j * .62 + .12 * Math.sin(t + x)
+          oval(g, Math.cos(a) * 30, -Math.sin(a) * 27, 39, 10, j % 2 ? '#3e948e' : '#5abbb0', '#adedd7', 1, -a)
+        }
+        blossom(g, -8, -39, 1.8, .2)
+        blossom(g, 27, -19, 1.23, t * .07)
+      })
+    }
     for (let i = 0; i < 13; i++) {
       const x = (i * 827 + 24 * t) % 2190 - 45
-      if (visible(f, x, 15)) blossom(g, x, 467 + Math.sin(i + t) * 12 + i % 3 * 9, .4 + .28 * (i % 3), i + t * .22)
+      if (visible(f, x, 15)) blossom(g, x, path.y(x) + 22 + Math.sin(i + t) * 12 + i % 3 * 9, .4 + .28 * (i % 3), i + t * .22)
     }
   },
 }

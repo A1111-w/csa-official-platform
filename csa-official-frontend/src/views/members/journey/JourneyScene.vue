@@ -1,18 +1,102 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import ResumeReading from '@/views/ResumeReading.vue'
 import { landscapes, type Book } from './model'
 import { useWalk } from './useWalk'
+import Viewfinder from './Viewfinder.vue'
+import { emblems } from './emblems'
+import { WIDTH } from './world'
 import '../../public/home/hero-type.css'
 
+defineOptions({ inheritAttrs:false })
 const props = defineProps<{ book: Book, frozen?: boolean }>()
-defineEmits<{ action: [station: number] }>()
+const emit = defineEmits<{ action: [station: number] }>()
 const {
   area, pins, canvas, art, paused, muted, reduced, overview, issue, ready, visited, selected,
   nearby, retry, select, keydown, keyup, hold, step, leap, unhold, release, down, up, move, clear, visit, pin,
+  composing, capture, mapDot, routeMap, mapView, chartDown, chartMove, chartUp, chartKey, explore, found, pointed, seeking, showing,
 } = useWalk(props.book.realm, () => !!props.frozen)
 const guide = useId()
+const cover = computed(() => emblems[props.book.realm])
+const path = computed(() => {
+  const track = art.value?.trail
+  if (!track) return ''
+  const points = track.knots
+  let d = 'M0 ' + (points[0][1] - 302)
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i]
+    const [oldX, oldY] = points[i - 1]
+    const dx = (x - oldX) / 3
+    d += ' C' + [oldX + dx, oldY - 302, x - dx, y - 302, x, y - 302].join(' ')
+  }
+  return d
+})
+const line = computed(() => {
+  const world = art.value
+  if (!world) return ''
+  if (pointed.value >= 0) return world.sights[pointed.value].name
+  if (found.value === 3) return world.duet
+  if (seeking.value >= 0) return world.sights[seeking.value].result
+  return cover.value.caption
+})
+const theatre = ref<HTMLDialogElement>()
+const wideButton = ref<HTMLButtonElement>()
+const expanded = ref(false)
+const markings = ref(true)
+const content = ref<HTMLElement>()
+const reserved = ref(0)
+let afterExit: number | undefined
+let returnY = 0
+let parentDialog: HTMLDialogElement | null = null
+let dialogY = 0
+let disposed = false
+async function openStage() {
+  const box = theatre.value
+  if (!box) return
+  if (expanded.value) { box.close(); return }
+  // Teleporting a large focused section can make the browser anchor to the
+  // article below it. Remember both scroll containers, including a custom
+  // member's existing frame-independent dialog.
+  returnY = window.scrollY
+  parentDialog = content.value?.closest<HTMLDialogElement>('dialog[open]') ?? null
+  dialogY = parentDialog?.scrollTop || 0
+  reserved.value = content.value?.offsetHeight || 0
+  expanded.value = true
+  await nextTick()
+  if (!box.isConnected || disposed) return
+  box.showModal()
+  box.scrollTop = 0
+  visit()
+}
+function restore() {
+  expanded.value = false
+  markings.value = true
+  void nextTick(() => {
+    if (disposed) return
+    if (parentDialog?.open) parentDialog.scrollTop = dialogY
+    parentDialog = null
+    window.scrollTo({ top:returnY, behavior:'instant' })
+    if (afterExit !== undefined) emit('action', afterExit)
+    else {
+      wideButton.value?.focus({ preventScroll: true })
+      const header = wideButton.value?.getBoundingClientRect()
+      if (header && (header.bottom < 0 || header.top > innerHeight)) {
+        content.value?.scrollIntoView({behavior:'instant',block:'start'})
+      }
+    }
+    afterExit = undefined
+  })
+}
+function action() {
+  if (!theatre.value?.open) return emit('action',selected.value)
+  afterExit = selected.value
+  theatre.value.close()
+}
+onBeforeUnmount(() => {
+  disposed = true
+  if (theatre.value?.open) theatre.value.close()
+})
 const choice = ref(0)
 const chapter = computed(() => props.book.chapters[selected.value])
 const bodyMarkdown = computed(() => {
@@ -39,7 +123,7 @@ let tap: { id:number, x:number, y:number, button:HTMLButtonElement } | undefined
 function touchStart(e: TouchEvent) {
   tap = undefined
   const button = e.target instanceof Element
-    ? e.target.closest<HTMLButtonElement>('.j-pin,.j-stop,.j-switch button,.j-toolbar button,.j-leap') : null
+    ? e.target.closest<HTMLButtonElement>('.j-pin,.j-stop,.j-switch button,.j-toolbar button,.j-leap,.j-trigger,.j-replay,.vf-open,.vf-dialog button') : null
   if (!button || e.touches.length !== 1) return
   const t = e.touches[0]
   tap = { id:t.identifier, x:t.clientX, y:t.clientY, button }
@@ -61,18 +145,37 @@ defineExpose({ visit })
 </script>
 
 <template>
-  <section class="journey" data-pointer-effects-ignore
+  <div v-if="expanded" aria-hidden="true" :style="{ height:reserved + 'px' }"/>
+  <dialog ref="theatre" class="j-theatre" :aria-label="book.name + '的全屏场景'" @close="restore"/>
+  <Teleport :to="theatre || 'body'" :disabled="!expanded">
+  <section ref="content" class="journey" v-bind="$attrs" data-pointer-effects-ignore :class="{ 'j-expanded':expanded }"
+    :data-frame="cover.form" :data-found="found" :data-exploring="seeking" :data-shown="showing"
     @touchstart.passive="touchStart" @touchmove.passive="touchMove" @touchend="touchEnd" @touchcancel="tap = undefined" :data-realm="book.realm" :data-reader="book.type"
-    :data-selected="selected" :data-motion="!muted" :style="{ '--light': art?.accent }" :aria-label="book.name + '的 2D 简历'">
+    :data-selected="selected" :data-motion="!muted" :style="{ '--light': art?.accent, '--j-tint':cover.tint }" :aria-label="book.name + '的 2D 简历'">
     <div class="j-head">
       <div class="j-title">
         <span class="j-kicker"><i lang="en">2D</i> {{ book.type === 'sample' ? '示例简历' : '场景简历' }}</span>
         <h2>{{ book.name }}</h2>
         <span class="j-sub">{{ book.caption }}</span>
+        <span class="j-name" lang="en">{{ cover.title }}</span>
       </div>
       <div class="j-toolbar">
-        <slot name="tools"/>
+        <slot v-if="!expanded" name="tools"/>
+        <button v-if="!issue || expanded" ref="wideButton" type="button" class="j-tool j-wide-btn"
+          :aria-label="expanded ? '退出沉浸模式' : '进入沉浸模式'" :title="expanded ? '退出沉浸模式' : '进入沉浸模式'" @click="openStage">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path v-if="expanded" d="m6 6 12 12m0-12L6 18"/>
+            <path v-else d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM6 10V7h3m9 7v3h-3M6 17l4-4 2.5 2.5 3-4 2.5 2.5"/>
+          </svg><span>{{ expanded ? '退出' : '沉浸' }}</span>
+        </button>
         <template v-if="!issue">
+          <button v-if="expanded" type="button" class="j-tool j-labels" aria-label="章节标牌" :aria-pressed="markings"
+            :title="markings ? '收起标牌' : '显示标牌'" @click="markings=!markings">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 3v3m0 7v8M4 6h13l4 3.5-4 3.5H4zM8 21h6"/>
+              <path v-if="!markings" d="m3 3 18 18"/>
+            </svg><span>{{ markings ? '收起标牌' : '显示标牌' }}</span>
+          </button>
           <button type="button" class="j-tool" :aria-pressed="overview" aria-label="全景" :title="overview ? '跟随角色' : '查看全景'" @click="overview = !overview">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path v-if="!overview" d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/>
@@ -89,14 +192,15 @@ defineExpose({ visit })
       </div>
     </div>
     <div ref="area" tabindex="0" role="group" class="j-area" :class="{ panorama: overview, drawn: ready, unavailable: issue }"
+      :data-stops="art?.trail?.stops.join(',')" :data-secrets="art?.sights?.map(p=>[p.x,p.y].join(':')).join(',')"
       :aria-label="place + '，移动角色'" :aria-describedby="guide" :aria-busy="!ready && !issue"
       @keydown="keydown" @keyup="keyup" @blur="release">
       <canvas ref="canvas" aria-hidden="true" @pointerdown="down" @pointermove="move" @pointerup="up"
         @pointerleave="clear" @pointercancel="clear" @lostpointercapture="clear"/>
-      <div ref="pins" class="j-pins" v-show="ready">
+      <div ref="pins" class="j-pins" v-show="ready && markings">
         <button v-for="(station, i) in book.chapters" :key="i" type="button" tabindex="-1"
           class="j-pin" :style="pin(i)" :aria-label="'探索' + station.label" :aria-pressed="selected === i"
-          :class="{ found: visited & (1 << i), close: nearby === i }" @click="select(i)">
+          :class="{ found: visited & (1 << i), close: nearby === i }" @click="select(i);visit()">
           <b>{{ i + 1 }}</b><span>{{ station.label }}</span>
         </button>
       </div>
@@ -104,9 +208,26 @@ defineExpose({ visit })
       <div v-else-if="!ready" class="j-skeleton" role="status">正在前往{{ place }}…</div>
     </div>
     <div class="j-console">
-      <div class="j-place">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16 7-2.3 6.2L8 17l2.5-6.4Z" fill="currentColor"/></svg>
-        {{ place }}
+      <div class="j-itinerary">
+        <span class="j-place">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16 7-2.3 6.2L8 17l2.5-6.4Z" fill="currentColor"/></svg>
+          {{ place }}
+        </span>
+        <svg v-if="art?.trail && !issue" ref="routeMap" class="j-map" tabindex="0" role="slider"
+          aria-label="沿路线移动" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+          viewBox="0 0 2100 260" preserveAspectRatio="none"
+          @keydown="chartKey" @pointerdown="chartDown" @pointermove="chartMove"
+          @pointerup="chartUp" @pointercancel="chartUp" @lostpointercapture="chartUp">
+          <title>点按或拖动路线移动角色</title>
+          <path :d="path + ' V260 H0Z'" fill="currentColor" opacity=".09" stroke="none"/>
+          <rect ref="mapView" y="16" height="228" rx="26" x="0" :width="WIDTH" fill="currentColor" opacity=".13" stroke="none"/>
+          <path :d="path" stroke-width="12" fill="none"/>
+          <circle v-for="(x,i) in art.trail.stops" :key="i" :cx="x" :cy="art.trail.y(x) - 302"
+            :r="i === selected ? 36 : 26" stroke-width="14" :fill="visited & (1 << i) ? 'currentColor' : 'var(--j-bg)'"/>
+          <path v-for="(obj,i) in art.sights" :key="i" :d="'M'+obj.x+' '+(art.trail.y(obj.x) - 377)+'l26 31-26 31-26-31z'"
+            :fill="found & (1 << i) ? 'currentColor' : 'var(--j-bg)'" stroke-width="13"/>
+          <circle ref="mapDot" r="49" stroke-width="15" stroke="var(--j-bg)" fill="var(--j-ink)"/>
+        </svg>
       </div>
       <div class="j-steps" role="group" aria-label="简历章节">
         <button type="button" class="j-stop" v-for="(station, i) in book.chapters" :key="i"
@@ -126,12 +247,32 @@ defineExpose({ visit })
         </button>
       </div>
     </div>
+    <div v-if="art?.sights && !issue" class="j-discover" :class="{ 'j-complete': found === 3 }">
+      <div class="j-triggers" role="group" aria-label="探索景物">
+        <button v-for="(s,i) in art.sights" :key="i" type="button" class="j-trigger" :class="{ engaged:pointed === i || seeking === i }"
+          :title="s.result" :data-found="!!(found & (1<<i))" :aria-label="s.name" @click="explore(i)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="cover.icons[i]"/></svg>
+          {{ s.name }}
+          <kbd aria-hidden="true">{{ i ? 'R' : 'Q' }}</kbd>
+          <i v-if="found & (1 << i)" aria-hidden="true">✓</i>
+        </button>
+      </div>
+      <div class="j-story" role="status" aria-live="polite">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2 8 8 2-8 2-2 8-2-8-8-2 8-2Z" stroke-width="1.3" :fill="found===3?'currentColor':'none'"/></svg>
+        <span>{{ line }}</span>
+        <span v-if="found!==3" class="j-count" :title="'探索两处，解锁' + art.duet">探索 {{ found ? 1 : 0 }} / 2</span>
+        <template v-else>
+          <button type="button" class="j-replay" :aria-label="'重现' + art.duet" @click="explore(seeking < 0 ? 0 : seeking)">重现 ↻</button>
+          <Viewfinder :realm="book.realm" :world="art" :capture="capture" @composing="composing=$event"/>
+        </template>
+      </div>
+    </div>
     <div class="j-note" :id="guide">
       <span v-if="issue">点章节查看内容</span>
       <span v-else-if="muted">动态效果已暂停，点击物件或章节可直接阅读。</span>
       <span v-else>
-        <span class="j-wide">点物件读简历，点地面走动。聚焦画面后用 ← → 移动，空格跳跃，按 E {{ hint }}，按 1 至 4 切换章节。</span>
-        <span class="j-small">点物件读简历，左右滑动走一走。</span>
+        <span class="j-wide">点物件读简历，点地面走动。聚焦画面后用 ← → 移动，空格跳跃，E {{ hint }}，1–4 切章，Q / R 探索。</span>
+        <span class="j-small">点物件读简历，滑动行走。</span>
       </span>
       <span class="j-score" :class="{ complete: count === 4 }" role="status"><i aria-hidden="true">✦</i> {{ count === 4 ? '全部点亮' : '已读 ' + count + ' / 4' }}</span>
     </div>
@@ -157,11 +298,12 @@ defineExpose({ visit })
             <a v-else-if="detail.url" class="j-out" :href="detail.url" target="_blank" rel="noopener noreferrer nofollow ugc">访问{{ detail.title }} ↗</a>
           </div>
         </template>
-        <button v-if="chapter.action" type="button" class="j-out" @click="$emit('action', selected)">{{ chapter.action }} ↗</button>
+        <button v-if="chapter.action" type="button" class="j-out" @click="action">{{ chapter.action }} ↗</button>
         <slot name="after" :station="selected"/>
       </div>
     </div>
   </section>
+  </Teleport>
 </template>
 
 <style scoped src="./journey.css"></style>

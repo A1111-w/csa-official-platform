@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import { headTo, jump, objectAt, resizeView, selectStop, startWalk, still, tick } from './motion'
+import { configure, discover, headTo, jump, objectAt, resizeView, selectStop, sightAt, startWalk, still, tick } from './motion'
 import { HEIGHT, STOPS, WIDTH, type Realm, type World } from './world'
 import { loadWorld, renderer } from './paint'
 
@@ -15,10 +15,18 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
   const paused = ref(false)
   const reduced = ref(false)
   const overview = ref(false)
+  const composing = ref(false)
   const muted = computed(() => reduced.value || paused.value || frozen())
   const selected = ref(0)
   const visited = ref(1)
   const nearby = ref(0)
+  const found = ref(0)
+  const pointed = ref(-1)
+  const seeking = ref(-1)
+  const mapDot = ref<SVGCircleElement>()
+  const routeMap = ref<SVGSVGElement>()
+  const mapView = ref<SVGRectElement>()
+  const showing = ref(true)
   const f = startWalk()
   const media = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
   let paint: ReturnType<typeof renderer> | undefined
@@ -34,15 +42,18 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
   let right = false
   let pad: { dir: number, at: number, id: number } | undefined
   let drag: { x: number, y: number, from: number, id: number, moved: boolean } | undefined
+  let chartPointer: number | undefined
   let oldCamera = -1
+  let actorX = -1
   let pendingSize = true
+  let screenWidth = 0
 
   function cancel() {
     cancelAnimationFrame(id)
     id = last = 0
   }
   function request() {
-    if (visible && !document.hidden && !disposed && paint && !id) id = requestAnimationFrame(draw)
+    if (visible && !document.hidden && !disposed && !composing.value && paint && !id) id = requestAnimationFrame(draw)
   }
   function frame() {
     if (!paint || !pins.value || !area.value) return
@@ -51,10 +62,35 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
     if (oldCamera !== f.camera) {
       pins.value.style.transform = 'translate3d(' + (-f.camera / WIDTH) * 100 + '%,0,0)'
       oldCamera = f.camera
+      // Fade an entire marker before the edge clips one of its characters.
+      // Use the last measured width, never force a layout during camera travel.
+      const guard = overview.value && screenWidth < 720 ? 16 : 47
+      const scale = screenWidth / f.width
+      for (let i = 0; i < f.trail.stops.length; i++) {
+        const node = pins.value.children.item(i) as HTMLButtonElement | null
+        if (!node) continue
+        const x = (f.trail.stops[i] - f.camera) * scale
+        const edge = Math.min(x, screenWidth - x)
+        const alpha = Math.max(0, Math.min(1, (edge - guard) / 14))
+        node.style.opacity = String(alpha)
+        node.style.visibility = alpha === 0 ? 'hidden' : ''
+        node.style.pointerEvents = alpha < .4 ? 'none' : ''
+      }
+      mapView.value?.setAttribute('x', String(f.camera))
+      mapView.value?.setAttribute('width', String(f.width))
+    }
+    if (actorX !== f.x && mapDot.value) {
+      mapDot.value.setAttribute('cx', String(f.x))
+      mapDot.value.setAttribute('cy', String(f.ground - 302))
+      routeMap.value?.setAttribute('aria-valuenow', String(Math.round(100 * f.x / WIDTH)))
+      actorX = f.x
     }
     if (wrapper.dataset.x !== String(Math.round(f.x))) wrapper.dataset.x = String(Math.round(f.x))
     if (wrapper.dataset.y !== String(Math.round(f.y))) wrapper.dataset.y = String(Math.round(f.y))
+    if (wrapper.dataset.floor !== String(Math.round(f.ground))) wrapper.dataset.floor = String(Math.round(f.ground))
     nearby.value = f.focus
+    pointed.value = f.sights.findIndex(s => s.hover)
+    seeking.value = f.discovery
     ready.value = true
   }
   function failed() {
@@ -87,13 +123,14 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
     if (!el || !pins.value) return
     const w = el.clientWidth, h = el.clientHeight
     if (!w || !h) return
+    screenWidth = w
     const scale = Math.min(window.devicePixelRatio || 1, 2.25, 3000 / w, 1160 / h)
     const width = Math.round(w * scale), height = Math.round(h * scale)
     if (el.width !== width) el.width = width
     if (el.height !== height) el.height = height
     resizeView(f, overview.value ? WIDTH : w / h * HEIGHT)
     pins.value.style.width = (WIDTH / f.width) * 100 + '%'
-    oldCamera = -1
+    oldCamera = actorX = -1
     pendingSize = false
   }
 
@@ -105,6 +142,7 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
       const world = await loadWorld(realm, retrying)
       if (!visible || document.hidden || disposed || !canvas.value) return
       art.value = world
+      if (world.trail) configure(f, world.trail, world.sights)
       paint = renderer(canvas.value, realm, world)
       size()
     } catch { if (!disposed) failed() }
@@ -117,11 +155,13 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
   function release() {
     left = right = false
     pad = drag = undefined
+    chartPointer = undefined
     f.pointer = null
     if (canvas.value) canvas.value.style.cursor = ''
   }
   function sync() {
-    if (visible && !document.hidden) {
+    showing.value = visible && !document.hidden
+    if (showing.value) {
       if (paint) size()
       else void prepare()
     } else { cancel(); release() }
@@ -133,6 +173,15 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
     cancel()
     request()
   }, { immediate: true, flush: 'sync' })
+  watch(composing, value => {
+    if (value) { cancel(); release() }
+    else sync()
+  }, { flush:'sync' })
+  function capture(ctx: CanvasRenderingContext2D, frame: ReturnType<typeof startWalk>, visitor: boolean) {
+    if (!paint || disposed) return false
+    paint.capture(ctx,frame,visitor)
+    return true
+  }
   watch(overview, size, { flush: 'post' })
   onMounted(() => {
     motionChange()
@@ -174,6 +223,14 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
     visited.value = f.visited
     request()
   }
+  function explore(i: number) {
+    if (!f.targets[i]) return
+    release()
+    discover(f, i)
+    found.value |= 1 << i
+    seeking.value = i
+    request()
+  }
   function leap() { jump(f); request() }
   function step(dir: number) { headTo(f, f.x + dir * 148); request() }
   function keydown(e: KeyboardEvent) {
@@ -189,11 +246,12 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
     } else if (k === 'arrowup' || k === ' ' || k === 'w') {
       if (!e.repeat) leap()
     } else if (/^[1-4]$/.test(k)) select(Number(k) - 1)
+    else if ((k === 'q' || k === 'r') && !e.repeat) explore(k === 'q' ? 0 : 1)
     else if (k === 'home') select(0)
     else if (k === 'end') select(3)
     else if (k === 'enter' || k === 'e') {
       if (!e.repeat) {
-        const near = STOPS.reduce<number>((best, x, i) => Math.abs(x - f.x) < Math.abs(STOPS[best] - f.x) ? i : best, 0)
+        const near = f.trail.stops.reduce<number>((best, x, i) => Math.abs(x - f.x) < Math.abs(f.trail.stops[best] - f.x) ? i : best, 0)
         select(near)
       }
     } else return
@@ -211,7 +269,9 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
   }
   function hold(e: PointerEvent, dir: number) {
     if (e.button !== 0 || !e.isPrimary) return
-    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    const button = e.currentTarget as HTMLElement
+    button.focus({preventScroll:true})
+    button.setPointerCapture(e.pointerId)
     pad = { dir, at: f.x, id: e.pointerId }
     request()
   }
@@ -243,9 +303,41 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
       drag.moved = true
       headTo(f, drag.from + dx / canvas.value.clientWidth * f.width)
     }
-    const hit = objectAt(p.x, p.y, art.value.labels) >= 0 || onActor(p)
+    const hit = objectAt(p.x, p.y, art.value.labels, f.trail) >= 0 || sightAt(f, p.x, p.y) >= 0 || onActor(p)
     canvas.value.style.cursor = drag?.moved ? 'grabbing' : hit ? 'pointer' : 'grab'
     request()
+  }
+  function chartMove(e: PointerEvent) {
+    if (chartPointer !== e.pointerId || !routeMap.value) return
+    const rect = routeMap.value.getBoundingClientRect()
+    headTo(f, (e.clientX - rect.left) / rect.width * WIDTH)
+    request()
+  }
+  function chartDown(e: PointerEvent) {
+    if (!e.isPrimary || e.button !== 0 || !routeMap.value) return
+    release()
+    // Focus moves out of the scene on pointerdown. Let its blur handler run
+    // before we start a new captured drag, or the first move gets cancelled.
+    routeMap.value.focus({ preventScroll:true })
+    chartPointer = e.pointerId
+    routeMap.value.setPointerCapture(e.pointerId)
+    chartMove(e)
+  }
+  function chartUp(e: PointerEvent) {
+    if (chartPointer === e.pointerId) chartPointer = undefined
+  }
+  function chartKey(e: KeyboardEvent) {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.isComposing) return
+    const k = e.key
+    if (k === 'ArrowRight' || k === 'ArrowUp') step(1)
+    else if (k === 'ArrowLeft' || k === 'ArrowDown') step(-1)
+    else if (k === 'Home') select(0)
+    else if (k === 'End') select(3)
+    else if (k === 'Enter') {
+      if (f.focus >= 0) select(f.focus)
+      else visit()
+    } else return
+    e.preventDefault()
   }
   function onActor(p: { x: number, y: number }) {
     return Math.abs(p.x - f.x) <= 37 && p.y >= f.y - 105 && p.y <= f.y + 9
@@ -260,22 +352,32 @@ export function useWalk(realm: Realm, frozen: () => boolean) {
     const click = !drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 12
     clear()
     if (!click) return
-    const target = objectAt(p.x, p.y, art.value.labels)
-    if (onActor(p) && !f.reduced) leap()
+    const target = objectAt(p.x, p.y, art.value.labels, f.trail)
+    const extra = sightAt(f, p.x, p.y)
+    if (onActor(p) && !f.reduced && extra < 0) leap()
+    else if (extra >= 0) explore(extra)
     else if (target >= 0) select(target)
     else { headTo(f, p.x); request() }
   }
   function visit() {
     area.value?.focus({ preventScroll: true })
     const bounds = area.value?.getBoundingClientRect()
-    if (bounds && bounds.height > 0 && bounds.top < innerHeight && bounds.bottom > 0) {
+    if (!visible && bounds && bounds.height > 0 && bounds.top < innerHeight && bounds.bottom > 0) {
       visible = true
       sync()
     }
   }
   return {
     area, pins, canvas, art, paused, muted, reduced, overview, issue, ready, visited, selected, nearby, retry,
+    composing, capture, mapDot, mapView, routeMap, chartDown, chartMove, chartUp, chartKey, explore, found, pointed, seeking, showing,
     select, keydown, keyup, hold, step, leap, unhold, release, down, up, move, clear, visit,
-    pin: (i: number) => ({ left: STOPS[i] / WIDTH * 100 + '%', top: (art.value?.labels[i] || 170) / HEIGHT * 100 + '%' }),
+    pin: (i: number) => {
+      const world = art.value
+      const point = (world?.trail?.stops ?? STOPS)[i]
+      // Bridge plaques hang from the arch, out of the two dragons' flight path.
+      const underside = realm === 'wang-yuwei' && (i === 1 || i === 2)
+      const y = underside && world ? world.trail.y(point) + 57 : world?.labels[i] ?? 170
+      return { left: point / WIDTH * 100 + '%', top: y / HEIGHT * 100 + '%' }
+    },
   }
 }

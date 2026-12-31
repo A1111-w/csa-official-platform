@@ -1,4 +1,6 @@
-import { STOPS, randomSeed, type Pen, type World } from '../world'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import { trail } from '../trail'
+import { brass, copper, iron, instrumentFront, oakDeck, pneumatics, relayBases } from './relay'
 import {
   box,
   cos,
@@ -15,6 +17,7 @@ import {
   poly,
   radial,
   rect,
+  reflection,
   rivet,
   signal,
   sin,
@@ -27,9 +30,24 @@ import {
   visible,
 } from './studio'
 
-const brass = ['#40221a', '#be7436', '#ffe598', '#a86431', '#5c2e1d', '#261a19', '#b45b2c']
-const iron = ['#121c21', '#344749', '#57645b', '#202b2d', '#13181b', '#20282a', '#080f12']
-const copper = ['#431713', '#d45923', '#ffb449', '#a63411', '#741d10']
+const route = trail(
+  [246, 815, 1285, 1846],
+  [
+    [0, 461],
+    [368, 461],
+    [654, 376],
+    [942, 376],
+    [1110, 437],
+    [1408, 437],
+    [1591, 480],
+    [2100, 480],
+  ],
+  'wood',
+)
+const sights = [
+  { x: 517, y: 248, rx: 70, ry: 68, name: '转动飞轮', result: '连杆推动活塞，蒸汽送入管道' },
+  { x: 1540, y: 223, rx: 75, ry: 81, name: '放飞信使', result: '黄铜鸟飞出笼门，盘旋送信' },
+] as const
 const butter = '#ffcd75'
 const mint = '#8dffcb'
 
@@ -179,7 +197,7 @@ function lamp(g: Pen, x: number, height: number, lean: number) {
   local(g, x, height)
   cable(g, 'M0 0v-202', '#271b13', 5)
   local(g, 0, 0, lean)
-  const spread = 471 - height
+  const spread = route.y(x - 75) - height
   poly(g, [-37, 22, -183, spread, 175, spread, 36, 22], v(g, 20, spread, '#ffbc556b', '#ffbe581d', '#ffc25603'))
   glow(g, 0, 56, 142, 146, '#ff9f33', 0.37)
   box(g, -13, -23, 26, 25, 4, h(g, -13, 26, ...brass))
@@ -191,38 +209,6 @@ function lamp(g: Pen, x: number, height: number, lean: number) {
   g.restore()
   glow(g, sin(lean) * -spread, spread - 6, 177, 49, '#ff9f45', 0.39)
   g.restore()
-}
-
-function counter(g: Pen) {
-  const rand = randomSeed(482)
-  rect(g, 0, 391, 2100, 169, v(g, 391, 170, '#321e1a', '#936037', '#3a201b', '#120d0f'))
-  for (let j = 0; j < 1850; j++) {
-    const x = rand(-95, 2100),
-      y = rand(391, 474)
-    line(g, x, y, x + rand(3, 90), y + rand(-1, 1), rand() < 0.4 ? '#ffd2803b' : '#190d115c', rand(0.4, 1.6))
-  }
-  for (let x = -32; x < 2300; x += 235) {
-    const foot = x + (x - 1050) * 0.088
-    line(g, x, 391, foot, 474, '#261616', 2)
-    rivet(g, foot + 10, 466, 3)
-  }
-  for (const y of [393, 423, 454]) {
-    line(g, 0, y, 2100, y, '#321816', 1.4)
-    line(g, 0, y + 1, 2100, y + 1, '#e29e536e')
-  }
-  rect(g, 0, 475, 2100, 85, v(g, 475, 85, '#1c1714', '#3f392a', '#191716', '#080e12'))
-  rect(g, 0, 474, 2100, 18, v(g, 474, 18, ...brass))
-  for (let x = 30; x <= 2100; x += 150) {
-    rivet(g, x, 482, 4)
-    box(g, x + 6, 504, 134, 49, 5, '#0c181a', '#653b25', 3)
-    for (let k = 0; k < 7; k++) rect(g, x + 12, 510 + k * 6, 122, 2, '#89613a5f')
-  }
-  for (let x = -15; x < 2100; x += 410) {
-    cable(g, 'M' + x + ' 493q128 129 273 2', '#1e2524', 9)
-    cable(g, 'M' + (x - 35) + ' 495q157 88 329 0', '#732e18', 6)
-    for (const a of [x, x + 285]) box(g, a - 14, 480, 28, 31, 5, h(g, a - 14, 28, ...iron), '#916237')
-  }
-  rect(g, 0, 475, 2100, 85, v(g, 475, 85, '#060c0d00', '#040c10b0'))
 }
 
 function knob(g: Pen, x: number, y: number, r: number, theta = -0.5) {
@@ -385,7 +371,7 @@ function amplifier(g: Pen) {
 }
 
 function microphone(g: Pen) {
-  local(g, 522, 425)
+  local(g, 87, route.y(87) - 23, 0, 0.82)
   groundShadow(g, 2, 2, 52, 11)
   cable(g, 'M12 -50 C78 -10 16 27 79 5 S122 6 154 -8', '#161d1e')
   oval(g, 0, -1, 38, 8, h(g, -38, 76, ...iron), '#a26a37', 1.7)
@@ -406,7 +392,7 @@ function microphone(g: Pen) {
 }
 
 function earphones(g: Pen) {
-  local(g, 1037, 430)
+  local(g, 1032, route.y(1032) - 12, 0, 0.79)
   groundShadow(g, 3, 3, 77)
   cable(g, 'M37 -5 C99 7 77 28 5 13 S-84 6 -62 -13', '#27231d', 4)
   oval(g, 0, -7, 40, 7, h(g, -40, 80, ...brass), '#241811', 2)
@@ -432,11 +418,11 @@ function benchExtras(g: Pen) {
   microphone(g)
   earphones(g)
   for (const [x, size] of [
-    [57, 0.88],
-    [1510, 0.81],
+    [683, 0.53],
+    [1388, 0.58],
     [2031, 0.98],
   ]) {
-    local(g, x, 432, 0, size)
+    local(g, x, route.y(x) - 12, 0, size)
     groundShadow(g, 0, 0, 62, 10)
     cable(g, 'M-50 -12C-105 40 86 11 47 -18S-9 -54 -21 -22', '#1c201e', 4.5)
     rect(g, -33, -62, 39, 55, h(g, -33, 39, ...copper))
@@ -469,24 +455,29 @@ function reel(g: Pen, x: number, angle: number) {
 export const radio: World = {
   title: '深夜短波电台',
   accent: '#ffca7b',
-  labels: [136, 162, 154, 130],
+  trail: route,
+  labels: [143, 92, 145, 157],
+  sights,
+  duet: '空中邮路',
   sky: nightWindows,
   scenery: workshop,
   deck(g) {
-    counter(g)
+    oakDeck(g, route)
+    relayBases(g, route, sights)
     for (const [x, y, lean] of [
-      [442, 71, 0.28],
-      [935, 96, 0.26],
-      [1457, 63, 0.38],
-      [1942, 87, 0.27],
+      [389, 82, 0.32],
+      [973, 65, 0.34],
+      [1180, 74, -0.27],
+      [1980, 97, 0.31],
     ])
       lamp(g, x, y, lean)
     benchExtras(g)
     const machines = [receiver, scope, recorder, amplifier]
-    STOPS.forEach((x, i) => {
-      local(g, x, 437)
+    route.stops.forEach((x, i) => {
+      local(g, x, route.y(x) - 5)
       machines[i](g)
       g.restore()
+      reflection(g, x, route.y(x) - 5, 211, 32, 0.17)
     })
     grain(g, 0.103)
   },
@@ -501,11 +492,12 @@ export const radio: World = {
   },
   animate(g, f) {
     const t = time(f)
-    STOPS.forEach((x, i) => {
+    pneumatics(g, route, sights, f)
+    route.stops.forEach((x, i) => {
       if (!visible(f, x)) return
-      const { power, pulse, phase, aim, seen } = signal(f, i)
+      const { power, pulse, phase, aim, seen } = signal(f, i, x)
       const heat = power + 0.64 * pulse
-      local(g, x, 437)
+      local(g, x, route.y(x) - 5)
       glow(g, 4, 9, 129, 16, i === 1 ? mint : '#ff9237', heat * 0.51)
       if (!i) {
         const a = 0.4 * sin(t * 1.3) + aim + heat * 0.39
@@ -559,5 +551,8 @@ export const radio: World = {
       glow(g, 0, -18, 19, 13, c, 0.55 + 0.3 * sin(t * 3) + heat)
       g.restore()
     })
+  },
+  foreground(g: Pen, f: WorldFrame) {
+    instrumentFront(g, route, f)
   },
 }

@@ -1,4 +1,20 @@
-import { STOPS, randomSeed, type Pen, type World } from '../world'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import { trail } from '../trail'
+import {
+  chrome,
+  cyan,
+  ember,
+  ink,
+  kiosks,
+  lacquer,
+  liveKiosks,
+  market,
+  nightTrain,
+  pink,
+  porcelain,
+  puddles,
+  skyway,
+} from './transit'
 import {
   box,
   cos,
@@ -15,6 +31,7 @@ import {
   poly,
   radial,
   rect,
+  reflection,
   rivet,
   signal,
   sin,
@@ -27,13 +44,26 @@ import {
   visible,
 } from './studio'
 
-const cyan = '#5dfff5'
-const pink = '#ff49b2'
-const ember = '#ffb862'
-const porcelain = '#fff1db'
-const chrome = ['#291543', '#966cb6', '#ffddbf', '#fff2e8', '#965876', '#301644', '#150f29', '#ff78af']
-const lacquer = ['#2a0b46', '#62166d', '#c23585', '#872684', '#51156c', '#270d44', '#150925']
-const ink = '#0f0928'
+const route = trail(
+  [277, 725, 1230, 1811],
+  [
+    [0, 394],
+    [127, 369],
+    [401, 369],
+    [594, 446],
+    [857, 446],
+    [1079, 482],
+    [1365, 482],
+    [1672, 408],
+    [1934, 408],
+    [2100, 453],
+  ],
+  'metal',
+)
+const sights = [
+  { x: 504, y: 235, rx: 66, ry: 73, name: '转动扭蛋', result: '弹出水母，触须随游动舒展' },
+  { x: 1534, y: 208, rx: 73, ry: 79, name: '切换道岔', result: '轨道转向，列车换线行驶' },
+] as const
 const orbColors = ['#ffd9a2', '#ff9843', '#ff436b', '#dd62d9', '#9f70fb', '#42aedf', '#44eccc']
 
 function skyline(g: Pen) {
@@ -164,64 +194,6 @@ function overpass(g: Pen) {
   }
   rect(g, 0, 0, 2100, 360, v(g, 0, 360, '#0e0d2d19', '#15102824', '#0b032841'))
   grain(g, 0.066)
-}
-
-function boulevard(g: Pen) {
-  const rand = randomSeed(37)
-  rect(g, 0, 380, 2100, 180, v(g, 380, 180, '#201243', '#4f1b77', '#291453', '#160f37', '#0b0720'))
-  for (const y of [379, 390, 414, 439, 479]) {
-    rect(g, 0, y, 2100, 2, '#0d0b2b')
-    rect(g, 0, y + 2, 2100, 0.9, '#ab52e1')
-  }
-  for (let x = -80; x < 2280; x += 92) {
-    const end = x + (x - 1050) * 0.17
-    line(g, x, 387, end, 479, '#0c0d27', 2)
-    line(g, x + 2, 387, end + 2, 479, '#9554cc', 0.88)
-  }
-  for (let x = 7; x < 2100; x += rand(46, 134)) {
-    const color = x % 3 > 1 ? pink : cyan
-    glow(g, x, 409, rand(13, 47), 85, color, 0.37)
-    for (let i = 0; i < 27; i++) {
-      const z = rand(386, 472),
-        dx = rand(-14, 14)
-      line(g, x + dx, z, x + dx + rand(3, 32), z, tint(color, rand(0.1, 0.57)), rand(0.5, 1.5))
-    }
-  }
-  rect(g, 0, 480, 2100, 12, v(g, 480, 12, ...chrome))
-  for (let x = 0; x < 2210; x += 149) {
-    box(g, x, 495, 149, 77, 5, v(g, 495, 75, '#2c1953', '#0d0923'), '#050615', 3)
-    box(g, x + 14, 505, 118, 45, 5, '#090a1b', '#582451', 2)
-    for (let j = 0; j < 6; j++) line(g, x + 24, 510 + j * 6, x + 120, 510 + j * 6, '#67377e', 1.5)
-    for (const a of [7, 141]) rivet(g, x + a, 511, 2, true)
-  }
-  rect(g, 0, 490, 2100, 3, pink)
-  rect(g, 0, 492, 2100, 29, v(g, 492, 29, '#ff4c9088', '#ff498700'))
-  for (let x = 51; x < 2170; x += 308) {
-    path(g, `M${x} 490q149 102 289 0`, null, ink, 10)
-    path(g, `M${x} 488q149 102 289 0`, null, '#7e2f6f', 2)
-    for (let j = 0; j < 5; j++) {
-      const a = x + j * 12 + 124
-      poly(g, [a, 527, a + 8, 535, a, 543], null, cyan, 3.4)
-    }
-  }
-  for (const x of [52, 526, 1015, 1570, 2054]) {
-    local(g, x, 406)
-    groundShadow(g, 0, 1, 43, 8)
-    rect(g, -5, -178, 10, 178, h(g, -5, 10, ...chrome))
-    box(g, -9, -107, 18, 107, 3, h(g, -9, 18, ...lacquer))
-    for (const y of [-116, -42, -16]) {
-      box(g, -13, y, 26, 12, 3, h(g, -13, 26, ...chrome))
-    }
-    for (let j = 0; j < 4; j++) {
-      box(g, -14, -175 + j * 16, 28, 12, 4, j % 2 ? cyan : pink)
-      glow(g, 0, -169 + j * 16, 43, 27, j % 2 ? cyan : pink, 0.46)
-    }
-    g.restore()
-  }
-  for (let x = 110; x < 2100; x += 258) {
-    box(g, x, 374, 179, 10, 4, '#120b27')
-    rect(g, x + 3, 376, 172, 3, x % 4 ? pink : cyan)
-  }
 }
 
 // The tails trail each fish, while its paired fins keep the turn readable
@@ -430,36 +402,29 @@ function gripper(g: Pen, t: number, power: number, aim: number, pulse: number, p
 export const arcade: World = {
   title: '双鱼霓虹街机城',
   accent: '#65fff3',
-  labels: [190, 121, 132, 136],
+  trail: route,
+  labels: [108, 117, 155, 93],
+  sights,
+  duet: '锦鲤夜班车',
   sky: skyline,
   scenery: overpass,
   deck(g) {
-    boulevard(g)
+    skyway(g)
+    market(g, route)
+    kiosks(g, route, sights)
     const stops = [abacus, cabinet, claw, aquarium]
-    STOPS.forEach((x, i) => {
-      local(g, x, 433)
+    route.stops.forEach((x, i) => {
+      local(g, x, route.y(x) - 9)
       glow(g, -36, 7, 102, 31, pink, 0.46)
       glow(g, 46, 9, 100, 29, cyan, 0.41)
       stops[i](g)
       g.restore()
+      reflection(g, x, route.y(x) - 5, 232, 43, 0.44)
     })
     grain(g, 0.067)
   },
   air(g, f) {
     const t = time(f)
-    for (let j = 0; j < 2; j++) {
-      const x = ((j * 1151 + t * 55) % 2450) - 221
-      if (!visible(f, x, 250)) continue
-      local(g, x, 289)
-      glow(g, 83, -12, 123, 38, j ? pink : cyan, 0.49)
-      for (let k = 0; k < 3; k++) {
-        box(g, k * 76, -25, 74, 24, 6, v(g, -25, 23, '#814cb1', '#262154', '#110c30'), ink)
-        for (let a = 0; a < 5; a++) rect(g, k * 76 + 6 + a * 13, -19, 10, 8, j ? '#ffd39a' : '#90faf8')
-        rect(g, k * 76 + 1, -7, 72, 2, j ? pink : cyan)
-      }
-      glow(g, 222, -7, 23, 14, porcelain, 0.8)
-      g.restore()
-    }
     for (let j = 0; j < 32; j++) {
       const u = (j * 137 + t * 3) % 2100
       if (!visible(f, u, 13)) continue
@@ -470,12 +435,14 @@ export const arcade: World = {
     }
   },
   animate(g, f) {
+    nightTrain(g, sights, f)
+    liveKiosks(g, route, sights, f)
     const t = time(f)
-    STOPS.forEach((x, i) => {
+    route.stops.forEach((x, i) => {
       if (!visible(f, x, 174)) return
-      const { power, phase, pulse, aim, seen } = signal(f, i)
+      const { power, phase, pulse, aim, seen } = signal(f, i, x)
       const energy = 0.1 + 0.54 * power + 0.7 * pulse + 0.047 * sin(2.3 * t)
-      local(g, x, 433)
+      local(g, x, route.y(x) - 9)
       glow(g, 0, 10, 154, 24, i % 2 ? cyan : pink, energy * 0.67)
       if (i === 0) {
         abacusPosition(g)
@@ -520,13 +487,7 @@ export const arcade: World = {
       g.restore()
     })
   },
-  foreground(g, f) {
-    const t = time(f)
-    for (let j = 0; j < 36; j++) {
-      const x = (j * 139.27) % 2100
-      if (!visible(f, x, 46)) continue
-      const k = (t * 0.6 + j * 0.431) % 1
-      oval(g, x, 441 + ((j * 53) % 39), 3 + 18 * k, 0.6 + 3 * k, null, tint(j % 2 ? cyan : pink, 0.6 * (1 - k)))
-    }
+  foreground(g: Pen, f: WorldFrame) {
+    puddles(g, route, f)
   },
 }

@@ -1,4 +1,6 @@
-import { STOPS, randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import { trail } from '../trail'
+import { edge, event, onPath, signal, span, stamp, wrap } from './terrain'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
 import {
   across, at, box, cast, clip, cloud, down, fade, glint, glow, gradient, grain, light, line,
   onStage, oval, polygon, shape, tau, type Dice
@@ -22,12 +24,17 @@ const pass: Summit = {
 }
 
 // The spine's Bezier tangent orients each overlapping scale and its dorsal fin.
-function coils(g: Pen, r: Dice) {
-  const bends = [
+function coils(g: Pen, r: Dice, blue = false) {
+  const bends = blue ? [
+    [57, 23, 158, 162, 257, -63, 387, -7],
+    [387, -7, 541, 63, 338, 143, 358, 55],
+    [358, 55, 384, -53, 605, -104, 777, 12],
+    [777, 12, 937, 118, 1076, -134, 1210, -25],
+  ] : [
     [72, 38, 233, 162, 247, -79, 475, -27],
     [475, -27, 669, 19, 503, 141, 442, 80],
     [442, 80, 382, 21, 604, -91, 862, -28],
-    [862, -28, 1006, 7, 1117, 10, 1218, -116],
+    [862, -28, 1006, 25, 1128, 51, 1177, -11],
   ]
   const vertebrae = []
   for (let n = 0; n < bends.length; n++) {
@@ -46,22 +53,25 @@ function coils(g: Pen, r: Dice) {
     }
   }
   for (const { x, y, s } of vertebrae) {
-    if (s > .28) glow(g, x, y, 93 * s, 88 * s, '#f5720d', .11)
+    if (s > .28) glow(g, x, y, 93 * s, 88 * s, blue ? '#18fcdd' : '#f5720d', .11)
   }
   for (const { x, y, s, tilt } of vertebrae.reverse()) {
     at(g, x, y, () => {
       const fin = r(4, 37)
       polygon(g, [-7, -25, 5, -36, 35, -32 - fin, 20, -32, 24, -32, 7, -24],
-        down(g, -68, -24, '#ffeb7b', '#ff901b', '#9b3014'), '#ffac20', 1.35)
+        blue ? down(g, -68, -24, '#e8ffbe', '#5ef9df', '#116391') :
+          down(g, -68, -24, '#ffeb7b', '#ff901b', '#9b3014'), blue ? '#b8fff1' : '#ffac20', 1.35)
       shape(g, 'M-12-30 C12-38 32-20 32 0 Q32 33-12 30Z',
-        down(g, -34, 32, '#fff28a', '#e57919', '#79361a', '#43202a', '#b75e20'), '#ec8926', 1.5)
+        blue ? down(g, -34, 32, '#cbffc2', '#34cdb1', '#0b5461', '#092943', '#32b9d1') :
+          down(g, -34, 32, '#fff28a', '#e57919', '#79361a', '#43202a', '#b75e20'), blue ? '#25dcca' : '#ec8926', 1.5)
       for (let ry = -24; ry <= 16; ry += 10) {
         const u = Math.abs(ry) % 20 === 4 ? 22 : 15
         at(g, u, ry, () => {
           shape(g, 'M-10-6 C2-8 18-4 18 1 Q10 8-10 5Z',
-            down(g, -6, 6, ry < -6 ? '#ed8625' : '#6c2719', ry === -24 ? '#ffca55' : '#522124', '#b34c13'),
-            ry < -10 ? '#ffd15d' : '#dd7320', 1.2)
-          line(g, 'M2-5 Q11-5 16-1', ry < -9 ? '#fff2a2' : '#f59520', 1.1)
+            blue ? down(g, -6, 6, ry < -6 ? '#39d5bc' : '#146275', ry === -24 ? '#9dffd7' : '#082846', '#0b908e') :
+              down(g, -6, 6, ry < -6 ? '#ed8625' : '#6c2719', ry === -24 ? '#ffca55' : '#522124', '#b34c13'),
+            blue ? (ry < -10 ? '#afffe7' : '#47dec6') : ry < -10 ? '#ffd15d' : '#dd7320', 1.2)
+          line(g, 'M2-5 Q11-5 16-1', blue ? '#d0ffc3' : ry < -9 ? '#fff2a2' : '#f59520', 1.1)
         })
       }
       line(g, 'M-10 24 Q5 28 10 23 M-11-29 Q8-35 20-27', '#ffdd6b', 2.4)
@@ -69,19 +79,20 @@ function coils(g: Pen, r: Dice) {
   }
 }
 
-function dragonHead(g: Pen, r: Dice) {
-  glow(g, 1, 9, 260, 155, '#fc7522', .38)
+function dragonHead(g: Pen, r: Dice, blue = false) {
+  glow(g, 1, 9, 260, 155, blue ? '#24d6e8' : '#fc7522', .38)
   for (let i = 0; i < 52; i++) {
     const a = r(-.73, .71)
     const len = r(90, 282)
     at(g, 34, r(-13, 19), () => {
       g.scale(len / 200, r(.45, 1.27))
       const ribbon = 'M0 0 C44-27 64 18 98-9 C137-37 150 10 207-28 C151 19 148-21 111 2 C87 12 55 9 46 26 Q17 30 0 0Z'
-      shape(g, ribbon, gradient(g, 0, 0, 200, -15, '#641b1c', '#ed550cba', '#ff912888', '#ffbc1300'))
-      line(g, 'M2 4 C44-23 63 24 99-5 C137-33 147 15 207-28', i % 4 ? '#ff8f20bc' : '#fff68f', r(.7, 3.7))
+      shape(g, ribbon, blue ? gradient(g, 0, 0, 200, -15, '#092b4a', '#147aaab7', '#3df6e5a9', '#7dffe000') :
+        gradient(g, 0, 0, 200, -15, '#641b1c', '#ed550cba', '#ff912888', '#ffbc1300'))
+      line(g, 'M2 4 C44-23 63 24 99-5 C137-33 147 15 207-28', blue ? i % 4 ? '#73fcffcf' : '#cefcb4' : i % 4 ? '#ff8f20bc' : '#fff68f', r(.7, 3.7))
     }, 1, a)
   }
-  const gold = down(g, -50, 48, '#fff697', '#fd901c', '#8c3313', '#43202b')
+  const gold = blue ? down(g, -50, 48, '#a7ffd4', '#52dab2', '#256889', '#152039') : down(g, -50, 48, '#fff697', '#fd901c', '#8c3313', '#43202b')
   for (const [u, v, angle] of [[-21, -31, -.18], [17, -29, .09]]) {
     at(g, u, v, () => {
       shape(g, 'M-6 2 Q29-64 110-87 Q72-63 53-35 Q89-48 104-60 Q87-31 43-19 L19 11Z', gold, '#ffdc78', 2)
@@ -91,8 +102,8 @@ function dragonHead(g: Pen, r: Dice) {
     }, 1, angle)
   }
   // Jaw, throat fire, tusks and hanging chin fringe.
-  shape(g, 'M-92 16 Q-34 12 42 0 Q58 40-64 82 L-82 75 -51 45Z', '#481423', '#e38026', 2)
-  shape(g, 'M-69 48 Q-46 50 21 16 Q19 40-72 67Z', down(g, 19, 58, '#db2114', '#ff8717', '#fff48a'))
+  shape(g, 'M-92 16 Q-34 12 42 0 Q58 40-64 82 L-82 75 -51 45Z', blue ? '#102036' : '#481423', blue ? jade : '#e38026', 2)
+  shape(g, 'M-69 48 Q-46 50 21 16 Q19 40-72 67Z', blue ? down(g, 19, 58, '#08354b', '#31dbeb', '#afffec') : down(g, 19, 58, '#db2114', '#ff8717', '#fff48a'))
   shape(g, 'M-97 73 Q-76 69-66 57 Q-34 53-8 34 Q14 19 36 28 Q21 57-38 71 L-75 89 -69 80 -94 89 -82 76Z',
     gold, '#ffbd4b', 2)
   line(g, 'M-93 75 Q-76 72-68 61 Q-37 55-7 35', ivory, 2)
@@ -102,14 +113,14 @@ function dragonHead(g: Pen, r: Dice) {
   }
   for (let j = 0; j < 13; j++) {
     const x = -69 + j * 4.9
-    at(g, x, 73 - j * 2, () => line(g, 'M0 0 Q13 1 12 11 Q11 24 32 17', j % 3 ? '#f68717' : ivory, r(.8, 2.8)), r(.35, 1.32), r(-.7, .72))
+    at(g, x, 73 - j * 2, () => line(g, 'M0 0 Q13 1 12 11 Q11 24 32 17', j % 3 ? blue ? jade : '#f68717' : ivory, r(.8, 2.8)), r(.35, 1.32), r(-.7, .72))
   }
   shape(g, 'M-118 16 Q-112 4-87 9 L-48-8 Q-35-47 3-41 Q46-55 79-27 L60-24 87-17 54 8 66 23 30 17 Q23 35-4 28 L-25 16 -85 33 -116 34Z',
-    gold, '#ffc55c', 2.6)
+    gold, blue ? jade : '#ffc55c', 2.6)
   for (let j = 0; j < 6; j++) {
     at(g, -7 + j * 13, -1 - j * 3, () => {
       shape(g, 'M-3-9 Q35 4 68-27 Q42-6 80-16 Q50 5 13 7 Q44 16 61 6 Q35 25 4 11Z',
-        down(g, -16, 16, '#ffb043', '#8e3211', '#411225'), '#e87521', 1.6)
+        blue ? down(g, -16, 16, '#76ffef', '#036471', '#151835') : down(g, -16, 16, '#ffb043', '#8e3211', '#411225'), blue ? jade : '#e87521', 1.6)
       line(g, 'M0-7 Q33 2 56-19', '#ffe471', 1.4)
     }, 1, j * .21 - .41)
   }
@@ -120,7 +131,7 @@ function dragonHead(g: Pen, r: Dice) {
   shape(g, 'M-52-2 Q-43-29-24-32 L-9-52 -12-40 40-63 Q30-34-12-22 L-1-21Z', gold, '#ffc559', 2)
   line(g, 'M-51-4 Q-23-22-11-28 L28-47 M-36-23 Q-24-25-17-39', '#fff691', 3.2)
   shape(g, 'M-114 22 Q-114 2-89 7 Q-62 9-46-4 L-39 2 -72 18 Q-36 6-10 11 Q-31 11-41 24 L-92 35 -123 32Z',
-    down(g, 6, 35, '#ffcb4b', '#b34b1b', '#451825'), '#ffcd68', 1.9)
+    blue ? down(g, 6, 35, '#cefca4', '#12aa89', '#152336') : down(g, 6, 35, '#ffcb4b', '#b34b1b', '#451825'), blue ? '#a9fff4' : '#ffcd68', 1.9)
   shape(g, 'M-115 26 Q-119 6-97 5 Q-82 2-76 16 L-95 17 -93 31Z', gold, '#ffdc67', 2)
   shape(g, 'M-108 14 Q-101 7-91 17 L-99 24Z', '#4a1a1d', '#ffab21', 2)
   line(g, 'M-117 31 Q-80 38-35 20 T38 27', '#ffdf78', 3)
@@ -133,8 +144,12 @@ function dragonHead(g: Pen, r: Dice) {
     'M-110 26 C-143 55-166 39-182 8 C-230-98-273 11-336-26',
     'M-85 22 C-123 32-174 97-201 49 Q-213 21-242 37',
   ]) {
-    line(g, d, '#df751b', 3)
-    line(g, d, '#ffe09a', 1.15)
+    at(g, -108, 19, () => {
+      if (blue) g.scale(.6, 1.2)
+      g.translate(108, -19)
+      line(g, d, blue ? '#23caa4' : '#df751b', 3)
+      line(g, d, blue ? '#cbffce' : '#ffe09a', 1.15)
+    })
   }
 }
 
@@ -148,10 +163,7 @@ function firmament(g: Pen) {
   }
   range(g, pass, 623)
   glow(g, 1212, 130, 800, 239, '#e96826', .41)
-  at(g, 878, 114, () => {
-    coils(g, r)
-    dragonHead(g, r)
-  }, .8, -.065)
+  glow(g, 435, 145, 455, 210, '#31aec0', .18)
   for (let i = 0; i < 45; i++) {
     const x = r(0, 2100), y = r(207, 375)
     cloud(g, r, x, y, r(75, 276), r(9, 45), i % 4 ? '#b7d5d0' : '#295a6b', r(.23, .64))
@@ -164,10 +176,22 @@ function firmament(g: Pen) {
   grain(g, .046)
 }
 
+const route = trail([258, 816, 1238, 1838], [
+  [0, 430], [121, 471], [377, 471], [661, 355], [918, 355],
+  [1118, 441], [1345, 441], [1709, 389], [1950, 389], [2100, 431],
+], 'stone')
+
 export const dragon: World = {
-  title: '苍龙剑崖', accent: '#ffcd70', labels: [212, 207, 198, 166],
+  trail: route,
+  sights: [
+    { x: 531, y: 288, rx: 76, ry: 77, name: '转动水轮', result: '闸门放水，青铜轮带动飞瀑' },
+    { x: 1534, y: 282, rx: 82, ry: 76, name: '撞响山钟', result: '铜钟摆动，白鹤飞越山门' },
+  ],
+  duet: '双龙戏珠',
+  title: '苍龙剑崖', accent: '#ffcd70', labels: [235, 123, 192, 112],
   sky: firmament,
   scenery: shan,
+  air: torrent,
   deck: relics,
   animate: wake,
   foreground: embers,
@@ -260,50 +284,124 @@ function masonry(g: Pen, r: Dice, x: number, y: number, w: number, h: number) {
   }
 }
 
+const pennants = [[46, 178, .94], [951, 216, .76], [1370, 243, .49], [1987, 177, .91]]
+
+function chain(g: Pen, a: number, b: number, y: number, sag: number) {
+  const left = route.y(a) + y, right = route.y(b) + y
+  const wire = 'M' + a + ' ' + left + ' Q' + (a + b) / 2 + ' ' + ((left + right) / 2 + sag) + ' ' + b + ' ' + right
+  line(g, wire, '#071321', 5.8)
+  line(g, wire, '#be7742', 1.6)
+  for (let n = 1; n < 14; n += 2) {
+    const z = n / 14, angle = Math.atan((right - left + sag * (2 - 4 * z)) / (b - a))
+    oval(g, a + (b - a) * z, left + (right - left) * z + 2 * sag * z * (1 - z), 6.1, 3.58, null, '#f1be69', 1.4, angle)
+  }
+}
+
+function terrace(g: Pen, r: Dice, from: number, to: number) {
+  span(g, route, from, to, 5, 325, down(g, 354, 554, '#2d4551', '#142635', '#081320'))
+  for (let x = from; x < to;) {
+    const w = r(37, 89), y = route.y(x), h = r(17, 68), u = x + w
+    const c = r() < .4 ? '#2b4251' : '#1d2d3e'
+    polygon(g, [x, y, x + w, y + 20, u - 12, y + h + 51, x - 12, y + h + 76], c, '#101b2c', 2)
+    polygon(g, [x - 2, y, x + 18, y + 20, x - 13, y + h + 80], '#466372')
+    if (r() < .39) {
+      polygon(g, [x + 8, y + 23, x + 18, y + 36, x + 14, y + 61, x + 31, y + h + 65], null, '#fc8625', 1.3)
+      glow(g, x + 22, y + 54, 19, 58, fire, .38)
+    }
+    x += w * .8
+  }
+  for (let x = from + 24; x < to - 39; x += r(48, 86)) {
+    const h = 560 - route.y(x)
+    crag(g, r, x, 585, r(42, 98), h * r(.34, .87), basalt, '#486778')
+  }
+}
+
+function copperArch(g: Pen, x: number, width: number) {
+  const y = route.y(x)
+  at(g, x, y, () => {
+    g.scale(width / 112, 1)
+    shape(g, 'M-107 2 L-112 168 -83 168 Q-78 50 0 47 Q84 51 85 168 L110 168 103-7Z',
+      down(g, 10, 161, '#213c4a', '#39556a', '#131d2d'), '#050e18', 3)
+    line(g, 'M-95 165 Q-91 38 0 36 Q94 39 96 165', '#ba7b3f', 4)
+    line(g, 'M-89 166 Q-86 45 0 43 Q90 44 90 165', '#fabc4c', 1.4)
+    for (let i = 0; i < 15; i++) {
+      const a = i * Math.PI / 14
+      polygon(g, [96 * Math.cos(a), 152 - 111 * Math.sin(a), 116 * Math.cos(a), 151 - 133 * Math.sin(a)], null, '#0e1a2b', 2)
+    }
+    for (const sign of [-1, 1]) {
+      box(g, sign * 73 - 3, 83, 5, 58, '#211822')
+      box(g, sign * 73 - 6, 133, 12, 22, '#fa7422', 4)
+      glow(g, sign * 73, 144, 44, 61, fire, .58)
+    }
+  })
+}
+
 function platform(g: Pen) {
   const r = randomSeed(406)
-  for (const [x, s] of [[-21, .98], [527, .57], [990, .38], [1510, .53], [2085, 1.07]]) {
-    pine(g, r, x, 390, s, x > 1100, true)
-    crag(g, r, x, 405, s * 139, s * 83, basalt, '#ae7746')
+  for (const [x, s] of [[-21, .94], [946, .42], [1069, .32], [1378, .48], [2097, .89]]) {
+    const y = route.y(x) - 36
+    pine(g, r, x, y, s, x > 1100, true)
+    crag(g, r, x, y + 7, s * 126, s * 81, basalt, '#b77236')
   }
-  for (let x = -20; x < 2190; x += 125) {
-    at(g, x, 389, () => {
-      line(g, 'M0-42 Q66-12 125-42', '#191723', 5)
-      line(g, 'M0-43 Q66-13 125-43', '#be8347', 1.5)
-      box(g, -10, -51, 21, 56, across(g, -10, 11, '#b57635', '#372536', '#111928'))
-      box(g, -14, -47, 29, 7, down(g, -47, -40, '#ffbf56', '#672d19'))
-      shape(g, 'M-13-51 L-11-58 -5-60 0-69 6-60 14-55 11-51Z', '#142334', '#a47342', 1.6)
-      shape(g, 'M0-38 L5-30 0-22 -5-30Z', '#e88622')
-    })
-  }
-  for (const x of [74, 514, 1038, 1540, 2022]) {
-    const y = x === 74 || x === 2022 ? 166 : 248
-    box(g, x - 3, y, 6, 399 - y, across(g, x - 3, x + 3, '#e6983f', '#712e1e', '#111424'))
+  for (const [x, y] of pennants) {
+    box(g, x - 3, y, 6, route.y(x) - y - 26, across(g, x - 3, x + 3, '#e6983f', '#712e1e', '#111424'))
     polygon(g, [x - 6, y + 3, x, y - 21, x + 6, y + 3, x, y + 11], '#8c5c32', '#ffd16a', 1.6)
-    box(g, x - 8, 356, 16, 39, '#211927')
-    for (let i = 0; i < 4; i++) box(g, x - 8, 361 + i * 8, 16, 2, '#ffa337')
+    box(g, x - 8, route.y(x) - 67, 16, 39, '#211927')
+    for (let i = 0; i < 4; i++)box(g, x - 8, route.y(x) - 63 + i * 8, 16, 2, '#ffa337')
   }
-  box(g, 0, 389, 2100, 171, obsidian)
-  for (const [y, h, w] of [[390, 21, 104], [411, 33, 147], [445, 46, 205], [493, 66, 233]]) {
-    for (let x = -74; x < 2130;) {
-      const size = w * r(.75, 1.24)
-      masonry(g, r, x, y, size, h)
-      x += size
-    }
+  // The crossing leaves a real opening below its bronze links. Falling water
+  // and drifting mist stay visible between these two separate abutments.
+  for (const [left, right] of [[-25, 382], [651, 942], [1120, 1418], [1652, 2109]]) terrace(g, r, left, right)
+  for (const [x, w] of [[1030, 100], [1534, 127]]) copperArch(g, x, w)
+  chain(g, 373, 656, 18, 114)
+  chain(g, 367, 655, 8, 45)
+  for (let i = 0; i < 11; i++) {
+    const t = i / 10, u = 373 + 283 * t
+    const v = route.y(373) + 18 + t * (route.y(656) - route.y(373)) + 228 * t * (1 - t)
+    polygon(g, [u, route.y(u) + 4, u, v], null, '#172433', 6)
+    polygon(g, [u - 2, route.y(u) + 3, u - 2, v], null, '#cc944d', 1.6)
   }
-  for (const y of [390, 475, 482, 499]) box(g, 0, y, 2100, 3, down(g, y, y + 3, '#cb8640', '#573025', '#100d1a'))
-  for (let x = 0; x < 2130; x += 64) {
-    at(g, x, 489, () => {
-      line(g, 'M-32 0 H-19 L-10-8 H10 L19 0 H32 M-12 0 L0 8 12 0 0-6Z', '#bc813f', 1.7)
-      oval(g, 0, 0, 3, 2, '#f1c46e')
+  const rail = [-5, 116, 258, 370, 468, 561, 657, 807, 919, 1012, 1127, 1244, 1377, 1457, 1610, 1705, 1854, 1955, 2088]
+  for (const [i, x] of rail.entries()) {
+    if (i < rail.length - 1) chain(g, x, rail[i + 1], -79, 33)
+    at(g, x, route.y(x) - 42, () => {
+      box(g, -9, -47, 19, 49, across(g, -9, 10, '#8e652e', '#3c2532', '#111928'))
+      box(g, -12, -42, 25, 6, down(g, -42, -36, '#ffcb63', '#72381e'))
+      shape(g, 'M-11-43 L-8-52 -3-54 0-62 4-53 10-49 9-43Z', '#12212f', '#af743b', 1.6)
+      shape(g, 'M0-35 L5-26 0-18 -5-26Z', '#ffa338')
     })
   }
-  for (let x = 0; x < 2160; x += r(46, 134)) {
-    const s = r(.24, 1.34)
-    crag(g, r, x, 567, s * 90, 51 * s, basalt, '#79583b')
-    crag(g, r, x + 53, 563, s * 35, 25 * s, basalt, '#856346')
+  span(g, route, -1, 2101, -43, 27, obsidian)
+  for (let x = 0; x < 2100;) {
+    const slope = Math.abs(route.slope(x)), overWater = x > 367 && x < 649
+    const size = overWater ? 22 : slope > .05 ? 32 : r(54, 101)
+    const w = Math.min(size, 2101 - x)
+    const y = route.y(x), v = route.y(x + w)
+    if (overWater) {
+      polygon(g, [x, y - 42, x + w - 2, v - 42, x + w - 5, v + 10, x - 4, y + 10],
+        down(g, y - 38, y + 5, '#dba260', '#8d4b33', '#502530', '#9e5d2e'), '#261b29', 1.7)
+      polygon(g, [x - 3, y + 9, x + w - 5, v + 9, x + w - 7, v + 17, x - 5, y + 17], '#3e2329')
+      oval(g, x + 5, y + 4, 2.7, 2.2, '#ffce60', '#5a3425')
+    } else {
+      at(g, x, y, () => {
+        g.transform(1, (v - y) / w, 0, 1, 0, 0)
+        masonry(g, r, 0, -43, w, 24)
+        masonry(g, r, 0, -19, w, 35)
+        box(g, 0, 15, w, 7, gold(g, 15, 7))
+      })
+    }
+    x += w
   }
-  box(g, 0, 500, 2100, 60, down(g, 500, 560, '#04091200', '#060e18bb'))
+  edge(g, route, -42, '#ce9258', 2.5)
+  edge(g, route, 18, '#b77438', 2)
+  edge(g, route, 24, '#fabf63', 1.5)
+  for (let x = 18; x < 2100; x += 56) {
+    onPath(g, route, x, 24, () => {
+      shape(g, 'M-9 0 L0-6 9 0 0 6Z', '#b07938', '#f6bf67')
+      oval(g, 0, 0, 3, 2, '#072031')
+    })
+  }
+  box(g, 0, 492, 2100, 68, down(g, 492, 560, '#08132000', '#0508168f'))
 }
 
 function gold(g: Pen, y: number, h: number) {
@@ -483,9 +581,11 @@ function crucible(g: Pen) {
 }
 
 function relics(g: Pen) {
+  wheelHousing(g, randomSeed(678))
+  bellFrame(g)
   platform(g)
   const stations = [chronicle, casket, gate, crucible]
-  STOPS.forEach((x, i) => at(g, x, 431, () => {
+  route.stops.forEach((x, i) => at(g, x, route.y(x) - 11, () => {
     glow(g, 0, -72, 171, 167, '#341428', .58)
     glow(g, 0, -57, 155, 119, '#ef8221', .26)
     stations[i](g)
@@ -549,17 +649,17 @@ function heat(g: Pen, t: number, power: number, burst: number) {
 
 function wake(g: Pen, f: WorldFrame) {
   const t = f.reduced ? 0 : f.t
-  for (const x of [74, 514, 1038, 1540, 2022]) {
+  turnWheel(g, f)
+  toll(g, f)
+  for (const [x, y, s] of pennants) {
     if (onStage(f, x)) {
-      const y = x === 74 || x === 2022 ? 166 : 248
-      const s = y === 166 ? 1.17 : .75
       banner(g, x, y + 14 + 63 * s, s, Math.sin(t * 2.9 + x) * .089)
     }
   }
-  STOPS.forEach((x, i) => {
+  route.stops.forEach((x, i) => {
     if (!onStage(f, x)) return
-    const { power, age, burst, visited, hover } = light(f, i)
-    at(g, x, 431, () => {
+    const { power, age, burst, visited, hover } = light(f, i, route)
+    at(g, x, route.y(x) - 11, () => {
       glow(g, 0, 1, 122, 15, '#ff8c26', .19 + power * .36)
       if (i === 0) {
         glow(g, 16, -109, 74, 76, '#ff9c21', power * .77)
@@ -607,6 +707,7 @@ function wake(g: Pen, f: WorldFrame) {
 }
 
 function embers(g: Pen, f: WorldFrame) {
+  blossoms(g, f)
   if (f.reduced) return
   for (let i = 0; i < 110; i++) {
     const v = 16 + (i % 9) * 4
@@ -618,6 +719,342 @@ function embers(g: Pen, f: WorldFrame) {
     fade(g, power, () => {
       if (size > 1.37) glow(g, x, y, 10, 10, '#ff5d17', .68)
       oval(g, x, y, size * .63, size * 1.8, i % 2 ? ivory : '#ff9f2e', undefined, 0, .72)
+    })
+  }
+}
+
+const jade = '#80fff0'
+const fallsX = 531
+const bellX = 1534
+function wheelHousing(g: Pen, r: Dice) {
+  at(g, fallsX, 288, () => {
+    for (const sign of [-1, 1]) {
+      at(g, 0, 0, () => {
+        g.scale(sign, 1)
+        for (let i = 0; i < 4; i++) {
+          const x = 104 + i * 15
+          crag(g, r, x, 104 - 26 * i, 58 - i * 5, 170 - i * 11, basalt, '#3d877b')
+        }
+        shape(g, 'M67 4 L102 12 96 83 67 78Z', across(g, 67, 101, '#b06b29', '#542e20', '#252631'), '#2a1c1a', 2)
+        line(g, 'M69 0 L84 26 88 77', '#ffbe53', 2)
+        box(g, 58, -86, 17, 166, across(g, 58, 75, '#598880', '#1d4d59', '#213043'))
+        box(g, 56, -93, 20, 12, gold(g, -93, 12))
+        for (let j = 0; j < 11; j++) {
+          const u = r(75, 148), v = r(-92, 33)
+          oval(g, u, v, r(4, 11), r(1.4, 4), j % 3 ? '#116355' : '#60976a', undefined, 0, r(-1, 1))
+        }
+      })
+    }
+    box(g, -81, -104, 162, 21, down(g, -104, -83, '#df9e43', '#552c28', '#1c2930'))
+    eaves(g, 0, -103, .69)
+  })
+}
+
+function waterfall(g: Pen, f: WorldFrame) {
+  const { time } = event(f)
+  const { active, emphasis, burst, age } = signal(f.sights[0], f.reduced)
+  if (!onStage(f, fallsX, 256)) return
+  const rush = active ? 1 : 0
+  const water = 46 + rush * 28 + burst * 8
+  at(g, fallsX, 188, () => {
+    const shade = across(g, -water, water, '#297d98', '#74ecdb', '#f7fff9', '#39c3bb', '#d8fff1', '#387794')
+    glow(g, 0, 128, 191, 274, '#1effec', .26 + burst * .22)
+    polygon(g, [-water, 0, water, -1, water - 5, 67, water + 34, 328, -water - 17, 366, -water + 5, 98],
+      down(g, 0, 336, '#75d9d2', '#28779c', '#38b0b2', '#4eacc7'))
+    for (let i = -5; i <= 5; i++) {
+      const u = i * water / 5, sway = 7 * Math.sin(i * 2 + time * 2)
+      polygon(g, [u - 5, 0, u + 5, 0, u + 3, 95, u + sway + 7, 217, u * 1.38 + 6, 358, u * 1.4 - 8, 347, u + sway - 7, 204, u - 5, 115],
+        i % 2 ? shade : '#b7f4f3ae')
+    }
+    for (let i = 0; i < 45; i++) {
+      const k = wrap(i * 54.32 + time * (121 + rush * 94 + (i % 7) * 17), 357)
+      const u = water * Math.sin(i * 1.3489) * (.91 + k * .001)
+      polygon(g, [u, k, u + 1, k, u + 3, k + 18 + i % 6 * 11], i % 3 ? '#ffffffb3' : '#57ffffb0')
+    }
+    for (let i = 0; i < 31; i++) {
+      const u = Math.cos(i * 8.3) * 111, v = 333 + 19 * Math.sin(time * 3.1 + i)
+      oval(g, u, v, 27, 9 + i % 3 * 5, i % 3 ? '#cff6ec85' : '#91fff7a7')
+    }
+    glow(g, 0, 343, 207, 68, '#b0ffff', .74)
+    glow(g, 0, 255, 205, 74, '#38aabb', .43)
+    for (let i = 0; i < 18; i++) {
+      const v = wrap(time * 1.45 + i * .32, 1)
+      const u = Math.sin(i * 7 + v * .5) * (81 + v * 84)
+      oval(g, u, 349 - Math.sin(v * Math.PI) * 58, 1.7, 3.3, '#cfffff')
+    }
+    const raised = active ? (Number.isFinite(age) ? Math.min(1, age * 2.8) : 1) : 0
+    box(g, -68, 0, 137, 41 - 31 * raised, down(g, 0, 42, '#19303c', '#2f6159', '#875426'))
+    box(g, -71, 36 - 31 * raised, 142, 6, gold(g, 36 - 31 * raised, 6))
+    glow(g, 0, 97, 109, 113, jade, emphasis * .53)
+  })
+}
+
+function turnWheel(g: Pen, f: WorldFrame) {
+  if (!onStage(f, fallsX, 124)) return
+  const { time } = event(f)
+  const { hits, active, burst, age, emphasis } = signal(f.sights[0], f.reduced)
+  const turn = (active ? hits * .227 + time * 1.04 : .12 * Math.sin(time * 1.42)) + .1 * emphasis
+    + (age < 1.8 ? tau * (1 - (1 - age / 1.8) ** 3) : 0)
+  at(g, fallsX, 288, () => {
+    const metal = gold(g, -84, 169)
+    oval(g, 0, 0, 73, 73, null, obsidian, 13)
+    oval(g, 0, 0, 70, 70, null, metal, 8)
+    oval(g, 0, 0, 64, 64, null, '#102331', 3)
+    oval(g, 0, 0, 34, 34, '#3b1d21', gilding, 3)
+    for (let k = 0; k < 12; k++) {
+      at(g, 0, 0, () => {
+        shape(g, 'M-5-63 L7-64 1-29 -11-14 -12-34Z', '#844320', '#ffbf56', 1.5)
+        shape(g, 'M-6-61 L-2-45 -8-32 -7-46Z', '#ffad4c')
+        shape(g, 'M-11-86 L10-82 7-69 -16-69 -15-75Z',
+          k % 2 ? '#692e1f' : '#87421c', '#ffc872', 1.7)
+        box(g, -10, -80, 16, 4, k % 2 ? '#ffa628' : '#346557')
+        oval(g, 0, -68, 4.4, 4.4, '#321b23', '#ed992d', 1.5)
+        oval(g, 0, -68, 2.1, 2.1, active ? jade : gilding)
+      }, 1, k * tau / 12 + turn)
+    }
+    oval(g, 0, 0, 37, 37, '#194953', '#f5aa41', 2.8)
+    oval(g, 0, 0, 32, 32, '#0c2330', '#9f6320', 2.1)
+    at(g, 0, 0, () => {
+      for (let j = 0; j < 6; j++) {
+        at(g, 0, 0, () => {
+          shape(g, 'M-3-9 Q-10-24 5-28 Q14-15-3-9Z', active ? '#12bda8' : '#ab5622', '#ffbb52', 1.1)
+          line(g, 'M0-13 Q3-17 5-24', active ? jade : ivory, 1.6)
+        }, 1, j * tau / 6)
+      }
+    }, 1, -turn)
+    oval(g, 0, 0, 13, 13, metal, '#102033', 2)
+    oval(g, 0, 0, 9, 9, active ? '#22f4d4' : '#962e1e', '#ffe899', 1.3)
+    glint(g, -2, -2, 5 + emphasis * 7 + burst * 12, ivory)
+    if (active) {
+      for (let j = 0; j < 16; j++) {
+        const k = wrap(j * .376 + time * 1.2, 1)
+        const u = Math.sin(j) * 56 + (j % 2 ? -1 : 1) * 39 * k
+        oval(g, u, 32 + 77 * k * k, 1.5, 3.5, '#d9fff7', undefined, 0, Math.sin(j) * .42)
+      }
+    }
+  })
+}
+
+function bellFrame(g: Pen) {
+  at(g, bellX, 282, () => {
+    for (const x of [-85, 85]) {
+      const h = route.y(bellX + x) - 313
+      box(g, x - 9, -103, 18, h + 103, across(g, x - 9, x + 9, '#522923', '#ed7932', '#812023', '#311921'))
+      box(g, x - 15, h - 32, 31, 39, down(g, h - 32, h + 7, '#a8834c', '#304354', '#112431'), 4)
+      for (const y of [h - 38, h - 27, -77, -89]) box(g, x - 13, y, 27, 6, gold(g, y, 6), 2)
+    }
+    box(g, -99, -105, 199, 14, gold(g, -105, 14))
+    eaves(g, 0, -106, .97)
+    for (const side of [-1, 1]) {
+      at(g, 0, 0, () => {
+        g.scale(side, 1)
+        shape(g, 'M42-89 H75 V-54 Q59-80 42-89Z', '#5f271f', gilding, 2)
+        line(g, 'M54-86 Q67-84 71-67', gilding, 1.4)
+      })
+    }
+    line(g, 'M-13-93 L0-64 13-93', '#132132', 6)
+    line(g, 'M-13-93 L0-64 13-93', '#e8aa58', 2)
+  })
+}
+
+function toll(g: Pen, f: WorldFrame) {
+  if (!onStage(f, bellX, 159)) return
+  const { time } = event(f)
+  const { hits, active, emphasis, burst, age } = signal(f.sights[1], f.reduced)
+  const swing = (age < 5 ? Math.sin(age * 10) * .38 * Math.exp(-age * .78) : 0) + .04 * emphasis * Math.sin(time * 4)
+  at(g, bellX, 282, () => {
+    at(g, 0, -72, () => {
+      oval(g, 0, 5, 15, 12, null, '#ffbe59', 5)
+      shape(g, 'M-57 111 Q-40 95-40 53 Q-39 18-13 16 H13 Q40 14 41 52 Q39 94 58 111Z',
+        across(g, -49, 49, '#83512c', '#4e7562', '#885e28', '#224c49', '#103638', '#e18023'), '#201725', 3.4)
+      for (const y of [29, 39, 71, 96]) {
+        const w = y === 29 ? 31 : y === 96 ? 49 : 40
+        box(g, -w, y, 2 * w, 7, gold(g, y, 7), 2)
+      }
+      for (let n = -2; n <= 2; n++) {
+        const u = n * 15
+        polygon(g, [u, 46, u + 5, 58, u, 70, u - 5, 58], active ? '#fdb445' : '#475344', '#f2ac56')
+        oval(g, u, 88, 4, 4, active ? jade : '#773e21', gilding, 1.4)
+      }
+      oval(g, 0, 112, 59, 12, '#381f24', '#ffbb4b', 4)
+      oval(g, 0, 111, 53, 8, active ? '#df6b16' : '#120e18')
+      line(g, 'M0 112 V146', '#cf3817', 5)
+      oval(g, 0, 123, 11, 12, gold(g, 111, 22), '#89251e', 1.7)
+      shape(g, 'M0 131 L10 153 -10 153Z', active ? '#ffac2c' : '#c33215')
+      glow(g, 0, 109, 67, 56, active ? fire : ivory, .17 + emphasis * .42 + burst * .34)
+    }, 1, swing)
+    at(g, -81, -91, () => {
+      line(g, 'M-26 0 V77 M24 0 V77', gilding, 2)
+      box(g, -45, 74, 89, 17, down(g, 74, 92, '#aa6738', '#53232a', '#9b4128'), 5)
+      box(g, 28, 74, 8, 17, gold(g, 74, 17))
+      oval(g, 42, 82, 6, 9, '#db7831', ivory)
+    }, 1, -.13 - (age < 1.2 ? .34 * Math.sin(age * 7) : 0) - .1 * emphasis)
+    if (active) {
+      for (const side of [-1, 1]) oval(g, side * 85, -55, 4.5, 7.5, hits % 2 ? jade : ivory)
+      if (age < 2.6) {
+        for (let j = 0; j < 3; j++) {
+          const k = wrap(age * .68 + j / 3, 1)
+          fade(g, burst * (1 - k), () => oval(g, 0, 32, 49 + k * 119, 14 + k * 40, null, '#ffcc60', 2.8))
+        }
+      }
+    }
+  })
+}
+
+function crane(g: Pen, x: number, y: number, scale: number, phase: number) {
+  at(g, x, y, () => {
+    const flap = Math.sin(phase)
+    for (const side of [-1, 1]) {
+      at(g, -1, 0, () => {
+        g.scale(1, side * (.68 + .44 * flap * side))
+        shape(g, 'M2-1 Q-9-25-45-38 L-35-25 -42-25 -28-16 -34-16 -18-8 -23-8 -3 2Z',
+          side > 0 ? '#ffefd1' : '#cbdad5', '#59454b', 1.2)
+        shape(g, 'M-45-38 L-20-25 -35-25 -42-25 -15-18 -28-16 -34-16 -16-11Z', '#202433')
+      }, 1, flap * .56)
+    }
+    shape(g, 'M-12 0 Q-10-7 11-3 L29-12 Q24-4 12 1 Q0 9-12 0Z', '#fff6de', '#59434a', .9)
+    oval(g, 28, -10, 4, 4, '#9b3e29')
+    polygon(g, [28, -11, 47, -9, 29, -8], '#e9b555')
+    line(g, 'M-9 0 L-36 8 M-9 1 L-30 11', '#211b25', 1.75)
+  }, scale, -.12)
+}
+
+const goldSpine = stamp(-26, -146, 1272, 354, g => coils(g, randomSeed(471)), 1.02)
+const goldMane = stamp(-345, -205, 710, 429, g => dragonHead(g, randomSeed(284)), 1.32)
+const greenSpine = stamp(-26, -146, 1272, 354, g => coils(g, randomSeed(907), true), 1.02)
+const greenMane = stamp(-258, -207, 608, 430, g => dragonHead(g, randomSeed(122), true), 1.32)
+
+function talons(g: Pen, blue: boolean) {
+  shape(g, 'M-13-9 Q19 1 17 20 Q13 34-6 42 Q3 53 12 57 Q16 64 5 67 L-19 59 -27 38 -9 21Z',
+    blue ? down(g, -9, 67, '#d1fff6', '#20a491', '#064056', '#e8af5e') : down(g, -9, 67, '#ffad34', '#ac4113', '#572324', '#fba429'),
+    blue ? jade : gilding, 1.9)
+  for (let k = 0; k < 5; k++) {
+    at(g, 2 - k * k, 3 + k * 8, () => line(g, 'M-8-5 Q-3 3 8 1', blue ? jade : gilding, 1.1))
+  }
+  for (const k of [-1, 0, 1]) {
+    at(g, -12 + k * 11, 57, () => {
+      shape(g, 'M-3-6 C16-5 14 9 2 16 Q7 3-10 0Z',
+        down(g, -7, 16, '#ffc866', '#fff8f2', '#b08849'), '#352539', 1.3)
+    }, 1, k * .42)
+  }
+}
+
+function pearl(g: Pen, t: number, heat: number) {
+  glow(g, 0, 0, 77, 77, '#fffacc', .32 + heat * .26)
+  glow(g, 0, 0, 48, 48, '#ffc949', .53)
+  at(g, 0, 0, () => {
+    oval(g, 0, 0, 21, 21, down(g, -22, 21, '#fffcce', '#fdb74a', '#df5d10'), ivory, 2.7)
+    shape(g, 'M0-20 A20 20 0 0 1 0 20 C-16 20-16 0 0 0 C16 0 16-20 0-20Z',
+      across(g, -19, 21, '#1f9e85', '#84f1cf', '#e0ffcf'), ivory, 1.1)
+    oval(g, 0, -10, 3.5, 3.5, '#36b29e', ivory)
+    oval(g, 0, 10, 3.5, 3.5, '#ffae31', ivory)
+    oval(g, 0, 0, 25, 25, null, '#fff9c378')
+  }, 1, t * 1.96)
+  at(g, 0, 0, () => {
+    oval(g, 0, 0, 44, 10, null, '#fff4b6c9', 1.4)
+    glint(g, -36, -5, 9, ivory)
+  }, 1, -t * 1.54 - .51)
+  glint(g, 10, -17, 12 + heat * 8, '#fffdd2')
+}
+
+function skySerpent(g: Pen, f: WorldFrame) {
+  const { time, age, both } = event(f)
+  const k = both ? Math.min(1, age / 1.56) : 0
+  const rise = k * k * (3 - 2 * k)
+  // The first dragon keeps its former .32 sky parallax until the second
+  // landmark wakes. Their snouts now approach one shared target from opposite
+  // sides. Pull both inward for a phone and leave the outer tails in the haze.
+  const center = f.camera + f.width / 2
+  const pulse = Math.sin(time * 1.72)
+  const pearlX = center + Math.sin(time * 1.03) * 19
+  // The mill and bell eaves occupy a different height in the close-up. Let
+  // the pair gain altitude there, keeping the pearl in view above both roofs.
+  const clear = Math.min(Math.abs(center - fallsX), Math.abs(center - bellX))
+  const u = Math.min(1, Math.max(0, (clear - 144) / 174))
+  const altitude = u * u * (3 - 2 * u)
+  const size = .47 + (Math.min(.74, Math.max(.47, .38 + f.width * .00026)) - .47) * altitude
+  const pearlY = 28 + 141 * size + 13 * altitude + Math.sin(time * 1.62) * 6
+  const gap = (121 * size + 61) + 6 * pulse
+  const startX = 878 + .68 * (center - 1050)
+  const amberX = startX + (pearlX + gap - startX) * rise
+  const amberY = (114 + 3 * pulse) * (1 - rise) + (pearlY - 27 * size - 7 + 4 * pulse) * rise
+  const goldSize = (1 - rise) * .77 + size * rise
+  const ease = both && age < 4.6 ? Math.sin(Math.PI * age / 4.6) : 0
+  if (both) {
+    const greenX = pearlX - gap - (1 - rise) * 142
+    const greenY = pearlY - 26 * size + 3 - 3 * pulse + (1 - rise) * 111
+    fade(g, Math.min(1, k * 2.7), () => {
+      at(g, greenX, greenY, () => {
+        g.scale(-1, 1)
+        at(g, 0, 0, () => greenSpine(g), 1, .023 * Math.cos(time * 1.63))
+        at(g, 181, 46, () => talons(g, true), .71, -.62 + Math.cos(time * 2.2) * .08)
+        at(g, 0, 0, () => greenMane(g), 1, .053 * Math.sin(time * 1.27))
+        glow(g, -24, -8, 21, 15, jade, .66)
+        glint(g, -24, -7, 6 + 3 * ease, '#e6ffd4')
+      }, size * .96, .091 + .027 * Math.sin(time))
+    })
+  }
+  at(g, amberX, amberY, () => {
+    at(g, 0, 0, () => goldSpine(g), 1, .016 * Math.sin(time * 1.84))
+    at(g, 170, 58, () => talons(g, false), .7, -.36 + .06 * Math.cos(time * 1.74))
+    at(g, 0, 0, () => goldMane(g), 1, .035 * Math.sin(time * 1.19))
+    glint(g, -24, -6, 5 + ease * 7, '#fff9a6')
+  }, goldSize, -.055 - .04 * rise)
+  if (both) {
+    fade(g, Math.min(1, k * 3), () => {
+      at(g, pearlX, pearlY + 104 * (1 - rise), () => {
+        if (ease > 0) {
+          fade(g, ease, () => {
+            for (const side of [-1, 1]) {
+              at(g, 0, 0, () => {
+                g.scale(side, 1)
+                line(g, 'M16 8 Q33 24 56 4 C80-17 98-1 122 12', side === 1 ? gilding : jade, 2.3)
+                line(g, 'M23-2 Q56 15 66-2 Q74-15 96-2', ivory, 1)
+              })
+            }
+          })
+        }
+        pearl(g, time, ease)
+      }, .84 + size * .21)
+    })
+  }
+}
+
+function torrent(g: Pen, f: WorldFrame) {
+  waterfall(g, f)
+  const { active, age } = signal(f.sights[1], f.reduced)
+  const { time } = event(f)
+  const flight = Number.isFinite(age) ? age : time
+  for (let i = 0; i < (active ? 8 : 3); i++) {
+    const x = wrap((active ? 1265 : 23) + i * (active ? 91 : 664) + flight * (active ? 97 : 29), 2244) - 57
+    const y = (active ? 127 : 177) - 49 * Math.sin(flight * .63 + i * .9) + 22 * Math.sin(i * 7.3)
+    if (onStage(f, x, 72)) crane(g, x, y, (active ? .6 : .43) + (i % 3) * .16, time * 4.15 + i * .59)
+  }
+  skySerpent(g, f)
+}
+
+function blossoms(g: Pen, f: WorldFrame) {
+  const { time } = event(f)
+  for (const x of [23, 359, 667, 980, 1400, 1654, 2038]) {
+    if (!onStage(f, x, 95)) continue
+    at(g, x, route.y(x) + 56, () => {
+      g.scale(x % 2 ? 1 : -1, .92 + .05 * Math.sin(x))
+      const bark = down(g, -48, 73, '#13131b', '#10212b', '#08182700')
+      shape(g, 'M-19 73 Q-25 32-23 14 Q-11-15-6-24 Q-37-38-44-61 Q-27-39-7-33 L-6-52 3-32 Q17-29 49-58 Q31-29 3-24 L-12 7 7 33 -2 29 -15 14Z', bark)
+      line(g, 'M-17 22 Q-19-3-3-27 L-4-42 M19-32 Q35-44 46-54', '#8c5934', 1.35)
+      for (let k = 0; k < 11; k++) {
+        const u = k * 8 - 40, v = -23 - Math.abs(u) * .68
+        oval(g, u, v + 5, 8, 3.1, k % 3 ? '#244c42' : '#378779', undefined, 1, .74 * Math.cos(k * 4.1 + x))
+      }
+      for (let n = 0; n < 10; n++) {
+        const u = -40 + n * 9, v = -25 - Math.abs(u) * .67 + 6 * Math.cos(n * 2.1 + x)
+        at(g, u, v, () => {
+          for (let k = 0; k < 4; k++) {
+            at(g, 0, 0, () => oval(g, 0, -4, 3, 5, k % 2 ? '#d64330' : '#fb6b31'), 1, k * 1.57)
+          }
+          oval(g, 0, 0, 2, 2, ivory)
+        }, .7 + Math.sin(n * 4.7) * .32, .42 + Math.sin(time * 1.36 + n) * .19)
+      }
     })
   }
 }

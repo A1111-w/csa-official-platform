@@ -1,5 +1,11 @@
 # CSA Official · Vue 3 版
 
+## v2027.01.01.1 · 走过十二种地形，定格联动风景
+
+打开[成员场景目录](http://103.236.84.90:18080/csa/members?view=journey)，在[剑崖](http://103.236.84.90:18080/csa/members/wang-yuwei?view=journey)转动水轮、撞响山钟，看双龙朝着明珠飞来。或者去[月海](http://103.236.84.90:18080/csa/members/luo-yuhang?view=journey)展开卫星、发射火箭，等待星鲸游过夜空。
+
+四个简历章节始终可以直接阅读。每景还有两处环境互动，均触发后可点「留影」拖动时间轴、摆放旅人并保存 2100 × 560 的全景 PNG。开启「沉浸」后可收起章节标牌。[十二景玩法](docs/scene-rendering.md) · [012 核验记录](docs/change-records/2027-01-01-living-worlds.md)
+
 ## v2027.01.01 · 互动二维简历
 
 从[成员场景目录](http://103.236.84.90:18080/csa/members?view=journey)选一位成员，也能在个人主页点「2D 简历」。走进[王煜炜的苍龙剑崖](http://103.236.84.90:18080/csa/members/wang-yuwei?view=journey)打开山门看作品，或去[沈嘉禾的云端琴键](http://103.236.84.90:18080/csa/members/shen-jiahe?view=journey)让双翼机转起来。12 份内置简历各有一套可行走的画面和四个可操作的物件。

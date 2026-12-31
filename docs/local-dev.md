@@ -1,5 +1,9 @@
 # 本地启动和联调手册
 
+## 012 个人场景
+
+在 `csa-official-frontend` 下运行 `npx vitest run src/views/members/journey` 与 `npx playwright test e2e/living-worlds.spec.ts e2e/resume-worlds.spec.ts --project=chromium --workers=1`。测试覆盖可变站点、地形、纯画面点击、路线图、沉浸返回、取景器时间和下载。若使用正式构建的本地预览，请确保 `E2E_BASE_URL` 以 `/csa/` 结尾并提供 SPA 回退。不要将写操作测试指向线上。
+
 ## 011 简历场景联调
 
 在 `csa-official-frontend` 安装锁定依赖后运行 `npm run dev`。开发地址使用 `/members?view=journey`，正式挂载增加 `/csa/` 前缀。用 `npx vitest run src/views/members/journey` 检查世界坐标与数据分组。用 `npx playwright test e2e/resume-worlds.spec.ts e2e/public-title-fonts.spec.ts --project=chromium --workers=1` 检查交互与标题。这两组浏览器测试使用本地接口夹具。测试构建包时，将 `E2E_BASE_URL` 指向本地静态服务器的 `/csa/` 地址并确保深链返回前端入口。

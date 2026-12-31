@@ -43,7 +43,7 @@
 .journey[data-realm="he-yishan"] { --j-day-pen:#924334; }
 .journey :is(h2,h3,p) { margin:0; padding:0; color:inherit; }
 .journey svg { display:block; width:1.2rem; height:1.2rem; flex:none; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; }
-.journey :is(button,.j-out) {
+.journey :is(button,.j-out):not(:where(.vf-dialog *,.vf-open)) {
   display:inline-flex; justify-content:center; align-items:center; gap:.42rem;
   min-width:0; min-height:44px; padding:0; margin:0; border:0; border-radius:0;
   font:600 .92rem/1.4 system-ui,sans-serif; color:inherit; background:none; box-shadow:none;
@@ -79,7 +79,7 @@
 .j-area {
   position:relative; isolation:isolate; overflow:hidden; width:100%;
   background:radial-gradient(ellipse at 84% 25%,#304552,transparent 68%),var(--night);
-  height:clamp(18rem,34cqw,33rem); border-radius:clamp(.65rem,1.35cqw,1.4rem);
+  height:clamp(18rem,34cqw,33rem); min-height:26.667cqw; border-radius:clamp(.65rem,1.35cqw,1.4rem);
   user-select:none; touch-action:pan-y pinch-zoom;
 }
 .j-area.panorama { height:auto; aspect-ratio:2100/560; }
@@ -188,4 +188,159 @@
   .j-place svg { display:none; }
   .j-score i { display:none; }
   .j-area:not(.panorama,.unavailable) { height:85cqw; }
+}
+
+/* Keep the same drawing, state and controls when opening a larger field of view. */
+dialog.j-theatre { max-width:none; max-height:none; width:100vw; height:100vh; height:100dvh; margin:0;
+  padding:0; border:0; border-radius:0; background:#071421; overscroll-behavior:contain; }
+dialog.j-theatre:not([open]) { display:none; }
+dialog.j-theatre::backdrop { background:#081422; }
+:global(html:has(.j-theatre[open])) { overflow:hidden; overflow-anchor:none; }
+dialog.j-theatre .journey.j-expanded {
+  padding:0 max(2vw,env(safe-area-inset-left), (100% - 150rem)/2) max(1rem,env(safe-area-inset-bottom)); min-height:100%;
+  background-image:radial-gradient(ellipse at top right, color-mix(in srgb,var(--j-tint) 15%,transparent),transparent 68%);
+}
+.j-expanded .j-head { padding-block:.78rem; }
+.j-expanded .j-area:not(.panorama,.unavailable) { height:clamp(23rem,min(66dvh,59cqw),73rem); }
+.j-expanded .j-toolbar .j-wide-btn { order:3; }
+.j-title .j-name {
+  color:var(--j-accent); font:italic 400 clamp(1.5rem,2.4cqw,2.25rem)/1.02 var(--j-display);
+  display:inline-flex; align-items:center; gap:.63rem; white-space:nowrap;
+}
+.j-title .j-name::before { content:''; width:2.1rem; height:1px; background:currentColor; opacity:.42; }
+.journey .j-tool.j-wide-btn { gap:.34rem; }
+.journey .j-tool.j-wide-btn svg { display:block; }
+.j-itinerary { display:flex; align-items:center; gap:.52rem; min-width:0; }
+.j-itinerary .j-place { white-space:nowrap; flex:none; }
+.j-itinerary svg.j-map {
+  position:relative; width:clamp(8.875rem,16cqw,16rem); height:44px; min-width:84px; max-width:100%;
+  color:var(--j-accent); cursor:ew-resize; touch-action:pan-y; flex-shrink:1; user-select:none;
+  box-sizing:border-box; padding-block:5px; border-radius:7px;
+}
+.j-map:hover { background:var(--j-soft); }
+.j-map:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.journey .j-note { padding:.52rem 0 .9rem; font-size:.82rem; }
+.j-discover { display:flex; align-items:center; gap:1rem;
+  min-height:56px; padding:.32rem 0; border-top:1px solid var(--j-rule); }
+.j-triggers,.j-story { display:flex; align-items:center; gap:.46rem; }
+.j-story { margin-left:auto; min-width:0; color:var(--j-faint); font-size:.94rem; }
+.j-story svg { color:var(--j-accent); width:1rem; height:1rem; }
+.j-story .j-count { border-left:1px solid var(--j-rule); margin-left:.42rem; padding-left:.65rem; font-size:.86rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.j-complete .j-story { color:var(--j-accent); font-weight:650; }
+.journey .j-trigger {
+  position:relative; min-height:44px; color:var(--j-ink); padding:.45rem .9rem;
+  font-size:.91rem; background:var(--j-soft); border-radius:.78rem;
+  border:1px solid var(--j-rule); letter-spacing:.015em; white-space:nowrap;
+}
+.j-trigger svg { color:var(--j-accent); width:1.32rem; height:1.32rem; stroke-width:1.58; }
+.j-trigger kbd {
+  font:500 .81rem/1.35 system-ui,sans-serif; min-width:1.42rem; color:var(--j-faint);
+  background:var(--j-bg); border:1px solid var(--j-rule); border-radius:.32rem; padding:.1rem .24rem;
+}
+.j-trigger i { position:absolute; display:grid; place-items:center; width:16px; height:16px; top:-4px; right:-1px; font:800 11px/1 system-ui,sans-serif;
+  color:var(--j-bg); background:var(--j-accent); border-radius:50%; }
+.journey .j-trigger:is(:hover,:focus-visible,.engaged) {
+  border-color:var(--j-accent); color:var(--j-accent);
+  background:color-mix(in srgb,var(--j-accent) 10%,var(--j-bg));
+}
+.journey .j-replay { color:var(--j-accent); font-size:.86rem; white-space:nowrap; font-weight:550; padding:.4rem .5rem; border-radius:.45rem; }
+.journey .j-replay:hover { background:var(--j-soft); }
+.journey[data-frame="scroll"] .j-pin,.journey[data-frame="scroll"] .j-trigger { border-radius: .42em .15em; }
+.journey[data-frame="scroll"] .j-pin { box-shadow: 0 0 0 2px #140813c9, 0 4px 8px #070e2375, inset 0 0 0 2px #fddba519; }
+.journey[data-frame="scroll"] .j-pin b { font:700 1.03em/1.1 Georgia,serif; width:1.28em; height:1.27em; border-radius:.12em; }
+.journey[data-frame="scroll"] .j-title .j-name { font-style:normal; letter-spacing:.02em; }
+.journey[data-frame="pulse"] .j-pin { border-radius:.25rem; letter-spacing:.06em; }
+.journey[data-frame="pulse"] .j-pin b { border-radius:.22rem; font-family:monospace; }
+.journey[data-frame="pulse"] .j-trigger,.journey[data-frame="pulse"] .j-stop { border-radius:.2rem; }
+.journey[data-frame="pulse"] .j-title .j-name { letter-spacing:.06em; }
+.journey[data-frame="pulse"] .j-place { letter-spacing:.04em; }
+.journey[data-frame="stamp"] .j-pin { box-shadow:0 2px #1a182d69,0 4px 13px #2d132635; }
+.journey[data-frame="stamp"] .j-trigger { border-radius:99px; }
+.journey[data-frame="stamp"] .j-title .j-name { transform:rotate(-2deg); }
+.journey[data-frame="compass"] .j-pin { border-radius:.62rem; }
+.journey[data-frame="compass"] .j-pin b { background-color:#e2faff1f; outline:1px solid currentColor; outline-offset:1px; }
+.journey[data-frame="compass"] .j-pin.found b { color:#10172b; background:var(--light); }
+.journey[data-frame="compass"] .j-pin[aria-pressed="true"] b { color:white; background:#10172b; }
+.journey[data-frame="compass"] .j-pin:is(:hover,:active) b { color:white; background:#10172b; }
+.journey .j-pin b { margin-right:.05em; }
+.journey .j-pin[aria-pressed="true"] { border-color:#fffefa; }
+@container scenebook (width < 68rem) {
+  .j-title .j-name { display:none; }
+  .j-itinerary svg.j-map { width:8.1rem; }
+  .j-itinerary { gap:.25rem; }
+  .j-pad { gap:.25rem; }
+}
+@container scenebook (width < 60rem) {
+  .j-trigger kbd { display:none; }
+  .j-story { font-size:.86rem; }
+  .j-story .j-count { display:none; }
+  .j-triggers .j-trigger { padding-inline:.75rem; }
+  .j-itinerary { flex-direction:column; align-items:flex-start; }
+  .j-itinerary svg.j-map { height:18px; bottom:0; padding:0; }
+  .j-head .j-tool.j-wide-btn span { display:none; }
+  .j-head .j-tool.j-wide-btn { width:44px; padding-inline:0; }
+}
+@container scenebook (width < 45rem) {
+  .j-itinerary { flex-direction:row; align-items:center; gap:.5rem; flex:1; }
+  .j-itinerary svg.j-map { padding-block:9px; height:44px; width:0; flex:1; }
+  .j-head .j-tool { font-size:.86rem; }
+  .j-title .j-kicker { display:none; }
+  .j-expanded .j-title .j-kicker { display:flex; }
+  .j-steps { margin:.3rem 0; }
+  .j-discover { display:grid; grid-template-columns:minmax(0,1fr); gap:.06rem; padding-bottom:0; }
+  .j-triggers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+  .j-triggers .j-trigger { padding:.28rem .38rem; white-space:normal; line-height:1.28; font-size:.86rem; }
+  .j-triggers .j-trigger svg { width:1.15rem; }
+  .j-story { margin:0; min-height:2.3rem; line-height:1.5; font-size:.82rem; }
+  .j-story .j-count { margin-left:auto; display:inline-block; }
+  .j-story .j-replay { margin-left:auto; }
+  .j-title .j-name { display:none; }
+  .j-expanded .j-area:not(.panorama,.unavailable) { height:clamp(12rem,min(50dvh,95cqw),29rem); }
+  .journey .j-note { padding-top:.12rem; line-height:1.6; }
+  .j-head .j-tool.j-wide-btn svg { display:block; }
+}
+@container scenebook (width < 30rem) {
+  .j-itinerary { align-items:flex-start; flex-direction:column; gap:0; }
+  .j-itinerary svg.j-map { height:28px; width:100%; flex:0 0 28px; padding-block:2px; }
+  .j-note .j-small { font-size:.78rem; }
+  .j-title { gap:.2rem; }
+  .j-title h2 { font-size:1.27rem; }
+  .j-head .j-tool:not(.j-pause,.j-wide-btn) { padding-inline:.4rem; }
+  .j-head .j-toolbar { gap:.23rem; }
+  .j-title { min-width:0; }
+  .j-map { overflow:visible; }
+  .j-head .j-tool:not(.j-pause,.j-wide-btn) svg { display:none; }
+  .j-area.panorama .j-pin { box-shadow:0 0 0 1px #12283daa; }
+}
+@container scenebook (width < 20rem) {
+  .j-title h2 { font-size:1.09rem; }
+  .j-toolbar { gap:.17rem; }
+  .j-head { gap:.22rem; }
+  .j-story { font-size:.78rem; }
+  .j-note { flex-wrap:wrap; }
+  .j-score { font-size:.78rem; }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .journey.j-expanded .j-head { padding-block:.3rem; }
+  .journey.j-expanded .j-area:not(.panorama,.unavailable) { height:clamp(9rem,calc(100dvh - 132px),24rem); }
+  .journey.j-expanded .j-console { padding:5px 0; }
+  .journey.j-expanded .j-title h2 { font-size:1.2rem; }
+}
+
+.journey[data-realm="wang-yuwei"] .j-pin:is(:nth-child(2),:nth-child(3))::after {
+  top:-.28rem; bottom:auto; transform:rotate(225deg);
+}
+.journey .j-labels svg { display:block; }
+@container scenebook (width < 60rem) {
+  .j-head .j-toolbar button.j-labels { width:44px; padding:0; }
+  .j-head .j-toolbar button.j-labels svg { display:block; }
+  .j-head .j-toolbar button.j-labels span { display:none; }
+}
+@container scenebook (width < 45rem) {
+  .journey[data-realm="wang-yuwei"] .panorama .j-pin:is(:nth-child(2),:nth-child(3)) {
+    top:min(80%,100% - 16px) !important;
+  }
+  .journey[data-realm="wang-yuwei"] .panorama .j-pin:is(:nth-child(2),:nth-child(3))::before {
+    inset:-18px -10px -3px;
+  }
 }

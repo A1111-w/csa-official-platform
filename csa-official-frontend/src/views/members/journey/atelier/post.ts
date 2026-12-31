@@ -1,5 +1,18 @@
-import { randomSeed, STOPS, type Pen, type World } from '../world'
-import { across, box, crane, dot, down, glint, grain, haze, line, linear, oval, place, poly, radial, response, shadow, shape, visible } from './paint'
+import { trail } from '../trail'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import {
+  across, along, band, box, crane, dot, down, duet, gesture, glint, grain, haze,
+  line, linear, oval, place, poly, radial, response, seam, shadow, shape, visible,
+} from './paint'
+
+const path = trail([319, 785, 1315, 1818], [
+  [0, 464], [185, 389], [447, 389], [658, 457], [896, 457],
+  [1078, 378], [1214, 416], [1453, 416], [1698, 469], [1934, 469], [2100, 421],
+], 'paper')
+const sights: World['sights'] = [
+  { x: 553, y: 237, rx: 83, ry: 75, name: '唤起锦鲤', result: '折纸锦鲤跃过水面，翻出彩色鳞片' },
+  { x: 1566, y: 255, rx: 89, ry: 72, name: '打开莲信', result: '纸莲展开，托起一封有蜡印的信' },
+]
 
 const sunX = 929
 const waterline = 235
@@ -311,39 +324,96 @@ function mailbox(g: Pen) {
   letter(g, -64, -14, .79, -.18)
 }
 
-function pier(g: Pen) {
-  const r = randomSeed(898)
-  for (let j = 0; j < 6; j++) willow(g, 50 + 423 * j, -6, j % 2 ? .74 : 1.16)
-  for (let x = 0; x < 2400; x += 250) {
-    place(g, x, 393, () => {
-      shape(g, 'M0 -70Q126 16 250 -70', undefined, ink, 5)
-      shape(g, 'M0 -71Q126 12 250 -71', undefined, '#d9844f', 1.6)
-      box(g, -9, -80, 18, 90, across(g, -9, 9, '#b56040', '#702e40', '#301e36'), 4)
-      for (const y of [-77, -70, -29]) box(g, -11, y, 22, 5, gold(g, -10, 22), 2)
+function paperHills(g: Pen) {
+  const r = randomSeed(495)
+  for (let x = -112; x <= 2140; x += 112) {
+    const y = path.y(x), peak = r(84, 146), lean = r(21, 76)
+    if (sights.some(s => Math.abs(s.x - x - lean) < 129)) continue
+    place(g, x, y, () => {
+      poly(g, [-30, -25, lean, -peak, 159, -16], linear(g, 26, -peak, 73, -35, '#fff0ac', '#e67458', '#893a58'), '#ffd88e')
+      poly(g, [lean, -peak, lean + 19, -22, 159, -16], '#7a395d')
+      poly(g, [lean, -peak, lean + 45, -72, 159, -16], '#bc5060')
+      poly(g, [lean, -peak, lean - 18, -72, -30, -25], '#f6a969')
+      line(g, lean, -peak, lean + 16, -27, '#ffe78d')
+      for (let k = 0; k < 6; k++) line(g, lean + 21 + k * 5, -89 + k * 6, lean + 23 + k * 6, -72 + k * 6, '#ffdca573', .7)
     })
   }
-  box(g, 0, 390, 2100, 170, down(g, 390, 560, '#aa5040', '#4a263c', '#2d2135'))
-  for (let i = -18; i < 18; i++) {
-    const u = i * 61 + 1050, dx = i * 13
-    poly(g, [u, 390, u + 60, 390, u + dx + 73, 494, u + dx, 494], down(g, 390, 494, '#ee8b57', '#b36149', i % 2 ? '#70404a' : '#63344a'), '#502239')
-    box(g, u + dx, 494, 73, 20, wood(g, 491, 23), 2)
-    line(g, u + dx + 2, 493, u + dx + 71, 493, '#ffb372')
-    for (let j = 0; j < 16; j++) {
-      const y = r(0, 90), len = r(4, Math.min(104 - y, 67))
-      const x = u + dx * y / 104 + r(2, 57)
-      line(g, x, y + 390, x + dx * len / 104, y + 390 + len, j % 2 ? '#feb86e47' : '#45224343', r(.55, 1.7))
-    }
-    for (const off of [8, 62]) dot(g, u + dx * .94 + off, 487, 2.4, '#47223c', '#d67b53')
+  for (let j = 0; j < 140; j++) {
+    const x = 2100 * r(), y = path.y(x) - r(37, 100)
+    oval(g, x, y, r(5, 22), r(.3, 1.05), '#ffcc8677')
   }
-  box(g, 0, 516, 2100, 8, wood(g, 516, 8))
-  for (let j = 0; j < 13; j++) {
-    const x = j * 171 + 4
-    oval(g, x, 548, 18, 4, '#ed926b')
-    box(g, x - 17, 516, 34, 44, across(g, x - 17, x + 17, '#914140', '#472640', '#271c34'))
-    for (let k = 0; k < 3; k++) box(g, x - 20, 525 + k * 7, 40, 5, gold(g, x - 20, 40), 3)
+  for (const x of [26, 106, 437, 675, 992, 1164, 1428, 1710, 2040]) {
+    const y = path.y(x) - 63
+    place(g, x, y, () => {
+      for (let i = 0; i < 4; i++) {
+        const u = r(-46, 42), v = r(-22, 11)
+        oval(g, u, v, 22, 5, '#58314f', '#ffb36c')
+        line(g, u - 6, v, u - 23, v - 3, '#ffc987')
+      }
+      shape(g, 'M-25 -21L-9 -15L-8 -34L1 -22L8 -35L11 -17L27 -25L12 -7L-11 -7Z',
+        down(g, -34, -8, '#ffe2aa', '#ed815f', '#ae3655'), '#ffd99c', 1)
+      line(g, -16, 4, 14, 4, '#fff7b9')
+    })
   }
-  for (const x of [51, 544, 1046, 1542, 2037]) {
-    place(g, x, 401, () => {
+}
+
+function journalRoad(g: Pen) {
+  const r = randomSeed(543)
+  // Each sheet is a real folded facet. The upper seam is the continuous
+  // curve the character follows and the outer pages open into a concertina.
+  band(g, path, -45, 236, '#4a2441')
+  for (let x = -3; x < 2100; x += 82) {
+    const y = path.y(x), u = x + 82, v = path.y(u)
+    const h = r(115, 219), k = x + r(16, 68)
+    const fold = Math.max(y, v) + h
+    const color = ['#a54668', '#c9505f', '#c97a52', '#b36093'][Math.floor(r(0, 4))]
+    poly(g, [x - 2, y + 23, u + 2, v + 23, k, fold], linear(g, x, y + 32, k, fold, '#ffd580', color, '#412846'))
+    poly(g, [x, y + 36, x + 23, y + 63, k, fold], '#78345498')
+    poly(g, [u, v + 29, k, fold, u, fold + 42], '#ee705256')
+    line(g, u, v + 37, k, fold, '#ffdc7b9e', 1.2)
+    line(g, u - 4, v + 38, k - 4, fold, '#ffce6881')
+  }
+  band(g, path, -45, 56, '#7b3542')
+  band(g, path, 43, 55, '#ffb063')
+  seam(g, path, 51, '#963f46', 1.7)
+  seam(g, path, 48, '#ffe7ac', 3)
+  band(g, path, -48, 39, across(g, 0, 2100, '#f0ae7c', '#ffe9a5', '#ffc77e', '#ffdc98', '#f6a677'))
+  seam(g, path, -46, '#fff7b7', 4.7)
+  seam(g, path, -34, '#e581494b', 15)
+  seam(g, path, 29, '#aa3b42ab', 2)
+  for (let i = 0; i < 7; i++) seam(g, path, -39 + i * 11, '#b4504160', .74)
+  for (let x = -5; x < 2120; x += 30) {
+    const dx = (x - 1050) / 80
+    line(g, x, path.y(x) - 44, x + dx, path.y(x + dx) + 36, '#bd53614d', .85)
+  }
+  for (let x = 44; x < 2110; x += 270) {
+    const c = paper[Math.floor(r(0, 3))]
+    along(g, path, x, 34, () => {
+      poly(g, [-35, -21, 22, -21, 36, 62, 7, 45, -15, 65], '#7c2a4696')
+      poly(g, [-36, -22, 20, -22, 30, 52, 3, 36, -24, 57], c, '#b56249')
+      line(g, -30, -21, -20, 51, '#fff8c6bf', 2)
+      line(g, 16, -21, 24, 45, '#fff8c6bf', 2)
+      dot(g, -5, 6, 15, '#ab3546', '#ffc67e', 2)
+      dot(g, -5, 6, 10, '#c04e40', '#ffba62')
+      glint(g, -5, 6, 7, '#ffde81')
+    })
+  }
+  for (let x = 103; x < 2180; x += 270) {
+    for (let j = 0; j < 8; j++) along(g, path, x + j * 19, 36, () => {
+      dot(g, 0, -6, 4.4, '#8e5238')
+      shape(g, 'M0 -6C-17 -10 -16 21 1 20', undefined, '#643341', 5)
+      shape(g, 'M0 -6C-16 -10 -15 18 1 19', undefined, gold(g, -10, 12), 3.4)
+    })
+  }
+}
+
+function pier(g: Pen) {
+  const r = randomSeed(898)
+  for (let j = 0; j < 6; j++) willow(g, 30 + 423 * j, -6, j % 2 ? .59 : .89)
+  paperHills(g)
+  journalRoad(g)
+  for (const x of [54, 920, 1064, 2016]) {
+    place(g, x, path.y(x) - 36, () => {
       shadow(g, 0, 0, 55, ink)
       box(g, -6, -167, 12, 167, across(g, -6, 6, '#ffb369', '#96524b', ink))
       box(g, -24, -18, 48, 22, wood(g, -18, 21), 4)
@@ -360,13 +430,13 @@ function pier(g: Pen) {
       jar(g, -28, 4, .63)
       haze(g, 42, -104, 78, 75, '#ffc06680')
     }, r(.76, 1.13))
-    haze(g, x + 45, 423, 100, 32, '#ffbb5968')
+    haze(g, x + 45, path.y(x) - 13, 100, 32, '#ffbb5968')
   }
   const parcels = [diary, memory, files, mailbox]
-  STOPS.forEach((x, i) => place(g, x, 423, () => parcels[i](g)))
+  path.stops.forEach((x, i) => place(g, x, path.y(x) - 19, () => parcels[i](g)))
   for (let j = 0; j < 11; j++) {
     const x = j * 211 + 14
-    place(g, x, 560, () => {
+    place(g, x, 568, () => {
       for (let k = 0; k < 28; k++) {
         const a = r(-1.25, 1.25), h = r(17, 88), w = r(2, 8)
         oval(g, Math.sin(a) * h * .53, -Math.cos(a) * h * .48, w, h * .55, k % 3 ? '#251c36' : '#482543', '#c6664e', .4, a)
@@ -375,20 +445,170 @@ function pier(g: Pen) {
         const u = r(-58, 58), v = r(-53, -6)
         dot(g, u, v, r(1, 4), j % 2 ? '#fa885e' : '#ffcb7e')
       }
-    }, r(.47, 1.26))
+    }, r(.65, 1.44))
   }
   grain(g, .058)
 }
 
+function koi(g: Pen, t: number, color: string) {
+  const sway = Math.sin(4.2 * t)
+  place(g, -38, 1, () => {
+    poly(g, [1, 0, -34, -30, -58, -38, -44, -4, -11, 6], '#ffd399', '#feecb8')
+    poly(g, [1, 0, -58, -38, -44, -4], color)
+    poly(g, [-2, -5, -27, 5, -49, 37, -15, 21], '#ffedb6', '#fcba7a')
+    poly(g, [-2, 0, -47, 35, -15, 21], color)
+  }, 1, .27 * sway)
+  poly(g, [-34, -14, -21, -38, 13, -26, 28, -16], color, '#ffe29a')
+  poly(g, [-34, -14, -21, -38, -9, -21], '#ffe1a8')
+  shape(g, 'M-46 1Q-15 -32 34 -23Q64 -15 70 0Q51 34 -4 23Q-31 15 -46 1Z',
+    down(g, -27, 24, '#ffbd62', color, '#feecd0'), '#ffe9ad', 1.8)
+  shape(g, 'M-43 1Q-5 17 24 11L65 4Q52 26 12 25Q-15 24 -43 1Z', '#fff7d5')
+  poly(g, [-41, 0, -10, -20, -16, 11], '#fff7d6b8')
+  for (let j = 0; j < 5; j++) {
+    const x = -14 + j * 9
+    for (let k = 0; k < 3; k++) {
+      const y = -12 + k * 9
+      place(g, x + k % 2 * 3, y, () => shape(g, 'M2 -4Q-6 0 2 5', undefined, '#fff8b8b0', 1.6))
+    }
+  }
+  poly(g, [27, -22, 42, -19, 32, 5, 26, 19, 16, 11], '#fff7d4')
+  poly(g, [8, 5, 26, 3, -6, 34 + 4 * sway, -16, 14], color, '#ffedca')
+  poly(g, [14, 5, 26, 3, -6, 34 + 4 * sway], '#ffbc5d')
+  dot(g, 50, -6, 6, ink, '#fff3bf', 2)
+  dot(g, 52, -8, 2, '#fffff6')
+  shape(g, 'M56 6Q68 3 79 11', undefined, '#ffdfa2', 2)
+}
+
+function ripples(g: Pen, y: number, t: number, pulse: number) {
+  haze(g, 0, y + 2, 113, 19, '#60204b96')
+  for (let j = 0; j < 4; j++) {
+    const u = (.12 * t + j * .25) % 1
+    oval(g, 0, y + u * 16, 38 + 85 * u + pulse * 21, 6 + 8 * u, undefined, j % 2 ? '#ffecb496' : '#fff4c0c1', 1.45)
+  }
+}
+
+function swim(g: Pen, f: WorldFrame, t: number) {
+  const { x, y } = sights[0]
+  if (!visible(f, x, 142)) return
+  const { hits, pulse, focus, u } = gesture(f.sights[0], f.reduced, 2.8)
+  const color = ['#e95633', '#e82948', '#259eb8', '#f39a17'][hits % 4]
+  const hop = 87 * pulse
+  const a = Math.sin(t * 1.61) * .095 - Math.sin(u * Math.PI * 2) * .63
+  const dx = 8 * Math.cos(t * 1.85) - 37 * Math.sin(u * Math.PI * 2)
+  place(g, x, y, () => {
+    ripples(g, 55, t, pulse)
+    g.save()
+    g.globalAlpha = .35 * (1 - .56 * pulse)
+    place(g, dx, 78 + 9 * pulse, () => koi(g, t, color), .82, -.12 * a, -.26)
+    g.restore()
+    haze(g, 0, 8 - hop, 103 + 24 * focus, 72, '#ffd87f8f')
+    place(g, dx, 7 - hop + Math.sin(2 * t) * 4, () => koi(g, t, color), 1.04 + .09 * focus, a)
+    if (hits) {
+      for (let i = 0; i < Math.min(hits, 2); i++) {
+        place(g, 56 - i * 114 + 14 * Math.sin(t + i), 38 - 20 * pulse, () => koi(g, t + i, '#ff9152'), .36, -.15 + i * .23)
+      }
+    }
+    if (pulse) for (let k = 0; k < 14; k++) {
+      const v = (k / 13 - .5) * 2
+      const h = .43 + Math.abs(Math.cos(k)) * .71
+      oval(g, v * 112 * pulse, 53 - hop * h, 2.6, 5 * pulse, '#fff5c6', undefined, 0, v)
+    }
+  })
+}
+
+function lily(g: Pen, f: WorldFrame, t: number) {
+  const { x, y } = sights[1]
+  if (!visible(f, x, 160)) return
+  const { hits, focus, pulse, progress } = gesture(f.sights[1], f.reduced, 2.31)
+  const opened = hits ? progress : 0
+  const c = hits % 2 ? '#dc4569' : '#fd8962'
+  place(g, x, y + Math.sin(1.63 * t) * 3, () => {
+    ripples(g, 60, t, pulse)
+    for (const s of [-1, 1]) {
+      oval(g, s * 35, 58, 63, 12, '#30595f', '#ffc675', 1.7)
+      line(g, s * 35, 58, s * 88, 60, '#759469', 2)
+    }
+    haze(g, 2, -7, 99 + focus * 48, 107, hits ? '#ffef9dd9' : '#ffbc6ace')
+    for (const side of [-1, 1]) {
+      place(g, 0, 49, () => {
+        for (let k = 0; k < 3; k++) {
+          const turn = .1 + .34 * k + .58 * opened + .12 * pulse
+          place(g, 0, 0, () => {
+            shape(g, 'M0 0Q-44 -48 -9 -94L0 -115L18 -77Q48 -37 0 0Z', down(g, -115, 0, '#fff7c2', c, '#b22b59'), '#ffce88', 1.7)
+            shape(g, 'M0 0L0 -115L18 -77Z', '#fff6c476')
+            shape(g, 'M0 0L12 -70L-1 -31Z', '#98265297')
+          }, 1.12 - .08 * k, turn)
+        }
+      }, side, 0, 1)
+    }
+    if (hits) {
+      halo(g, 0, 15 - 55 * opened - 51 * pulse, 28)
+      letter(g, 0, 21 - 58 * opened - pulse * 42, 1.05 + .18 * pulse, -.18 + .12 * Math.sin(t))
+      crane(g, 12, 5 - 85 * opened - pulse * 72, .92, .43 * Math.sin(t * 4.3), true)
+    }
+    for (let j = -2; j <= 2; j++) {
+      place(g, j * 12, 54, () => shape(g, 'M0 0Q-40 -8 0 -60Q41 -10 0 0Z',
+        down(g, -60, 0, '#fff5c5', c, '#db475a'), '#ffb692', 1.6), .91, j * (.59 + .16 * opened))
+    }
+    glint(g, -7, 28, 8 + 7 * focus)
+  })
+}
+
+function halo(g: Pen, x: number, y: number, r: number) {
+  haze(g, x, y, r * 1.9, r * 1.9, '#ffea97b4')
+  dot(g, x, y, r, undefined, '#fff6b680', 1.8)
+}
+
+function craneMoon(g: Pen, f: WorldFrame, t: number) {
+  const { active, first, u, pulse } = duet(f, 5.1)
+  if (!active) return
+  const x = sights[first ? 0 : 1].x
+  const rise = 1 - (1 - u) ** 7
+  // The sunlit mountain layers become a violet silhouette. The paper moon
+  // and its flock unfold above the object that completed the pair.
+  box(g, f.camera, 0, f.width, 465, down(g, 0, 458, '#26184998', '#c03f683e', '#ee834100'))
+  place(g, x, 120 - 17 * pulse, () => {
+    const r = 49 + 28 * rise
+    halo(g, 0, 0, r + 7)
+    dot(g, 0, 0, r, radial(g, -12, -18, r * 1.45, '#fffceb', '#ffedac', '#f9b576'), '#fff19d', 2)
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4 + t * .073 + u * Math.PI
+      const radius = 32 + rise * 76
+      crane(g, Math.cos(a) * radius, Math.sin(a) * radius, .92 + .14 * pulse, .25 * Math.sin(t * 2.9 + i), i % 3 === 0, a + 1.32)
+    }
+    crane(g, 0, 10, 1.38 + 1.18 * rise, Math.sin(t * 3) * .48, false, -.09)
+    for (let i = 0; i < 19; i++) {
+      const y = 150 + i * 4.5
+      oval(g, 38 * Math.sin(t + i * 2.41), y, 26 + 12 * Math.sin(i + t), 1, '#fffba58c')
+    }
+  })
+  for (let i = 0; i < 26; i++) {
+    const u = (i * 478 + 5 * t) % 2210 - 60
+    if (!visible(f, u, 40) || Math.abs(u - x) < 127) continue
+    const y = 354 - (i * 117 + 23 * t) % 397
+    place(g, u, y, () => {
+      haze(g, 0, 0, 37, 40, '#ffc873ae')
+      shape(g, 'M-12 -19Q0 -25 12 -19L7 15H-6Z', down(g, -21, 15, '#dc4d42', '#ff8c43', '#fff1a7'), '#ffc06b')
+      line(g, 0, -17, 0, 12, '#ffd787')
+      oval(g, 0, 15, 6, 2, '#953839')
+      glint(g, 0, 10, 6)
+    }, .47 + i % 4 * .23, .12 * Math.sin(i + t))
+  }
+}
+
 export const post: World = {
+  trail: path,
+  sights,
+  duet: '千羽映月',
   title: '纸鹤手帐',
   accent: '#ffbf8e',
-  labels: [132, 121, 115, 103],
+  labels: [91, 137, 96, 131],
   sky: sunset,
   scenery: lakeside,
   deck: pier,
   air(g, f) {
     const t = f.reduced ? 0 : f.t
+    craneMoon(g, f, t)
     const reflection = sunX + (f.camera + f.width / 2 - 1050) * .68
     for (let i = 0; i < 24; i++) {
       const x = reflection + Math.sin(i * 99) * 72
@@ -401,16 +621,21 @@ export const post: World = {
       const x = (i * 371 + t * (23 + i % 3)) % 2320 - 110
       const y = 68 + 92 * Math.sin(i * 31) + 55 + Math.sin(1.3 * t + i) * 11
       if (!visible(f, x, 50)) continue
+      const gap = Math.min(Math.abs(x - sights[0].x), Math.abs(x - sights[1].x))
+      g.globalAlpha = Math.max(0, Math.min(1, (gap - 88) / 75))
       if (i % 3 === 1) letter(g, x, y, .5 + .13 * Math.sin(i), -.16 + .13 * Math.cos(t + i))
       else crane(g, x, y, .56 + i % 4 * .14, Math.sin(i + t * 2.8), false, -.12)
     }
+    g.globalAlpha = 1
+    swim(g, f, t)
+    lily(g, f, t)
   },
   animate(g, f) {
     const t = f.reduced ? 0 : f.t
-    STOPS.forEach((x, i) => {
+    path.stops.forEach((x, i) => {
       if (!visible(f, x, 230)) return
-      const { light, phase, visited, pulse, hovering } = response(f, i)
-      place(g, x, 423, () => {
+      const { light, phase, visited, pulse, hovering } = response(f, i, path)
+      place(g, x, path.y(x) - 19, () => {
         if (i === 0) {
           const u = 42 + 88 * pulse, v = -146 - 13 * light - 88 * pulse
           haze(g, u, v, 57 + light * 10, 48, '#ffbd5aab')
@@ -454,7 +679,7 @@ export const post: World = {
     for (let j = 0; j < 37; j++) {
       const x = j * 67 + 9 * Math.sin(j * 81 + t)
       if (!visible(f, x, 42)) continue
-      const y = 469 + 74 * Math.sin(j * 9 + t * .6)
+      const y = path.y(x) + 57 + 59 * Math.sin(j * 9 + t * .6)
       haze(g, x, y, 13, 13, '#ffd27271')
       dot(g, x, y, 1.4, '#fff2bb')
     }

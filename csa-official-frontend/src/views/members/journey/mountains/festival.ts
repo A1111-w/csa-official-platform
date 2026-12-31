@@ -1,4 +1,6 @@
-import { STOPS, randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import { trail } from '../trail'
+import { edge, event, onPath, signal, span, stamp, wrap } from './terrain'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
 import {
   across, at, box, cast, clip, cloud, down, fade, glint, glow, gradient, grain, light, line,
   onStage, oval, polygon, shape, tau, type Dice
@@ -143,8 +145,19 @@ function valley(g: Pen) {
   grain(g, .056)
 }
 
+const route = trail([312, 752, 1376, 1844], [
+  [0, 423], [154, 459], [423, 459], [618, 385], [876, 385],
+  [1097, 471], [1485, 471], [1719, 409], [1962, 409], [2100, 437],
+], 'wood')
+
 export const festival: World = {
-  title: '松亭灯市', accent: '#ffdf85', labels: [180, 193, 189, 136],
+  trail: route,
+  sights: [
+    { x: 526, y: 313, rx: 64, ry: 60, name: '敲花鼓', result: '鼓槌落下，花球和绸带翻飞' },
+    { x: 1100, y: 335, rx: 107, ry: 68, name: '扬起船帆', result: '画舫升帆，水面漾起金光' },
+  ],
+  duet: '锦鲤花灯巡游',
+  title: '松亭灯市', accent: '#ffdf85', labels: [190, 130, 213, 103],
   sky: night, scenery: valley,
   deck: market,
   air: wishes,
@@ -165,9 +178,9 @@ function lotus(g: Pen, x: number, y: number, s: number) {
 }
 
 function brook(g: Pen, r: Dice) {
-  box(g, 0, 455, 2100, 105, down(g, 455, 560, '#051f29', '#0a3d45', '#0a252e'))
+  box(g, 0, 344, 2100, 216, down(g, 344, 560, '#15444a', '#0a343e', '#07383d', '#0a252e'))
   for (let i = 0; i < 850; i++) {
-    const x = r(-32, 2110), y = r(460, 560), w = r(4, 76)
+    const x = r(-32, 2110), y = r(344, 560), w = r(4, 76)
     polygon(g, [x, y, x + w, y + .56, x + w * .41, y + r(.51, 2)], i % 2 ? '#59ad952d' : '#040e2373')
   }
   for (let x = 94; x < 2230; x += 236) {
@@ -176,8 +189,9 @@ function brook(g: Pen, r: Dice) {
       const u = x + r(-18, 18), v = r(478, 560), w = r(3, 28)
       oval(g, u, v, w, r(.41, 1.26), j % 4 ? '#ffa92850' : '#ffc764c4')
     }
-    box(g, x - 25, 458, 50, 46, '#06111e', 4)
-    box(g, x - 22, 458, 44, 42, across(g, x - 22, x + 22, '#774732', '#3a1920', '#180f17'))
+    const y = route.y(x) + 28
+    box(g, x - 19, y, 38, 517 - y, '#06111e', 4)
+    box(g, x - 16, y, 32, 514 - y, across(g, x - 16, x + 16, '#774732', '#3a1920', '#180f17'))
     oval(g, x, 503, 46, 4, null, '#76b98a60')
     oval(g, x, 504, 30, 3, null, '#ffc67999')
   }
@@ -204,46 +218,84 @@ function brook(g: Pen, r: Dice) {
 function bridge(g: Pen) {
   const r = randomSeed(900)
   brook(g, r)
-  for (const [x, s] of [[-8, .98], [523, .57], [1029, .62], [1584, .69], [2074, 1.1]]) {
-    pine(g, r, x, 398, s, x < 1020)
-    for (let n = 0; n < 5; n++) crag(g, r, x + r(-77, 78), 410, r(38, 91), r(39, 81), rock, '#9aa055')
+  for (const [x, s] of [[-15, 1.15], [465, .49], [890, .51], [1645, .61], [2118, .92]]) {
+    const y = route.y(x) - 44
+    pine(g, r, x, y, s, x < 800)
+    for (let n = 0; n < 4; n++)crag(g, r, x + r(-62, 67), y + 13, r(31, 81), r(29, 64), rock, '#9aa055')
   }
-  box(g, 0, 361, 2100, 9, down(g, 361, 370, '#e59c54', '#833723', '#371c20'))
-  box(g, 0, 380, 2100, 7, down(g, 380, 387, '#a55c37', '#351925'))
-  for (let x = 0; x < 2130; x += 59) {
-    box(g, x - 4, 364, 8, 42, across(g, x - 4, x + 4, '#aa6b32', '#672725', '#371a22'))
-    polygon(g, [x + 3, 370, x + 12, 370, x + 4, 378], '#8c4123')
-    polygon(g, [x - 3, 370, x - 12, 370, x - 4, 378], '#793620')
-  }
-  for (let x = 94; x < 2210; x += 236) {
-    box(g, x - 9, 348, 18, 55, across(g, x - 9, x + 9, ...wood))
-    box(g, x - 13, 352, 26, 5, '#b7772f')
-    if (STOPS.every(u => Math.abs(x - u) > 95)) lampPost(g, x, 354, .71)
-  }
-  box(g, 0, 399, 2100, 67, '#110e1a')
-  let n = 0
-  for (let x = -45; x < 2130; x += 59.2, n++) {
-    const lean = 18 * Math.sin(x / 271)
-    const plank = [x, 401, x + 57, 401, x + 58 + lean, 456, x + lean, 456]
-    polygon(g, plank, down(g, 401, 456, n % 2 ? '#733727' : '#662f24', '#8b4830', '#502729'), '#27121d', 1.8)
-    polygon(g, [x + 1, 402, x + 4, 402, x + lean + 2, 455], '#eca85a')
-    for (let i = 0; i < 25; i++) {
-      const y = r(402, 454), u = r(3, 53), h = r(3, 456 - y)
-      const px = x + u + lean * (y - 401) / 55
-      polygon(g, [px, y, px + lean * h / 55 + r(-3, 3), y + h, px + 2, y + 2], i % 3 ? '#2c101b73' : '#d784454f')
+  for (const [x, w] of [[741, 305], [1833, 236]]) {
+    // Tangential braces and the reflection of the red arch in the millpond.
+    at(g, x, route.y(x) + 16, () => {
+      g.scale(w / 300, 1)
+      shape(g, 'M-302 136 Q-192-23 0 0 Q194-20 302 133 L299 152 Q162 31 0 32 Q-151 27-298 155Z',
+        down(g, 0, 145, '#872126', '#bc3f26', '#51141f'), '#251326', 4)
+      line(g, 'M-301 149 Q-59-87 300 147', '#b5733f', 2)
+      line(g, 'M-279 134 Q-147 15 1 24 Q149 18 278 133', '#ffbb57', 3.6)
+      line(g, 'M-293 139 Q-153 8 0 14 Q148 6 293 139', '#511227', 6.5)
+      for (let n = -9; n <= 9; n++) {
+        const u = n * 29, v = u * u * .00151
+        box(g, u - 2, v + 7, 4, 13, '#f9a535', 2)
+      }
+    })
+    glow(g, x, route.y(x) + 105, w, 66, '#ee5413', .14)
+    for (let n = -5; n <= 5; n++) {
+      const u = x + w * n / 6, y = route.y(x) + 57 + n * n * 1.53
+      silk(g, u, y, .4, n % 2 === 0)
+      line(g, 'M' + u + ' ' + (y - 22) + 'v14', '#cc732c', 1.4)
+      glow(g, u, y + 31, 19, 43, '#ffb844', .41)
     }
-    for (const u of [10, 47]) oval(g, x + u + lean, 449, 2.7, 1.8, '#371924', '#bc733d')
   }
-  for (const x of STOPS) glow(g, x, 426, 175, 35, '#f7ae44', .51)
-  for (let x = 94; x < 2210; x += 236) glow(g, x, 398, 99, 45, amber, .4)
-  box(g, 0, 457, 2100, 25, down(g, 457, 482, '#a2532a', '#39181f', '#150f19'))
-  box(g, 0, 456, 2100, 3, '#d88a47')
-  box(g, 0, 467, 2100, 4, '#210e1d')
-  for (let x = 94; x < 2210; x += 236) {
-    box(g, x - 17, 459, 34, 22, down(g, 459, 481, '#aa6b2e', '#523025', '#7b4326'), 2)
-    for (const u of [-9, 9]) oval(g, x + u, 468, 3, 3, '#45212a', '#c88b4b')
+  for (const [x, y] of [[435, 543], [1048, 542], [1599, 557], [2062, 557]]) {
+    crag(g, r, x, y + 29, 72, 59, rock, '#539a74')
+    crag(g, r, x - 44, y + 25, 37, 38, rock, '#72b78a')
+    lotus(g, x + 33, y - 8, .68)
+    oval(g, x - 39, y + 8, 53, 4, null, '#d6e8b36d')
   }
-  box(g, 0, 479, 2100, 34, down(g, 479, 513, '#05131fe5', '#04111c00'))
+  // The back handrail is interrupted at the boat landing.
+  for (let x = 0; x < 2130; x += 38) {
+    if (x > 980 && x < 1226) continue
+    const y = route.y(x)
+    box(g, x - 4, y - 80, 8, 47, across(g, x - 4, x + 4, '#efac43', '#94251e', '#451b22'))
+    box(g, x - 6, y - 74, 12, 5, '#ffbd52')
+    const v = route.y(x + 38)
+    polygon(g, [x, y - 79, x + 38, v - 79, x + 38, v - 72, x, y - 72], '#a42d21', '#4d1b25', 1.9)
+    polygon(g, [x, y - 80, x + 38, v - 80], null, '#ec9b49', 2)
+    polygon(g, [x + 2, y - 60, x + 19, (v + y) * .5 - 50, x + 36, v - 64], null, '#ffb844', 2.8)
+  }
+  for (const x of [95, 203, 394, 632, 866, 991, 1210, 1486, 1645, 1718, 1963, 2066]) {
+    const y = route.y(x)
+    box(g, x - 9, y - 95, 18, 57, across(g, x - 9, x + 9, ...wood))
+    box(g, x - 13, y - 90, 26, 5, '#b7772f')
+    lampPost(g, x, y - 91, .63)
+  }
+  span(g, route, -2, 2102, -41, 34, '#230e1b')
+  let n = 0
+  for (let x = -6; x < 2100; x += 43, n++) {
+    const y = route.y(x), v = route.y(x + 43)
+    at(g, x, y, () => {
+      g.transform(1, (v - y) / 43, .08, 1, 0, 0)
+      box(g, 0, -39, 41, 54, down(g, -39, 16, n % 2 ? '#ad4f28' : '#7f3528', '#9b5132', '#532029'))
+      box(g, 0, -38, 2, 50, '#e3954f')
+      for (let i = 0; i < 19; i++) {
+        const u = r(2, 38), b = r(-39, 9)
+        polygon(g, [u, b, u + r(-4, 3), r(b, 16), u + 1, b + 3], i % 3 ? '#2c101b73' : '#faa25b52')
+      }
+      for (const u of [7, 34]) oval(g, u, 8, 2.4, 1.9, '#341822', '#ae694e')
+    })
+  }
+  edge(g, route, -41, '#ffc35d', 2.5)
+  edge(g, route, 16, '#f0ae44', 3)
+  edge(g, route, 21, '#892e23', 7)
+  edge(g, route, 31, '#4b1a22', 5)
+  edge(g, route, 35, '#ab5929', 2)
+  for (let x = 7; x <= 2100; x += 84) {
+    onPath(g, route, x, 24, () => {
+      box(g, -12, -8, 24, 20, down(g, -8, 12, '#d59137', '#6c3222', '#b24a2c'), 2)
+      oval(g, 0, 2, 5, 5, '#511122', '#ffba54', 1.2)
+    })
+  }
+  for (const x of route.stops) glow(g, x, route.y(x) - 15, 143, 33, '#ffb946', .58)
+  for (const x of [177, 485, 615, 923, 1028, 1180, 1534, 1660, 1987]) glow(g, x, route.y(x) - 16, 81, 39, amber, .36)
 }
 
 function frame(g: Pen, w: number, top: number) {
@@ -415,12 +467,13 @@ function cradle(g: Pen) {
 
 function market(g: Pen) {
   bridge(g)
-  for (const [x, y, w, dip] of [[0, 124, 192, 87], [390, 232, 307, 95], [874, 159, 322, 122], [1412, 172, 249, 93], [1908, 163, 210, 96]]) {
+  drumStand(g)
+  for (const [x, y, w, dip] of [[0, 126, 171, 72], [416, 183, 227, 58], [882, 141, 112, 69], [1508, 175, 204, 137], [1958, 112, 152, 107]]) {
     for (const u of [x, x + w]) {
-      box(g, u - 3, y - 5, 6, 406 - y, across(g, u - 3, u + 3, '#f1aa4b', '#8a3623', '#351d25'))
+      box(g, u - 3, y - 5, 6, route.y(u) - y - 31, across(g, u - 3, u + 3, '#f1aa4b', '#8a3623', '#351d25'))
       oval(g, u, y - 6, 5, 6, '#a47124', '#ffcf5a')
       box(g, u - 5, y + 2, 10, 5, '#be7331')
-      box(g, u - 6, 384, 12, 22, '#54271e', 2)
+      box(g, u - 6, route.y(u) - 58, 12, 22, '#54271e', 2)
     }
     const cord = 'M' + x + ' ' + y + 'q' + w / 2 + ' ' + dip + ' ' + w + ' 0'
     line(g, cord, '#281420', 3)
@@ -432,8 +485,8 @@ function market(g: Pen) {
     }
   }
   const stations = [pavilion, lights, atlas, cradle]
-  for (let i = 0; i < STOPS.length; i++) {
-    at(g, STOPS[i], 431, () => {
+  for (let i = 0; i < route.stops.length; i++) {
+    at(g, route.stops[i], route.y(route.stops[i]) - 11, () => {
       glow(g, 0, -77, 142, 139, '#fe9924', .23)
       stations[i](g)
     })
@@ -461,6 +514,7 @@ function skyLamp(g: Pen, power: number) {
 }
 
 function wishes(g: Pen, f: WorldFrame) {
+  parade(g, f)
   const t = f.reduced ? 0 : f.t
   for (let n = 0; n < 24; n++) {
     const x = n * 89.1 + 30 * Math.sin(n * 8 + t * .31)
@@ -476,10 +530,12 @@ function wishes(g: Pen, f: WorldFrame) {
 }
 
 function celebrate(g: Pen, f: WorldFrame) {
-  STOPS.forEach((x, i) => {
+  beat(g, f)
+  boat(g, f)
+  route.stops.forEach((x, i) => {
     if (!onStage(f, x)) return
-    const { t, age, burst, power, visited, hover } = light(f, i)
-    at(g, x, 431, () => {
+    const { t, age, burst, power, visited, hover } = light(f, i, route)
+    at(g, x, route.y(x) - 11, () => {
       glow(g, 0, 3, 115, 17, '#ffcd56', power * .58)
       if (i === 0) {
         glow(g, 0, -66, 75, 59, '#ffe26f', power * .52)
@@ -539,6 +595,7 @@ function celebrate(g: Pen, f: WorldFrame) {
 }
 
 function fireflies(g: Pen, f: WorldFrame) {
+  river(g, f)
   if (f.reduced) return
   for (let j = 0; j < 51; j++) {
     const x = j * 41.34 + 21 * Math.cos(f.t * .77 + j * 173)
@@ -552,5 +609,292 @@ function fireflies(g: Pen, f: WorldFrame) {
   for (const x of [65, 359, 717, 1238, 1541, 1912]) {
     const k = (f.t * .4 + .04 * x) % 1
     fade(g, Math.sin(k * Math.PI) * .55, () => oval(g, x, 512, 39 * k, 6 * k, null, '#9bdcc4', 1.25))
+  }
+}
+
+function flower(g: Pen, x: number, y: number, s: number, theta: number, cool = false) {
+  at(g, x, y, () => {
+    for (let j = 0; j < 8; j++) {
+      at(g, 0, 0, () => shape(g, 'M0 0 L-7-13 1-21 8-14Z',
+        cool ? j % 2 ? '#008574' : '#2bb699' : j % 2 ? '#ca191a' : '#ff7030', paper, 1.1), 1, j * tau / 8)
+    }
+    oval(g, 0, 0, 6, 6, amber, paper, 1.3)
+    oval(g, 0, 0, 3.2, 3.2, '#872a20')
+  }, s, theta)
+}
+
+function drumStand(g: Pen) {
+  at(g, 526, 313, () => {
+    for (const x of [-49, 49]) {
+      const h = route.y(x + 526) - 327
+      polygon(g, [x - 5, 17, x + 5, 16, x + 11, h + 4, x - 9, h + 4], across(g, x - 7, x + 8, ...wood), ink, 2)
+      box(g, x - 12, h - 7, 23, 12, '#743027', 3)
+      box(g, x - 11, h - 6, 23, 3, amber)
+      oval(g, x, h + 5, 17, 4, '#250e20a3')
+    }
+    shape(g, 'M-62 5 Q-69 68 0 69 Q68 70 64 3 L53 11 Q38 53 0 51 Q-39 54-54 5Z',
+      down(g, 8, 64, '#ac2313', '#481623', '#912d15'), amber, 2.6)
+    for (let n = -3; n <= 3; n++)oval(g, n * 13, 60 - n * n * 1.67, 3, 3, goldGlow, '#411324', 1)
+  })
+}
+
+const goldGlow = '#ffd861'
+function beat(g: Pen, f: WorldFrame) {
+  if (!onStage(f, 526, 149)) return
+  const { active, age, emphasis, hits, burst } = signal(f.sights[0], f.reduced)
+  const { time } = event(f)
+  const beat = age < 2.3 ? Math.sin(age * 17) * Math.exp(-age * .65) : 0
+  at(g, 526, 313, () => {
+    glow(g, 0, -8, 117, 122, '#ff660d', .29 + emphasis * .42 + burst * .24)
+    for (const sign of [-1, 1]) {
+      at(g, sign * 32, 0, () => {
+        g.scale(sign, 1)
+        const v = Math.sin(time * 3.1 + sign) * .23
+        at(g, 0, 0, () => {
+          shape(g, 'M-8-18 C54 15 11 44 76 40 L64 47 76 54 Q38 65 23 35 T-8 4Z',
+            down(g, -8, 55, '#93252f', '#fd8323', '#b00622'), '#ffb839')
+          line(g, 'M8-2 Q28 7 29 24 Q36 51 68 49', paper, 1.2)
+        }, 1, -v - burst * .65)
+      })
+    }
+    at(g, 0, -4 + beat * 2.9, () => {
+      oval(g, 0, 1, 62, 60, '#431321', ink, 3)
+      oval(g, 0, -2, 60, 58, down(g, -59, 47, '#f17b3b', '#cd301b', '#8c171d', '#d52d1e'), amber, 2)
+      oval(g, 0, -6, 53, 50, '#79251c', paper, 1.6)
+      for (let n = 0; n < 26; n++) {
+        const a = tau * n / 26
+        oval(g, 56 * Math.cos(a), -3 + 53 * Math.sin(a), 2.5, 2.7, paper, '#633526')
+      }
+      oval(g, 0, -6, 47, 45, down(g, -51, 40, '#d69151', '#f8da7c', '#f09e46'), '#8b4427', 1.9)
+      oval(g, 0, -6, 39, 37, null, '#bc5722', 2.3)
+      // An eight-petal medallion rolls around its green centre on impact.
+      flower(g, 0, -6, 1.65 + beat * .22, time * .11 + hits * .6 + burst * 2, active)
+      if (active) glow(g, 0, -6, 43, 44, paper, .19 + burst * .39)
+    }, 1 + beat * .058)
+    for (const sign of [-1, 1]) {
+      at(g, sign * 66, -11, () => {
+        g.scale(sign, 1)
+        const angle = age < 2.3 ? (.6 + .56 * Math.cos(age * 16 + sign * 1.4)) * Math.exp(-age * .37) : 0
+        at(g, 0, 0, () => {
+          line(g, 'M2 26 V-50', '#361724', 8)
+          line(g, 'M2 26 V-50', '#e49247', 4.4)
+          oval(g, 2, -53, 8.5, 10, '#f4a850', '#552726', 1.8)
+          box(g, -3, -49, 10, 4, '#c6231d')
+        }, 1, -.41 - angle - .2 * emphasis)
+      })
+      if (active) {
+        const rise = burst * (33 + sign * 4)
+        flower(g, sign * (67 + burst * 14), -43 - rise, .85, time * .26 + sign * burst * 3)
+      }
+    }
+    if (burst > 0) {
+      for (let n = 0; n < 5; n++) {
+        const a = n * 1.37
+        flower(g, 78 * Math.cos(a) * burst, -81 * burst + Math.sin(a) * 28, .38 * burst, a + age * 3)
+      }
+    }
+  })
+}
+
+const canopy = stamp(-60, -61, 120, 52, g => eaves(g, 0, -26, .47, true), 1.65)
+
+function skiff(g: Pen, raise: number, wave: number, beacon: string) {
+  const timber = down(g, -39, 1, '#ff9644', '#9e3e21', '#491326', '#190d21')
+  at(g, 0, -32, () => {
+    box(g, -8, -100, 6, 100, across(g, -8, -2, ...wood), 1)
+    line(g, 'M-81-5 L-5-89 92-5', '#e3923b', 1.6)
+    at(g, -6, -90, () => {
+      g.scale(1, .13 + .92 * raise)
+      shape(g, 'M-3 0 Q-53-9-69 23 Q-92 53-66 80 Q-39 64-1 77Z',
+        across(g, -80, -3, '#ffc24d', '#f66f22', '#c51f2c'), paper, 2)
+      shape(g, 'M4-7 Q44-8 68 34 L76 74 Q39 63 2 78Z',
+        across(g, 1, 79, '#ce3020', '#fb812d', '#ffdc60'), amber, 2)
+      line(g, 'M-60 17 Q-32 4-4 10 M-76 32 Q-40 18-2 29 M-77 52 Q-47 37-4 44 M-70 69 Q-42 54-2 61 M4 10 Q44-2 57 17 M4 25 Q34 18 67 35 M4 45 Q36 31 72 52 M5 63 Q37 54 75 63',
+        '#914524', 2.2)
+      if (raise > .6) {
+        oval(g, 30, 30, 18, 18, '#ca3421', paper, 1.5)
+        shape(g, 'M20 34 Q29 20 42 20 Q36 39 20 34Z M24 35 L18 29 15 40Z', paper)
+        flower(g, -39, 41, .89, .2, true)
+      }
+    }, 1, .029 * wave)
+    shape(g, 'M-9-100 Q30-91 46-109 L41-96 58-96 Q33-84-7-89Z', '#e13321', amber, 1.2)
+    for (const x of [-77, 67]) {
+      box(g, x - 2, -53, 5, 56, ink)
+      silk(g, x, -36, .55, x < 0)
+    }
+    box(g, -39, -23, 77, 25, '#923113', 2)
+    for (let u = -34; u < 34; u += 12) {
+      box(g, u, -24, 9, 17, down(g, -24, -7, amber, paper, '#ff9c31'))
+      box(g, u + 4, -22, 1, 13, '#a74321')
+    }
+    canopy(g)
+  })
+  // Hooked bow, raised transom, bright cabin and pilot at the stern.
+  shape(g, 'M-114-47 Q-90-27-58-31 H71 Q97-34 115-52 Q114-26 85-9 Q58 5-73 1 Q-104-6-114-47Z',
+    timber, ink, 3)
+  line(g, 'M-110-41 Q-99-24-66-26 H70 Q101-32 114-47 M-97-21 Q-67-14 63-17 Q87-17 103-28', goldGlow, 2.5)
+  shape(g, 'M93-29 Q99-60 120-62 L110-53 127-52 114-41Z', '#d73b23', '#ffde7b', 2)
+  oval(g, 111, -49, 3, 3, ivorySilk)
+  for (let x = -69; x <= 71; x += 17)oval(g, x, -11, 4.2, 4.2, beacon, ink)
+  at(g, -83, -43, () => {
+    line(g, 'M-10 9 L-3-9 5 10', '#283640', 8)
+    oval(g, -3, -16, 6, 8, '#d59352', ink)
+    shape(g, 'M-18-19 L-3-29 13-19 Q0-16-18-19Z', '#a97530', ink)
+    line(g, 'M-11-9 L-19-4', ink, 4)
+    at(g, -16, -6, () => line(g, 'M0-18 L0 61', '#ce8b4f', 3.2), 1, .52 + wave * .26)
+  })
+}
+
+const ivorySilk = '#ffea9b'
+function boat(g: Pen, f: WorldFrame) {
+  if (!onStage(f, 1100, 184)) return
+  const { active, age, hits, emphasis, burst } = signal(f.sights[1], f.reduced)
+  const { time, both } = event(f)
+  const wave = Math.sin(time * 1.57)
+  const sail = active ? .28 + .72 * Math.min(1, age * 1.5) : .05 + emphasis * .34
+  const hue = active ? (hits % 2 ? '#ffdb69' : '#76fcf3') : '#de7540'
+  at(g, 1100 + wave * (active ? 13 : 3), 390 + Math.cos(time * 2.5) * 2.7, () => {
+    glow(g, 0, -45, 173, 137, both ? '#e55215' : '#ea931a', .26 + burst * .38 + emphasis * .23)
+    for (let j = 0; j < 21; j++) {
+      const u = Math.sin(j * 1.82 + time * .3) * 99
+      oval(g, u, 5 + j % 9 * 3, 18 + Math.sin(j) * 12, .95, j % 3 ? '#ffd76d8a' : '#d2f5db9b')
+    }
+    skiff(g, sail, wave, hue)
+    if (active) {
+      for (const x of [-77, 67]) glint(g, x, -66, 4 + burst * 6, ivorySilk)
+      for (let j = 0; j < 3; j++) {
+        const k = wrap(.57 * time + j * .333, 1)
+        fade(g, Math.sin(k * Math.PI) * .68, () => oval(g, 0, 9, 105 + k * 49, 16 * k, null, hue, 1.8))
+      }
+    }
+  }, 1, wave * .027)
+}
+
+function koiLamp(g: Pen, t: number, pale: boolean) {
+  const edgeInk = pale ? '#84ffef' : '#ffe192'
+  const outline = pale ? '#14636d' : '#ba451c'
+  const bodyColors = pale ? ['#13aab3', '#b8ffff', '#8ff6c1', '#008c9f'] : ['#ef3324', '#ff9629', '#ffe67f', '#fa5327']
+  const finColors = pale ? ['#0f6870', '#0abb96', '#fffa99'] : ['#b40d27', '#ff7033', '#ffe675']
+  const flutter = Math.sin(t * 3.43)
+  glow(g, 0, 0, 169, 99, pale ? '#62e5cf' : '#ff9e1f', .34)
+  at(g, -64, 3, () => {
+    shape(g, 'M7-11 C-15-16-29-42-76-31 Q-47-21-31 0 C-51 8-62 31-88 38 Q-26 43 7 9Z',
+      across(g, -90, 6, ...finColors), edgeInk, 2)
+    line(g, 'M-6-6 Q-29-32-67-30 M-5-3 Q-29-22-48-21 M-5 7 Q-37 27-65 34 M-7 3 Q-37 16-46 22', outline, 1.65)
+    line(g, 'M-24-3 Q-78-5-97 11 T-170 9 M-12 3 Q-61 29-98 25 Q-122 14-153 37', edgeInk, 2)
+  }, 1, .19 * flutter)
+  at(g, -18, -25, () => {
+    shape(g, 'M-33 10 Q-49-25-7-33 L11-36 Q-3-25 13-18 L29-4Z',
+      down(g, -36, 7, ...finColors), edgeInk, 2)
+    line(g, 'M-22 5 L-29-17 M-9 3 L-11-29 M6 4 L2-19 M16 2 L11-11', outline, 1.7)
+  }, 1, .15 * flutter)
+  const flank = 'M-75-9 C-32-30-18-46 24-38 Q69-31 77-1 C56 24 14 52-40 27 Q-54 16-75 9Z'
+  shape(g, flank, down(g, -38, 40, ...bodyColors), edgeInk, 2.5)
+  clip(g, flank, () => {
+    for (let i = -4; i <= 1; i++) {
+      for (let n = -2; n <= 2; n++) {
+        at(g, i * 17 + (n % 2) * 8, n * 15, () => {
+          shape(g, 'M8-8 Q-16-12-13 0 Q-10 9 8 9Z',
+            n === 0 ? '#fff69f83' : '#ffdc7153', outline, 1.3)
+          line(g, 'M-9 1 Q-7 6 1 6', edgeInk, 1.6)
+        })
+      }
+      at(g, i * 19, -1, () => line(g, 'M-3-42 Q-19 0-3 43', edgeInk, 1.8))
+    }
+  })
+  shape(g, 'M21-37 Q66-34 77-2 Q62 21 26 32 Q44 5 21-37Z',
+    down(g, -36, 39, ...finColors), edgeInk, 2)
+  oval(g, 49, -11, 14, 14, ivorySilk, outline, 2)
+  oval(g, 52, -11, 9, 9, ink, edgeInk, 1.7)
+  oval(g, 55, -14, 3.1, 3.1, '#ffffff')
+  line(g, 'M54 13 Q62 7 72 4 M66-2 Q102-25 93 5 Q86 14 87-1', outline, 3.1)
+  line(g, 'M71 5 C108-21 89 30 118 12', edgeInk, 2.2)
+  at(g, 21, 10, () => {
+    shape(g, 'M2-4 Q-22-16-48 31 Q-17 32 2 8Z', across(g, -45, 0, ...finColors), edgeInk, 2.2)
+    line(g, 'M0 0 L-37 24 M-11 13 Q-19 18-25 23', outline, 1.5)
+  }, 1, .19 * flutter)
+  for (const x of [-34, 10]) {
+    at(g, x, 28, () => {
+      line(g, 'M0 0 V19', edgeInk, 1.7)
+      oval(g, 0, 20, 5, 5, '#ffd34f', paper)
+      shape(g, 'M0 24 L5 39 -5 38Z', outline, amber)
+    }, 1, .43 + flutter * .29)
+  }
+  glow(g, 3, 1, 67, 38, edgeInk, .35)
+}
+
+function parade(g: Pen, f: WorldFrame) {
+  const { both, time, age } = event(f)
+  if (!both) return
+  const recent = f.sights[0].age < f.sights[1].age ? 526 : 1100
+  const elapsed = Number.isFinite(age) ? age : time
+  const origin = f.reduced ? 580 : recent - 157 + elapsed * 109
+  for (let n = -1; n <= 2; n++) {
+    const x = wrap(origin + n * 618 + 194, 2472) - 194
+    if (!onStage(f, x, 253)) continue
+    const y = 102 + 17 * Math.sin(x * .012 + time * .76 + n)
+    at(g, x, y, () => koiLamp(g, time + n * 5.4, n % 2 !== 0), n % 2 ? .72 : 1.08, .13 * Math.cos(time * 1.74 + n))
+    glint(g, x + 54, y - 22, 6 + Math.sin(time * 2) * 3, paper)
+  }
+  if (age < 5.4) {
+    for (let j = 0; j < 6; j++) {
+      const k = wrap(age * .47 + j * .37, 1), x = recent + Math.sin(j * 7.14) * 310, y = 144 + Math.cos(j * 4.2) * 74
+      if (!onStage(f, x, 100)) continue
+      fade(g, Math.sin(k * Math.PI) * .81, () => {
+        const size = 54 + j % 3 * 14, hue = j % 3 === 1 ? '#ffc48b' : j % 3 === 2 ? '#87ffd0' : '#ffae33'
+        glow(g, x, y, size * .74, size * .74, hue, .43 * (1 - k))
+        at(g, x, y, () => {
+          for (let i = 0; i < 21; i++) {
+            const a = i * tau / 21, dr = size * Math.pow(k, .73) * (1 + .19 * Math.sin(i * 33 + j))
+            const u = Math.cos(a) * dr, v = Math.sin(a) * dr
+            g.beginPath()
+            g.moveTo(u * .38, v * .38)
+            g.quadraticCurveTo(u * .89, v * .89 + k * 7, u, v + k * k * 32)
+            g.strokeStyle = hue + '91'; g.lineWidth = 1.2; g.stroke()
+            oval(g, u, v + k * k * 32, 1.4, 1.7, i % 3 ? hue : paper)
+            if (i % 3 === 0) oval(g, u * .76, v * .75 + 22 * k * k, 1.1, 1.1, paper)
+          }
+        })
+      })
+    }
+  }
+}
+function river(g: Pen, f: WorldFrame) {
+  const { both, time } = event(f)
+  for (let n = 0; n < 9; n++) {
+    const x = wrap(n * 267 + time * (14 + n % 3 * 6) + 30, 2403) - 30
+    if (!onStage(f, x, 69)) continue
+    const y = 516 + n % 3 * 19 + Math.sin(time * 1.3 + n) * 6
+    at(g, x, y, () => {
+      oval(g, -14, 2, 42, 4, null, '#b7e3ac6b', 1)
+      glow(g, 0, 1, 35, 14, amber, .55)
+      lotus(g, 0, 0, .71)
+      oval(g, 0, -11, 3, 6, paper)
+      glint(g, 0, -12, 4 + 1.7 * Math.sin(time * 3), paper)
+    }, .9 + Math.sin(n) * .2)
+  }
+  for (const x of [51, 427, 633, 895, 1265, 1510, 1690, 2031]) {
+    if (!onStage(f, x, 120)) continue
+    const y = route.y(x)
+    at(g, x, y + 27, () => {
+      line(g, 'M-42 7 Q6 6 24-37 Q22-11 57-7', '#2b1321', 5)
+      for (let n = 0; n < 9; n++) {
+        const u = (n - 4) * 11
+        const v = -5 - 11 * Math.cos(x + u)
+        at(g, u, v, () => {
+          shape(g, 'M0 10 Q-18 1 0-18 Q12-3 0 10Z', n % 2 ? '#116659' : '#398651', '#0e3b37')
+          line(g, 'M0 7 L-1-11', '#9ce36c9e', 1.1)
+        }, .78 + .25 * Math.sin(x + u), .28 + Math.sin(u) * 1.4)
+      }
+      flower(g, 12, -13, .58, time * .32, both)
+      flower(g, -18, -6, .39, time * .27)
+      for (let j = -1; j <= 1; j++) {
+        const length = 15 + Math.sin(x + j * 19) * 8
+        const u = j * 19
+        polygon(g, [u, -1, u + 3, length], null, '#5da167', 1.25)
+        oval(g, u - 1, length - 4, 3, 7, '#438356', undefined, 1, -.44)
+        oval(g, u + 6, length, 3, 6, '#26754c', undefined, 1, .62)
+      }
+    })
   }
 }

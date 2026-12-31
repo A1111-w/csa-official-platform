@@ -1,4 +1,6 @@
-import { STOPS, randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import { trail as makeTrail } from '../trail'
+import { bank, edge, event, onPath, signal, span, wrap } from './terrain'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
 import {
   across, at, box, cast, clip, cloud, down, fade, glint, glow, gradient, grain, light,
   line, onStage, oval, polygon, shape, tau, type Dice
@@ -124,61 +126,87 @@ function boulder(g: Pen, x: number, y: number, s: number) {
 
 function snowfield(g: Pen) {
   const r = randomSeed(526)
-  for (let i = 0; i < 15; i++) {
-    const x = 14 + i * 151, y = 347 + Math.cos(i * 4) * 5
-    const right = 361 + Math.cos((i + 1) * 4) * 5
-    const cord = 'M' + x + ' ' + (y + 14) + ' q65 35 151 ' + (right - y - 14)
-    line(g, cord, '#4d3f40', 3)
-    line(g, cord, '#ffc380', 1)
-    box(g, x - 5, y, 11, 63, across(g, x - 5, x + 6, '#d79b5e', '#7f4b2c', '#433642'), 2)
+  // The uphill traverse crosses exposed blue ice. The windows left below the
+  // overhanging rim show the strata instead of repeating a flat snow texture.
+  bank(g, route, 12, down(g, 358, 562, '#9fd3e3', '#355e8f', '#132745'))
+  for (let x = -42; x < 2130;) {
+    const w = r(22, 97), u = x + w, y = route.y(x) + 28, v = route.y(u) + 26
+    const fall = r(49, 238), drift = fall * r(.12, .56)
+    polygon(g, [x - 7, y - 7, u, v - 12, u - drift, v + fall * .76, x - drift, y + fall],
+      gradient(g, x, y, x - drift, y + fall, '#deedf0', '#7bb5d4', '#306096', '#244172'))
+    polygon(g, [x, y, x + w * .33, y + (v - y) * .33, x - drift * .7 + w * .26, y + fall * .5, x - drift, y + fall], '#e4f7edab')
+    polygon(g, [u - w * .25, v, u, v - 4, u - drift, v + fall * .71, x - drift + w * .62, y + fall * .51], '#1539667b')
+    for (let n = 0; n < 14; n++) {
+      const k = r(), a = r(0, w), b = x + a - drift * k, c = y + k * fall + (v - y) * a / w
+      polygon(g, [b, c, b + r(2, 13), c - 3, b - r(2, 22), c + r(5, 44)], n % 3 ? '#afe5f054' : '#1831555e')
+    }
+    x += w * .84
+  }
+  for (let x = -40; x < 2160; x += r(8, 19)) {
+    const y = route.y(x) + 26
+    polygon(g, [x - 5, y, x + 8, y + 2, x + 2, y + r(12, 51)],
+      down(g, y, y + 52, '#f6fff5', '#8ad1e7', '#376c9c'), '#a4d7e4', .86)
+  }
+  for (const [x, h] of [[38, 208], [93, 139], [435, 123], [711, 139], [972, 74], [1297, 65], [1558, 106], [1647, 183], [1997, 130], [2078, 199]]) {
+    spruce(g, r, x, route.y(x) - 25, h)
+  }
+  // Boundary rope on the outer edge follows both ends of each changing grade.
+  const anchors = [22, 119, 365, 466, 634, 759, 975, 1069, 1208, 1315, 1491, 1631, 1716, 1936, 2067, 2150]
+  for (let i = 0; i < anchors.length; i++) {
+    const x = anchors[i], y = route.y(x) - 87
+    const next = anchors[i + 1]
+    if (next && next - x < 220) {
+      const d = 'M' + x + ' ' + (y + 9) + ' Q' + ((x + next) / 2) + ' ' + (route.y((x + next) / 2) - 53) + ' ' + next + ' ' + (route.y(next) - 78)
+      line(g, d, '#263347', 3.1)
+      line(g, d, '#efb567', 1.22)
+    }
+    box(g, x - 5, y, 11, 64, across(g, x - 5, x + 6, '#d79b5e', '#7f4b2c', '#433642'), 2)
     box(g, x - 6, y + 4, 13, 6, '#bd391b')
     box(g, x - 7, y + 12, 15, 6, '#433340', 2)
     oval(g, x, y, 8, 3.5, '#fff7e0')
   }
-  const outline = [0, 560]
-  const crest = (u: number) => 392 + 5 * Math.sin(u / 95) - 4 * Math.cos(u / 57)
-  for (let x = 0; x <= 2100; x += 6) outline.push(x, crest(x) + r(-1, 1))
-  outline.push(2100, 560)
-  polygon(g, outline, down(g, 386, 560, '#fffbe2', '#fff3d3', '#d4e4e7', '#9dc7df', '#42618d'))
-  for (let i = 0; i < 1400; i++) {
-    const x = r(-20, 2090), y = crest(x) + r(2, 165), u = x + r(4, 65)
-    polygon(g, [x, y, u, y + r(-6, 2), x + r(0, 15), y + r(1, 4)], r() < .51 ? '#fffce39a' : '#5585b531')
+  span(g, route, -1, 2101, -44, 32, down(g, 324, 513, '#fff1b8', '#fff9db', '#f7fbef'))
+  edge(g, route, -44, '#fffdfa', 4)
+  edge(g, route, 23, '#d4edf0', 12)
+  for (let x = 0; x <= 2100; x += r(8, 23)) {
+    const y = route.y(x), h = r(6, 22)
+    polygon(g, [x - 3, y + 21, x + 28, y + 19, x + 26, y + 24, x + 16, y + 22 + h, x + 5, y + 26 + h], '#b5d9e8')
+    polygon(g, [x - 2, y + 18, x + 27, y + 19, x + 15, y + 26, x + 7, y + 22 + h * .32], '#f5fff3')
   }
-  for (let x = 10, i = 0; x < 2100; x += r(17, 24), i++) {
-    const y = 456 + 5 * Math.sin(x / 84) + (i % 2) * 6
+  for (let i = 0; i < 1260; i++) {
+    const x = r(-20, 2090), y = r(-42, 22)
+    onPath(g, route, x, y, () => {
+      polygon(g, [0, 0, r(6, 48), r(-2.2, 1.2), r(1, 22), r(1, 4)], i % 4 ? '#6199be32' : '#ffc57236')
+    })
+  }
+  for (const [x, s] of [[13, 1.8], [80, .76], [423, .74], [506, .43], [608, .91], [718, .43],
+  [1006, .8], [1105, .35], [1246, .61], [1550, .85], [1631, .64], [1995, 1.3], [2096, 2.2]]) {
+    boulder(g, x, route.y(x) - 33, s)
+    boulder(g, x + 25, route.y(x + 25) - 32, s * .42)
+  }
+  for (let x = -35; x < 2160; x += r(26, 105)) {
+    const y = Math.max(route.y(x) + 60, 535) + r(1, 54)
     at(g, x, y, () => {
-      oval(g, 0, 0, 8, 2.2, '#f8ffff')
-      oval(g, 0, -1, 7.5, 2.1, '#819db9a3')
-      box(g, -3, -4, 2, 5, '#f7fbef')
-    }, .89, r(-.24, .24))
-  }
-  for (const [x, s] of [[15, 1.9], [73, .76], [450, .54], [524, 1], [559, .6], [600, .38],
-  [951, .56], [1002, .79], [1538, .58], [1581, 1.32], [1650, .37], [2047, 1.2], [2100, 2]]) {
-    boulder(g, x, crest(x) + 11, s)
-  }
-  for (let i = 0; i < 36; i++) {
-    const x = (i * 283) % 2180 + 36 * Math.sin(i) - 55, y = 492 + i * 2.2
-    const s = r(.23, (y - 445) / 54)
-    polygon(g, [x - 14 * s, y, x + 24 * s, y - s * 5, x + s * 82, y + 5 * s, x - 9 * s, y + 4 * s], '#5177a482')
-    at(g, x, y, () => {
-      g.scale(r(.86, 1.85) * (r() > .5 ? 1 : -1), r(.45, 1.25))
-      boulder(g, 0, 0, s)
-      boulder(g, 34 * s, 0, s * .31)
-    }, 1, r(-.11, .12))
-  }
-  for (let x = 0; x < 2130; x += r(40, 120)) {
-    const y = r(509, 568)
-    for (let i = 0; i < 18; i++) {
-      const u = x + r(-16, 16), v = r(14, 36), w = r(-v * .8, v * .8)
-      polygon(g, [u, y, u + w, y - v, u + 3, y], i % 3 ? '#44546a' : '#be7742')
-      if (i % 5 === 0) oval(g, u + w, y - v, 2, 6, '#e0a95f', undefined, 0, w / v)
-    }
-    polygon(g, [x - 25, y, x, y - 4, x + 32, y + 3, x + 5, y + 5], '#bad5df')
+      g.scale(r(.9, 1.73), r(.5, 1.08))
+      boulder(g, 0, 0, r(.71, 2.34))
+      boulder(g, 36, 7, r(.21, .84))
+    })
   }
 }
 
+const route = makeTrail([266, 883, 1387, 1808], [
+  [0, 485], [380, 485], [756, 368], [977, 368], [1105, 407],
+  [1256, 439], [1492, 439], [1690, 362], [1930, 362], [2100, 378],
+], 'snow')
+
 export const summit: World = {
-  title: '晴雪营地', accent: '#ffd585', labels: [230, 220, 194, 176],
+  trail: route,
+  sights: [
+    { x: 570, y: 181, rx: 94, ry: 72, name: '启动缆车', result: '红色吊厢沿索道滑向雪峰' },
+    { x: 1134, y: 278, rx: 87, ry: 63, name: '打开起滑门', result: '滑雪者冲出拱门，跃过雪坡' },
+  ],
+  duet: '飞越雪谷',
+  title: '晴雪营地', accent: '#ffd585', labels: [249, 143, 191, 98],
   sky(g) {
     const r = randomSeed(293)
     sunrise(g, peaks, 645, 73)
@@ -189,13 +217,18 @@ export const summit: World = {
     grain(g, .043)
   },
   scenery: valley,
+  air: snowSports,
   deck(g) {
+    liftPylon(g)
     snowfield(g)
     const items = [tent, rig, mapBoard, pack]
-    STOPS.forEach((x, i) => at(g, x, 430, () => items[i](g)))
+    route.stops.forEach((x, i) => at(g, x, route.y(x) - 12, () => items[i](g)))
     grain(g, .029)
   },
-  animate: campGear,
+  animate(g, f) {
+    cableway(g, f)
+    campGear(g, f)
+  },
   foreground: spindrift,
 }
 
@@ -437,10 +470,10 @@ function compass(g: Pen, turn: number, power: number) {
 }
 
 function campGear(g: Pen, f: WorldFrame) {
-  STOPS.forEach((x, i) => {
+  route.stops.forEach((x, i) => {
     if (!onStage(f, x)) return
-    const { t, power, burst, age, hover, visited } = light(f, i)
-    at(g, x, 430, () => {
+    const { t, power, burst, age, hover, visited } = light(f, i, route)
+    at(g, x, route.y(x) - 12, () => {
       glow(g, 0, 4, 107, 17, '#ffbb51', power * .6)
       if (i === 0) {
         const warmth = 66 + 23 * power + 2 * Math.sin(t * 3.4)
@@ -492,6 +525,7 @@ function campGear(g: Pen, f: WorldFrame) {
 }
 
 function spindrift(g: Pen, f: WorldFrame) {
+  foregroundIce(g, f)
   if (f.reduced) return
   const t = f.t
   for (let i = 0; i < 115; i++) {
@@ -502,7 +536,304 @@ function spindrift(g: Pen, f: WorldFrame) {
     oval(g, x, y, length, .59 + i % 3 * .16, i % 2 ? '#ffffffdd' : '#fff7e780', undefined, 0, .17)
   }
   for (let i = 0; i < 12; i++) {
-    const x = i * 187 + 21, y = 468 + 19 * Math.cos(i * 3.52)
+    const x = i * 187 + 21, y = route.y(x) + 18 + 14 * Math.cos(i * 3.52)
     if (onStage(f, x, 12)) glint(g, x, y, 2.1 + 2 * Math.sin(t * 2.8 + i), '#fffefb')
+  }
+}
+
+const wireY = (x: number) => 90 + (570 - x) * .165 + 9 * Math.sin((x - 570) / 244)
+
+function tramCab(g: Pen, powered: boolean, sway: number) {
+  line(g, 'M-19-1 H19 M-15 5 H15', steel, 4)
+  for (const u of [-12, 12]) {
+    oval(g, u, -4, 5, 5, '#657783', steel, 1.8)
+    oval(g, u, -5, 2, 2, sunlit)
+  }
+  at(g, 0, 5, () => {
+    line(g, 'M0 0 V8 Q2 19-14 22 L-24 31 V46', steel, 8)
+    line(g, 'M-2 0 V8 Q0 17-16 20 L-26 30 V44', '#afc6c6', 2)
+    line(g, 'M-39 35 L-27 28 H14 L34 36', steel, 4)
+    const cab = 'M-52 32 Q-63 33-65 46 L-69 87 Q-71 111-56 128 Q-45 137 6 137 L43 133 Q64 128 66 102 L61 51 Q60 36 48 32Z'
+    shape(g, cab, down(g, 31, 137, '#fee4b3', '#f64f1c', '#ff5b23', '#ca1f23', '#74132a'), steel, 3)
+    clip(g, cab, () => {
+      shape(g, 'M22 32 L31 99 Q31 122 19 137 L78 135 77 31Z', '#7d101ea6')
+      box(g, -72, 43, 150, 58, '#16283d')
+      for (const [x, w] of [[-62, 28], [-29, 20], [-5, 22], [25, 19], [48, 12]]) {
+        const d = 'M' + x + ' 51 h' + w + ' l1 39 q0 4-4 4h-' + (w - 6) + ' q-4 0-4-4Z'
+        shape(g, d, gradient(g, x, 55, x + 16, 94, '#102946', '#2d5d77', '#6db5d3', '#183b60'), '#a4c7ca', 1)
+        clip(g, d, () => {
+          polygon(g, [x - 6, 82, x + w - 6, 49, x + w + 2, 49, x - 4, 98], '#dcfaf873')
+          polygon(g, [x + 4, 90, x + w, 57, x + w, 63, x + 9, 90], '#eefbf961')
+        })
+      }
+      box(g, -69, 105, 144, 4, '#ffb52f')
+      box(g, -69, 110, 144, 2, '#fff8d2')
+      line(g, 'M-34 43 V127 H19 V43 M-7 45 V128', '#572336', 1.6)
+      box(g, -31, 96, 22, 3, '#dbd6ba', 1)
+      box(g, -5, 96, 22, 3, '#dbd6ba', 1)
+      // A woolly passenger in the front pane, behind the window ledge.
+      at(g, -47, 80, () => {
+        const fur = '#995235'
+        for (const u of [-8, 8]) oval(g, u, -9, 4.6, 4.6, fur, steel)
+        oval(g, 0, 0, 11.5, 12, fur, steel, 1.6)
+        oval(g, 0, 4, 7, 5, '#ffd8a5')
+        oval(g, 0, 2, 3.1, 2.5, steel)
+        for (const u of [-5, 5]) oval(g, u, -2, 1.4, 1.8, steel)
+        box(g, -12, -10, 23, 4, '#ffbd36', 2)
+        box(g, -10, 10, 20, 4, '#e9311f', 2)
+      })
+      shape(g, 'M-61 122 L-52 113 -45 120 -42 115 -35 122Z', ivorySnow)
+      box(g, -68, 129, 133, 9, steel)
+    })
+    shape(g, 'M-66 42 L-62 35 Q-52 28-31 30 Q-15 24 3 29 Q48 24 59 41 L38 39 28 42 8 39 -20 42 -34 39Z', ivorySnow, '#4b6076')
+    for (const u of [-58, 53]) {
+      oval(g, u, 114, 4.1, 4.1, powered ? '#ffef83' : '#c3d5dc', steel, 1.4)
+      if (powered) glow(g, u, 114, 19, 14, '#ffad14', .77)
+    }
+    for (const u of [37, 45]) {
+      at(g, u, 119, () => {
+        shape(g, 'M0 18 L-2-48 Q-4-58 1-61 L4-57 3 18Z', '#1d535f', steel, 1.5)
+        box(g, 0, -54, 3, 14, '#e7b929')
+        box(g, -3, -23, 8, 8, steel)
+      }, 1, .2)
+    }
+    line(g, 'M33 120 H51 V126 H33Z', '#bac6bf', 2.6)
+    box(g, -47, 134, 63, 6, '#36485e', 2)
+  }, 1, sway)
+}
+const ivorySnow = '#fff8dd'
+
+function liftPylon(g: Pen) {
+  const base = route.y(570) - 30
+  at(g, 570, wireY(570), () => {
+    const h = base - wireY(570)
+    for (const sign of [-1, 1]) {
+      at(g, 0, 0, () => {
+        g.scale(sign, 1)
+        polygon(g, [32, 4, 41, 4, 61, h, 46, h], across(g, 32, 55, '#294056', '#9fb1b4', '#273b57'), steel, 2)
+        for (let j = 1; j < 8; j++) {
+          const v = j * (h - 4) / 8, u = 31 + 17 * j / 8
+          polygon(g, [-u, v, u, v, u + 3, v + 4, -u, v + 4], '#43566b')
+          polygon(g, [u, v, -u, v + (h - 4) / 8], null, steel, 4.1)
+          polygon(g, [u, v - 2, -u, v + (h - 4) / 8 - 2], null, '#9ebfc6', 1.2)
+        }
+        box(g, 42, h - 37, 22, 36, across(g, 42, 64, '#73889e', '#30435a'), 5)
+        box(g, 37, h - 17, 33, 39, '#213447', 3)
+        oval(g, 51, h - 16, 17, 4, ivorySnow)
+      })
+    }
+    box(g, -90, -13, 181, 12, down(g, -15, 1, '#ffc052', '#be5120', '#762e26'), 2)
+    box(g, -92, -15, 185, 4, ivorySnow, 2)
+    box(g, -73, -6, 147, 21, '#283951', 3)
+    for (let j = -4; j <= 4; j++) {
+      oval(g, j * 16, 5, 8, 8, '#172333', '#869bac', 1.7)
+      oval(g, j * 16, 5, 2.8, 2.8, '#ffc569')
+    }
+    box(g, -86, 141, 178, 15, down(g, 141, 156, '#a1824f', '#ec8d27', '#433443'), 2)
+    for (let j = -79; j < 81; j += 17)polygon(g, [j, 143, j + 7, 143, j + 1, 153, j - 7, 153], '#222335')
+    box(g, -74, 155, 147, 6, '#18314d')
+    for (const x of [-83, 84]) {
+      box(g, x - 4, 104, 8, 39, '#26384f')
+      box(g, x - 8, 105, 16, 16, '#132136', 3)
+    }
+  })
+  for (const dy of [-5, 2]) {
+    const cable = []
+    for (let x = -10; x < 1250; x += 10)cable.push(x, wireY(x) + dy)
+    polygon(g, cable, null, dy > 0 ? '#1f2c3e' : '#3e5461', dy > 0 ? 3.4 : 2)
+  }
+}
+
+function cableway(g: Pen, f: WorldFrame) {
+  const { time } = event(f)
+  const { active, age, hits, emphasis, burst } = signal(f.sights[0], f.reduced)
+  const motionTime = Number.isFinite(age) ? age : time
+  const distance = active ? (f.reduced ? 48 + hits % 2 * 13 : motionTime * (121 + hits % 3 * 9) - 8 * Math.sin(motionTime * 2.3)) : 0
+  const x = 570 + wrap(distance + 252, 504) - 252
+  // Moving cars share the same curved cable as the fixed stop. A second
+  // cabin always approaches behind a departing one, without jumping on screen.
+  for (const u of [x - 504, x, x + 504]) {
+    if (!onStage(f, u, 120) || u > 1190 || u < -100) continue
+    const size = .99 - Math.min(.7, Math.abs(u - 570) / 880)
+    at(g, u, wireY(u), () => tramCab(g, active, .038 * Math.sin(time * 1.8) + burst * .072 + emphasis * .038), size)
+  }
+  for (const x of [487, 654]) {
+    const c = active ? '#75ffa5' : emphasis ? '#fff19d' : '#ff6425'
+    oval(g, x, 203, 5, 5, c)
+    glow(g, x, 203, 25, 23, c, .53 + emphasis * .45)
+  }
+  if (onStage(f, 570)) {
+    const tint = active ? '#73ffd1' : '#ffcd60'
+    glow(g, 570, 232, 119, 48, tint, emphasis * .44 + burst * .35)
+    if (active) {
+      box(g, 502, 238, 136, 3, '#8bffd9')
+      for (let i = 0; i < 6; i++) {
+        const u = 514 + wrap(i * 20 + time * 42, 122)
+        polygon(g, [u, 233, u + 6, 235, u, 238], '#e5fff1')
+      }
+    }
+  }
+}
+
+function skiStart(g: Pen, f: WorldFrame) {
+  const { active, age, hits, burst, emphasis } = signal(f.sights[1], f.reduced)
+  const { time } = event(f)
+  const liftoff = Number.isFinite(age) ? age : time
+  at(g, 1134, 325, () => {
+    shape(g, 'M-132 33 Q-92 5-61-6 H60 C100-6 146 73 215 43 Q252 98 341 124 L329 175 H-132Z',
+      down(g, -4, 119, '#fff6df', '#9fcee5', '#4883b9'))
+    shape(g, 'M-108 28 Q-58-14 41 0 L92 10 Q151 61 210 33 L217 48 Q163 95 81 44 H-110Z',
+      down(g, 4, 55, '#f9ffff', '#fff2cc', '#c7dcee'))
+    line(g, 'M48 3 Q120 35 146 46 Q169 56 202 40 M110 29 Q166 60 202 33', '#87adca', 1.6)
+    for (let j = 0; j < 8; j++) {
+      const u = 77 + j * 19, v = 26 + 28 * Math.sin(j * .318)
+      polygon(g, [u, v, u + 6, v, u + 3, v + 36, u + 1, v + 36], '#bc3321')
+      if (j !== 7) polygon(g, [u + 4, v + 4, u + 18, v + 7, u + 4, v + 12], j % 2 ? '#298abb' : '#ea3a23')
+    }
+    for (const side of [-1, 1]) {
+      const x = side * 53
+      box(g, x - 8, -81, 16, 87, across(g, x - 8, x + 8, '#fff2be', '#ec422a', '#a30f1c'), 3)
+      for (let j = 0; j < 4; j++) box(g, x - 8, -65 + j * 16, 16, 6, '#fff3d4')
+      box(g, x - 12, -11, 24, 17, down(g, -11, 6, '#708ca2', steel), 2)
+      box(g, x - 3, -132, 6, 54, steel)
+      polygon(g, [x + 2, -132, x + 47, -114, x + 31, -115, x + 36, -111, x + 2, -113], side === 1 ? '#ef521a' : '#097a9e')
+    }
+    shape(g, 'M-76-65 L-64-96 Q0-110 64-96 L76-65 L0-72Z', down(g, -101, -62, '#135379', '#1a375c', '#18243e'), '#fcdeb3', 2.2)
+    shape(g, 'M-73-68 L-62-97 Q0-110 62-97 L72-67 Q59-91 40-90 Q0-94-40-90 Q-56-88-73-68Z', ivorySnow)
+    shape(g, 'M-31-78 L-13-95 -5-86 4-100 19-83 27-89 36-78Z', active ? '#74f8bd' : '#ffb246')
+    for (let j = 0; j < 5; j++) {
+      const x = (j - 2) * 20, c = active ? '#6eff98' : emphasis ? '#ffe066' : '#fa5732'
+      oval(g, x, -65, 7, 7, steel)
+      oval(g, x, -65, 4.8, 4.8, c)
+      glow(g, x, -65, 17, 17, c, .41 + emphasis * .48 + burst * .34)
+    }
+    for (const sign of [-1, 1]) {
+      at(g, 44 * sign, -31, () => {
+        g.scale(-sign, 1)
+        const progress = active ? Math.min(1, easeInOut(age, .41)) : 0
+        g.rotate(-(progress * 1.16 + emphasis * .12))
+        box(g, 0, -6, 45, 11, '#ef521b', 2)
+        box(g, 0, 2, 45, 2, '#932329')
+        for (let j = 5; j <= 38; j += 12)polygon(g, [j, -6, j + 7, -6, j + 3, 3, j - 4, 3], ivorySnow)
+        oval(g, 0, 0, 8, 8, '#344562', '#fda74c', 2)
+      })
+    }
+    const q = active ? (f.reduced ? .144 : wrap(liftoff * .31, 1)) : 0
+    if (active || emphasis > 0) {
+      const x = 9 + q * 342
+      const fly = Math.max(0, (q - .43) / .57)
+      const y = q < .43 ? -4 + 39 * easeInOut(q, .39) : 35 + fly * 61 - 165 * 4 * fly * (1 - fly)
+      at(g, x, y - 3, () => skier(g, time * 4 + q * 2, hits % 2 === 1, fly > 0 ? .54 * Math.sin(fly * 6) : .23), .92, fly > 0 ? (fly * 2 - 1) * .55 : Math.cos(q * 6) * .38)
+      if (q < .47) {
+        for (let i = 0; i < 11; i++) oval(g, x - i * 5, y - 5 - Math.sin(i * 4 + time * 7) * i, 3, 1.5, '#f7ffffcd')
+      }
+    }
+  })
+}
+
+function easeInOut(age: number, duration: number) {
+  const u = Math.max(0, Math.min(age / duration, 1))
+  return u * u * (3 - 2 * u)
+}
+
+function skier(g: Pen, t: number, blue: boolean, pose: number) {
+  const coat = blue ? '#127f9a' : '#fc4f24'
+  const lift = Math.sin(t) * 1.6
+  for (const side of [-1, 1]) {
+    at(g, 4 * side, side * 2, () => {
+      line(g, 'M-25 0 H19 Q27 0 29-5', steel, 3.5)
+      line(g, 'M-23-1 H19 Q26-1 28-5', '#f0822d', 1.6)
+      polygon(g, [0, -4, 6 + side * 2 + pose * 7, -16, -5, -27 + lift], null, steel, 7)
+      box(g, -5, -7, 13, 5, coat, 1)
+    }, 1, pose * side * .33)
+  }
+  at(g, -3, -26 + lift, () => {
+    line(g, 'M-1 0 L7-17', steel, 16)
+    line(g, 'M-1 0 L7-17', coat, 12)
+    line(g, 'M-4-5 L6-2', '#ffe778', 2.5)
+    line(g, 'M4-16 L-6-21 -21-20', '#db2626', 4)
+    oval(g, 10, -23, 8, 8, '#ebb282', steel, 1.7)
+    shape(g, 'M0-22 Q0-34 9-33 Q19-33 20-24 L14-25 7-22Z', coat, steel, 1.5)
+    oval(g, 15, -23, 5, 3.2, '#7defe6', steel, 1.5)
+    line(g, 'M3-13 L-9-8 -20-13', steel, 5)
+    line(g, 'M4-15 L17-6 23-12', steel, 6)
+    line(g, 'M4-15 L17-6 22-12', '#ffb328', 3.2)
+    line(g, 'M22-13 L-7 19 M-20-12 L-43 16', steel, 1.6)
+  }, 1, pose)
+}
+
+function aerobatics(g: Pen, f: WorldFrame) {
+  const { both, time, age } = event(f)
+  if (!both) return
+  const phase = Number.isFinite(age) ? age : time
+  const last = f.sights[0].age < f.sights[1].age ? 570 : 1134
+  const center = f.reduced ? 765 : wrap(last - 511 + phase * 332 + 300, 2910) - 300
+  const height = (u: number) => 82 + 29 * Math.sin(u * .008 + phase * .35)
+  const y = height(center)
+  if (onStage(f, center, 742)) {
+    for (let j = 0; j < 3; j++) {
+      const points: number[] = []
+      for (let k = 0; k <= 34; k++) {
+        const u = center - 28 - k * 18
+        points.push(u, height(u) + j * 7 - 7)
+      }
+      const c = ['#e53e2b', '#fff8d7', '#369fa3'][j]
+      polygon(g, points, null, across(g, center - 646, center - 39, c + '00', c + 'bf', c), 7.5)
+    }
+    at(g, center, y, () => {
+      shape(g, 'M-53 1 L-67-31 -52-31 -34-9 Q-7-15 21-9 L39-12 Q61-10 64 2 Q58 14 26 14 L-32 9Z',
+        down(g, -13, 15, '#ffe6bb', '#ff7121', '#cc241a', '#842539'), steel, 2.2)
+      shape(g, 'M-38-2 H61 L61 3 -39 2Z M-64-26 H-51 L-47-22 -62-22Z', ivorySnow)
+      shape(g, 'M-13-8 Q-11-26 11-26 Q25-24 32-10Z',
+        down(g, -25, -8, '#b0e8e7', '#315a74', '#263952'), steel, 2)
+      line(g, 'M9-25 L13-9 M-3-20 L2-22', ivorySnow, 1.9)
+      shape(g, 'M-10-8 L-46-50 -31-54 16-10Z', '#cc311e', steel, 1.8)
+      shape(g, 'M-12 2 L-46 45 -20 46 27 2Z', down(g, 2, 46, '#f55211', '#ffb12b', '#ec3818'), steel, 2)
+      shape(g, 'M-33 31 L-7 31 -13 37 -38 37Z', ivorySnow)
+      line(g, 'M-54-1 L-77 7 -39 7', steel, 3)
+      oval(g, 64, 0, 8, 8, '#2c384b')
+      oval(g, 70, 0, 3.8, 29, '#fff9dde0', '#46657c', 1)
+      oval(g, 70, 0, 3.9, 3.9, '#e34718', steel)
+    }, 1, Math.atan(.232 * Math.cos(center * .008 + phase * .35)))
+  }
+  for (let j = 0; j < 3; j++) {
+    const x = wrap(392 + j * 681 + time * 55, 2350) - 112
+    const y = 135 + j * 24 + 17 * Math.sin(x * .01)
+    if (!onStage(f, x, 94)) continue
+    at(g, x, y, () => {
+      const c = j === 0 ? '#f79027' : j === 1 ? '#ed462f' : '#22958c'
+      for (let k = -2; k <= 2; k++)polygon(g, [k * 19, -25 + 4 * k * k, 0, 25], null, '#304560', .91)
+      shape(g, 'M-56-2 Q-44-46 0-43 Q46-44 60-1 Q22-25-56-2Z', c, steel, 1.6)
+      shape(g, 'M-42-11 Q-24-51 25-33 Q-3-32-11-17Z', ivorySnow)
+      line(g, 'M-2 25 L7 37 14 36', steel, 4.2)
+      oval(g, 0, 23, 6, 6, c, steel)
+    }, .58 + j * .12, .13 * Math.cos(time + x))
+  }
+}
+
+function snowSports(g: Pen, f: WorldFrame) {
+  if (onStage(f, 1180, 448)) skiStart(g, f)
+  aerobatics(g, f)
+}
+
+function foregroundIce(g: Pen, f: WorldFrame) {
+  for (const x of [16, 394, 664, 1010, 1524, 1938, 2080]) {
+    if (!onStage(f, x, 90)) continue
+    const y = route.y(x)
+    at(g, x, y + 51, () => {
+      shape(g, 'M-48 3 L-7-13 29-8 58 1 40 27 8 21 -16 40 -33 23Z', down(g, 1, 35, '#b5e5ee', '#4487ac', '#264260'))
+      shape(g, 'M-51 2 L-17-13 8-14 31-6 60 3 42 10 9 1 -16 8Z', '#fff9df')
+      for (let n = 0; n < 4; n++) {
+        const h = 29 + 42 * Math.abs(Math.sin(x + n * 5.3))
+        at(g, n * 12, 0, () => {
+          polygon(g, [-10, 9, -12, -h * .69, 0, -h, 9, -h * .73, 13, 6],
+            down(g, -h, 10, '#fffbea', '#9fddec', '#467899'), '#c1f6fa')
+          polygon(g, [0, -h, 8, -h * .72, 9, 4, 1, 0], '#3584aa92')
+          line(g, 'M-5-10 L-9-29', '#f1fffc', 1.2)
+        }, .96, .23 * (n - 1.6))
+      }
+      boulder(g, -9, 4, .8)
+      boulder(g, 40, 8, .56)
+    })
   }
 }

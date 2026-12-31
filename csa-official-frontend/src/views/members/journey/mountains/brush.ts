@@ -1,4 +1,5 @@
-import { STOPS, WIDTH, HEIGHT, randomSeed, type Pen, type WorldFrame } from '../world'
+import { WIDTH, HEIGHT, randomSeed, type Pen, type WorldFrame } from '../world'
+import type { Trail } from '../trail'
 
 export type Ink = string | CanvasGradient
 export type Dice = ReturnType<typeof randomSeed>
@@ -158,10 +159,10 @@ export function cast(g: Pen, x: number, y: number, r: number, hue = '#090f22') {
 }
 
 // Animation always follows scene time, including when the viewer freezes the scene.
-export function light(f: WorldFrame, index: number) {
-  const x = STOPS[index]
+export function light(f: WorldFrame, index: number, route: Trail) {
+  const x = route.stops[index]
   const t = f.reduced ? 0 : f.t
-  const hover = f.pointer ? Math.max(0, 1 - Math.hypot((f.pointer.x - x) / 150, (f.pointer.y - 354) / 213)) : 0
+  const hover = f.pointer ? Math.max(0, 1 - Math.hypot((f.pointer.x - x) / 150, (f.pointer.y - route.y(x) + 88) / 213)) : 0
   const visited = !!(f.visited & (1 << index))
   const near = Math.max(0, 1 - Math.abs(f.x - x) / 168)
   const focus = Math.max(hover, near, f.focus === index ? .76 : 0)

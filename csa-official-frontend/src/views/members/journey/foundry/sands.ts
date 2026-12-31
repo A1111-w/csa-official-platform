@@ -1,4 +1,6 @@
-import { STOPS, randomSeed, type Pen, type World } from '../world'
+import { randomSeed, type Pen, type World, type WorldFrame } from '../world'
+import { trail } from '../trail'
+import { awakenOasis, causeway, dateLeaves, lostCapital, oasisBases } from './oasis'
 import {
   box,
   cos,
@@ -26,6 +28,25 @@ import {
   visible,
 } from './studio'
 
+const route = trail(
+  [285, 888, 1326, 1760],
+  [
+    [0, 393],
+    [379, 393],
+    [619, 478],
+    [1021, 478],
+    [1198, 426],
+    [1450, 426],
+    [1624, 401],
+    [1880, 401],
+    [2100, 461],
+  ],
+  'sand',
+)
+const sights = [
+  { x: 574, y: 254, rx: 75, ry: 76, name: '展开金甲', result: '甲虫张开金翼，古印转动' },
+  { x: 1548, y: 217, rx: 61, ry: 70, name: '唤醒水钟', result: '水晶升起，泉水流回绿洲' },
+] as const
 const brass = ['#592019', '#be6124', '#ffc15b', '#fff1a8', '#b8541c', '#783016', '#401321', '#d68131']
 const stone = ['#ffb453', '#d85c30', '#a23a2f', '#6d2830', '#472034']
 const ochre = '#ffb947'
@@ -174,53 +195,24 @@ function crest(g: Pen, x: number, y: number, r: number) {
 
 function ramparts(g: Pen) {
   const rand = randomSeed(421)
-  const face = v(g, 398, 109, '#d97439', '#c96738', '#a7452c', '#661c28', '#2b0e23')
-  rect(g, 0, 397, 2100, 163, face)
-  rect(g, 0, 397, 2100, 74, h(g, 0, 2100, '#400d2285', '#ffd2677d', '#fabe544f', '#66172378', '#5511284c'))
-  for (let x = -50; x < 2300; x += 119) {
-    const end = x + 0.091 * (x - 1050)
-    line(g, x, 397, end, 470, '#873228', 2)
-    line(g, x + 2, 397, end + 2, 470, '#ffc15f', 1.4)
-    if (rand() > 0.24) poly(g, [x + 17, 398, x + 31, 411, x + 29, 415, x + 41, 419, x + 51, 432], null, '#842230a3', 1)
-  }
-  for (const y of [397, 430, 466]) {
-    line(g, 0, y, 2100, y, '#86231f', 2)
-    line(g, 0, y + 2, 2100, y + 2, '#ffe493', 1.4)
-  }
-  for (let i = 0; i < 2080; i++) {
-    const x = rand(0, 2100),
-      y = rand(401, 477)
-    line(g, x, y, x + rand(0.45, 11), y, rand() > 0.56 ? '#78212358' : '#fff09786', rand(0.4, 1.3))
-  }
-  for (let i = 0; i < 18; i++) {
-    const x = i * 124
-    box(g, x, 477, 122, 81, 2, v(g, 477, 81, ...stone), '#511327', 2)
-    box(g, x + 7, 486, 108, 52, 1, '#68222a', '#ffae40', 1.4)
-    for (let j = 0; j < 2; j++) {
-      local(g, x + 61, 510)
-      if (j) g.scale(-1, 1)
-      poly(g, [-16, 9, -42, 9, -42, -13, -24, -13, -24, 0, -34, 0], null, '#de6635', 4)
-      g.restore()
-    }
-    crest(g, x + 61, 510, 18)
-  }
-  for (const y of [468, 539]) rect(g, 0, y, 2100, 11, v(g, y, 11, ...stone))
+  causeway(g, route)
   for (const [x, y, size] of [
     [33, 233, 1.4],
-    [551, 299, 0.93],
-    [1054, 176, 1.24],
-    [1530, 292, 0.78],
+    [433, 314, 0.73],
+    [1087, 279, 0.86],
+    [1953, 356, 0.62],
     [2053, 252, 1.37],
   ]) {
     local(g, x, y, 0, size)
-    const n = Math.floor((422 - y) / size / 33)
+    const floor = route.y(x) - 19
+    const n = Math.floor((floor - y) / size / 33)
     for (let j = 0; j < n; j++) {
       const dx = rand(-4, 4)
       box(g, dx - 33, 33 * j, 66, 33, 1, h(g, dx - 33, 66, ...stone), '#6b2730', 1.3)
       line(g, dx - 22, 33 * j + 1, dx - 22, 33 * j + 32, '#ffe18175', 3)
       poly(g, [8, 33 * j, 0, 33 * j + 12, 10, 33 * j + 20, -3, 33 * j + 34], null, '#5d20339c')
     }
-    box(g, -35, n * 33, 70, (422 - y) / size - n * 33, 2, h(g, -35, 70, ...stone), '#742331')
+    box(g, -35, n * 33, 70, (floor - y) / size - n * 33, 2, h(g, -35, 70, ...stone), '#742331')
     for (const [y, w] of [
       [-6, 45],
       [5, 42],
@@ -240,8 +232,8 @@ function ramparts(g: Pen) {
     }
     g.restore()
   }
-  for (const x of [0, 474, 1026, 1534, 2003]) {
-    local(g, x, 419)
+  for (const x of [0, 409, 1054, 1438, 2003]) {
+    local(g, x, route.y(x) - 28)
     for (let j = 0; j < 16; j++) {
       const z = rand(-70, 86),
         y = rand(-16, 5),
@@ -444,21 +436,26 @@ function needle(g: Pen, angle: number, length: number) {
 export const sands: World = {
   title: '沙海时光遗迹',
   accent: '#ffce79',
-  labels: [138, 164, 133, 124],
+  trail: route,
+  labels: [83, 192, 112, 82],
+  sights,
+  duet: '浮空古城',
   sky: sun,
   scenery: ruins,
   deck(g) {
     ramparts(g)
+    oasisBases(g, route, sights)
     const stops = [glass, dial, clockwork, gate]
-    STOPS.forEach((x, i) => {
-      groundShadow(g, x, 428, 78 + i * 10)
-      local(g, x, 311)
+    route.stops.forEach((x, i) => {
+      groundShadow(g, x, route.y(x) - 14, 78 + i * 10)
+      local(g, x, route.y(x) - 131)
       stops[i](g)
       g.restore()
     })
     grain(g, 0.099)
   },
   air(g, f) {
+    lostCapital(g, sights, f)
     const t = time(f)
     for (let i = 0; i < 126; i++) {
       const x = (i * 161.3 + 16 * t) % 2100
@@ -475,12 +472,13 @@ export const sands: World = {
     }
   },
   animate(g, f) {
+    awakenOasis(g, route, sights, f)
     const t = time(f)
-    STOPS.forEach((x, i) => {
+    route.stops.forEach((x, i) => {
       if (!visible(f, x, 168)) return
-      const { power, pulse, phase, aim, seen } = signal(f, i)
+      const { power, pulse, phase, aim, seen } = signal(f, i, x)
       const energy = 0.14 + power * 0.61 + pulse * 0.58 + sin(1.7 * t) * 0.07
-      local(g, x, 311)
+      local(g, x, route.y(x) - 131)
       glow(g, 0, 124, 127, 19, ochre, energy * 0.72)
       if (i === 0) {
         fallingSand(g, t, power, pulse, aim)
@@ -528,12 +526,13 @@ export const sands: World = {
       g.restore()
     })
   },
-  foreground(g, f) {
+  foreground(g: Pen, f: WorldFrame) {
+    dateLeaves(g, route, f)
     const t = time(f)
     for (let i = 0; i < 22; i++) {
       const x = (i * 135.788 + t * 25) % 2100
       if (!visible(f, x, 14)) continue
-      const z = 447 + 12 * sin(i + t * 0.64) + 31 * cos(i)
+      const z = route.y(x) + 5 + 12 * sin(i + t * 0.64) + 31 * cos(i)
       spark(g, x, z, 2.4 + 2.2 * sin(t + i), '#fff4cba6')
     }
   },

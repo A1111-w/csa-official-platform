@@ -6,6 +6,19 @@ const slugs = ['wang-yuwei','lin-zhiyuan','chen-yingxue','zhou-baichuan','xu-pei
 const book = (p: Page) => p.locator('.journey')
 const scene = (p: Page) => book(p).locator('.j-area')
 const stop = (p: Page, n: number) => book(p).locator('.j-stop').nth(n)
+// Anchors are not evenly spaced: verify each actual rendered landmark and
+// its approach on the same terrain, in world coordinates even when zoomed.
+const positions = async (p: Page) => {
+  const stops = (await scene(p).getAttribute('data-stops'))!.split(',').map(Number)
+  expect(stops).toHaveLength(4)
+  for (let i = 1; i < stops.length; i++) expect(stops[i] - stops[i-1]).toBeGreaterThan(330)
+  return stops
+}
+const arrived = async (p: Page, at: number) => {
+  const x = (await positions(p))[at] - 115
+  await expect(scene(p)).toHaveAttribute('data-x',String(x))
+  await expect.poll(()=>scene(p).evaluate((el: HTMLElement) => el.dataset.y === el.dataset.floor)).toBe(true)
+}
 const loaded = async (p: Page) => {
   await scene(p).scrollIntoViewIfNeeded()
   await expect(scene(p)).toHaveClass(/drawn/)
@@ -27,7 +40,7 @@ for (const slug of slugs) {
     await loaded(page)
     await expect(book(page)).toHaveAttribute('data-realm', slug)
     await expect(book(page)).toHaveAttribute('data-motion', 'false')
-    await expect(scene(page)).toHaveAttribute('data-x','185')
+    await arrived(page,0)
     await expect(page.getByRole('link',{name:/下一位 ·/})).toHaveCount(1)
     await expect(page.getByRole('link',{name:/下一份简历 ·/})).toHaveCount(1)
     const who = (await page.locator('h1').first().innerText()).trim()
@@ -41,7 +54,7 @@ for (const slug of slugs) {
     for (const n of [1, 2, 3]) {
       await page.keyboard.press(String(n + 1))
       await expect(book(page)).toHaveAttribute('data-selected', String(n))
-      await expect(scene(page)).toHaveAttribute('data-x',String(185 + n * 500))
+      await arrived(page,n)
       await expect(stop(page, n)).toHaveAttribute('aria-pressed','true')
       if (n === 1) await expect(book(page).locator('.j-tags')).not.toBeEmpty()
       if (n === 2) await expect(book(page).locator('.j-out')).toHaveAttribute('href',/^\//)
@@ -89,26 +102,29 @@ test('walking, jumping, object interaction, pause and resuming work in place', a
   await loaded(page)
   const area = scene(page)
   await area.focus()
+  const anchors = await positions(page)
   await page.keyboard.down('ArrowRight')
-  await expect.poll(async () => Number(await area.getAttribute('data-x'))).toBeGreaterThan(652)
+  await expect.poll(async () => Number(await area.getAttribute('data-x'))).toBeGreaterThan(anchors[1]-160)
   await page.keyboard.up('ArrowRight')
   await page.keyboard.press('e')
   await expect(book(page)).toHaveAttribute('data-selected','1')
+  await arrived(page,1)
+  const floor = Number(await area.getAttribute('data-floor'))
   await page.keyboard.press('Space')
-  await expect.poll(async () => Number(await area.getAttribute('data-y'))).toBeLessThan(430)
-  await expect(area).toHaveAttribute('data-y','442')
+  await expect.poll(async () => Number(await area.getAttribute('data-y'))).toBeLessThan(floor-12)
+  await expect(area).toHaveAttribute('data-y',String(floor))
   await book(page).getByRole('button',{name:'暂停场景动画'}).click()
   await expect(book(page)).toHaveAttribute('data-motion','false')
   await stop(page,3).click()
-  await expect(area).toHaveAttribute('data-x','1685')
+  await arrived(page,3)
   await book(page).getByRole('button',{name:'全景'}).click()
   const rect = (await area.boundingBox())!
-  await page.mouse.click(rect.x + 300 / 2100 * rect.width,rect.y + 310 / 560 * rect.height)
+  await page.mouse.click(rect.x + anchors[0] / 2100 * rect.width,rect.y + 310 / 560 * rect.height)
   await expect(book(page)).toHaveAttribute('data-selected','0')
   await book(page).getByRole('button',{name:'继续场景动画'}).click()
   await expect(book(page)).toHaveAttribute('data-motion','true')
   await book(page).getByRole('button',{name:'向右走'}).click()
-  await expect.poll(async () => Number(await area.getAttribute('data-x'))).toBeGreaterThan(260)
+  await expect.poll(async () => Number(await area.getAttribute('data-x'))).toBeGreaterThan(anchors[0]-35)
 })
 
 test('malformed scene loads preserve a readable document and chapter controls', async ({ page }) => {
@@ -130,6 +146,7 @@ test.describe('touch and narrow layouts', () => {
     await loaded(page)
     const first = scene(page)
     await first.getByRole('button',{name:'探索简介'}).tap()
+    const anchors = await positions(page)
     const r = (await first.boundingBox())!
     const cdp = await page.context().newCDPSession(page)
     const y = Math.floor(r.y + r.height * .5)
@@ -137,15 +154,15 @@ test.describe('touch and narrow layouts', () => {
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{ x,y }]})
     for (let i=1; i<=8; i++) await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-23*i,y}]})
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
-    await expect.poll(async()=>Number(await first.getAttribute('data-x'))).toBeGreaterThan(370)
+    await expect.poll(async()=>Number(await first.getAttribute('data-x'))).toBeGreaterThan(anchors[0]+75)
     await stop(page, 2).evaluate(button => {
       button.addEventListener('click', () => { button.dataset.taps = String(Number(button.dataset.taps || 0) + 1) })
     })
     await stop(page, 2).tap()
-    await expect(first).toHaveAttribute('data-x','1185')
+    await arrived(page,2)
     await expect(stop(page, 2)).toHaveAttribute('data-taps', '1')
     await book(page).getByRole('button',{name:'向右走'}).tap()
-    await expect.poll(async()=>Number(await first.getAttribute('data-x'))).toBeGreaterThan(1260)
+    await expect.poll(async()=>Number(await first.getAttribute('data-x'))).toBeGreaterThan(anchors[2]-40)
     await book(page).getByRole('button',{name:'全景'}).tap()
     await expect(first).toHaveClass(/panorama/)
     const all = (await first.boundingBox())!
@@ -426,5 +443,5 @@ test('resize uses the next drawing frame and keeps the selected marker above its
     })).toBeTruthy()
   }
   await expect(page.locator('body')).not.toHaveAttribute('data-resize-write','yes')
-  await expect(scene(page)).toHaveAttribute('data-x','1185')
+  await arrived(page,2)
 })

@@ -1,5 +1,11 @@
 # CSA Vue 3 前端
 
+## 012 会回应的地形与取景器
+
+每景独立配置四个章节落点、地面轮廓、两处互动景物和一个组合动画。前端逻辑位于 `src/views/members/journey/`。通过 `trail.ts` 和 `motion.ts` 更新地面与运动，`JourneyScene.vue` 展示可操作的路线图和沉浸模式，`Viewfinder.vue` 生成纯场景 PNG。
+
+本地运行 `npx vitest run src/views/members/journey` 与 `npx playwright test e2e/living-worlds.spec.ts e2e/resume-worlds.spec.ts --project=chromium --workers=1`。新增场景或改动地形时，同步检查章节标牌、脚底、触摸、独立景物与组合画面，并验证关闭取景器和沉浸模式后的焦点与原章节。详见[维护说明](../docs/scene-rendering.md)。
+
 ## 011 成员场景简历
 
 入口为 `/members?view=journey` 和 `/members/:slug?view=journey`。普通个人主页在原封面后也有场景入口。工作台支持本人预览、审核详情及示例阅读。场景目录位于 `src/views/members/journey/`。动效、画笔、内容映射及校验方法见[维护说明](../docs/scene-rendering.md)与[本地联调](../docs/local-dev.md)。

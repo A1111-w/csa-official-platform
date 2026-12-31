@@ -96,5 +96,5 @@ function reset() { query.value = ''; stage.value = 0; order.value = 'desc'; focu
 </template>
 
 <style scoped>
-.portfolio-preview .sample-trip { padding-inline:clamp(.62rem,1.65vw,1.4rem); }
+.portfolio-preview :deep(.sample-trip:not(.j-expanded)) { padding-inline:clamp(.62rem,1.65vw,1.4rem); }
 </style>

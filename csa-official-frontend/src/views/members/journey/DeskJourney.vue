@@ -26,5 +26,5 @@ const model = computed(() => deskBook(props, realm.value))
 .j-choice { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; font-size:.86rem; margin-bottom:.7rem; }
 .j-desk .j-choice select { width:auto; max-width:100%; padding:.5rem .7rem; font-weight:600; min-height:44px; }
 .j-choice small { color:var(--muted); font-size:.8rem; }
-.j-desk .journey { padding-inline:clamp(.5rem,2vw,1.6rem); border-radius:.9rem; }
+.j-desk :deep(.journey:not(.j-expanded)) { padding-inline:clamp(.5rem,2vw,1.6rem); border-radius:.9rem; }
 </style>

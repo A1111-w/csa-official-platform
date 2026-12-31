@@ -1,3 +1,4 @@
+import type { Trail } from './trail'
 import type { EditorialSlug } from '../collection'
 
 export type Pen = CanvasRenderingContext2D
@@ -6,7 +7,24 @@ export const WIDTH = 2100
 export const HEIGHT = 560
 export const GROUND = 442
 export const STOPS = [300, 800, 1300, 1800] as const
+export interface Sight {
+  x:number
+  y:number
+  rx:number
+  ry:number
+  name:string // short imperative, e.g. 敲响晚钟
+  result:string // what to look for after activation
+}
+export interface SightState {
+  hits:number // activated times, initial 0
+  age:number // seconds after most recent activation, initial Infinity
+  near:boolean
+  hover:boolean
+}
 export interface WorldFrame {
+  ground:number
+  sights:[SightState, SightState]
+  duetAge:number // seconds since both sights were triggered, Infinity until then
   t: number // seconds of scene time, not wall time
   camera: number // left edge, in world coordinates
   width: number // visible width, in world coordinates
@@ -21,6 +39,9 @@ export interface WorldFrame {
   reduced: boolean
 }
 export interface World {
+  trail:Trail
+  sights:readonly [Sight, Sight]
+  duet:string // concise name of combined event
   title: string
   accent: string // bright label color on dark
   labels: readonly [number,number,number,number] // centre y of each floating label
