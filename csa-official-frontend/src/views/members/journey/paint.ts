@@ -1,3 +1,4 @@
+import { trace } from './wake'
 import { HEIGHT, WIDTH, type Pen, type Realm, type World } from './world'
 import { traveller } from './traveller'
 import { configure, type Walk } from './motion'
@@ -119,7 +120,7 @@ function wake(g: Pen, f: Walk, color: string) {
     g.ellipse(f.x, f.ground, 12 + q * 41, 4 + q * 5, Math.atan(f.incline), 0, Math.PI * 2)
     g.stroke()
   }
-  if (f.run > .12) {
+  if (!f.riding && f.run > .12) {
     for (let i = 0; i < 7; i++) {
       const q = (i / 7 + f.t * 1.73) % 1
       g.globalAlpha = f.run * (1 - q)
@@ -180,7 +181,8 @@ export function renderer(canvas: HTMLCanvasElement, realm: Realm, world: World) 
       ctx.restore()
     }
     const mid = (WIDTH - f.width) / 2
-    ctx.setTransform(ctx.canvas.width / f.width, 0, 0, ctx.canvas.height / HEIGHT, 0, 0)
+    const sy = ctx.canvas.height / f.height
+    ctx.setTransform(ctx.canvas.width / f.width, 0, 0, sy, 0, -f.cameraY * sy)
     layer(sky, f.camera * .32 + mid * .68)
     layer(scenery, f.camera * .63 + mid * .37)
     dynamic(world.air)
@@ -190,6 +192,7 @@ export function renderer(canvas: HTMLCanvasElement, realm: Realm, world: World) 
     ctx.translate(-f.camera, 0)
     if (mode === 'live') {
       footprints(ctx, f, world.accent)
+      trace(ctx, f, realm)
       signals(ctx, f, world.accent)
     }
     if (mode !== 'scenery') traveller(ctx, f, realm)
@@ -199,7 +202,7 @@ export function renderer(canvas: HTMLCanvasElement, realm: Realm, world: World) 
   }
   return {
     paint(f: Walk) {
-      if (world.trail && f.trail !== world.trail) configure(f,world.trail,world.sights)
+      if (world.trail && f.trail !== world.trail) configure(f,world.trail,world.sights,world.ride)
       composite(g, f, 'live')
     },
     // Reuse the resident layers. The viewfinder owns one separate, fixed-size

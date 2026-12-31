@@ -18,9 +18,9 @@ export const moments = {
   'cheng-siyuan':[4.6,1.35,0,3.6],
 } as const satisfies Record<Realm, readonly [number,number,0|1,number]>
 
-export function pose(realm:Realm, world:World, at:number, x?:number): Walk {
+export function pose(realm:Realm, world:World, at:number, x?:number, riding=true): Walk {
   const [duration,,last,offset] = moments[realm]
-  const f = startWalk(world.trail, world.sights)
+  const f = startWalk(world.trail, world.sights,riding ? world.ride : undefined)
   const time = Math.max(0,Math.min(duration,at))
   const stop = world.sights[last]
   f.t = time + offset
@@ -29,7 +29,8 @@ export function pose(realm:Realm, world:World, at:number, x?:number): Walk {
   f.anchor = null
   f.visited = 15
   f.focus = -1
-  f.x = Math.max(49, Math.min(2051, x ?? stop.x - Math.min(stop.rx + 42,141)))
+  const edge = f.riding ? 94 : 49
+  f.x = Math.max(edge, Math.min(2100-edge, x ?? stop.x - (f.riding ? 156 : Math.min(stop.rx + 42,141))))
   f.facing = f.x <= stop.x ? 1 : -1
   f.y = f.ground = world.trail.y(f.x)
   f.incline = world.trail.slope(f.x)

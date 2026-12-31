@@ -371,7 +371,7 @@ function amplifier(g: Pen) {
 }
 
 function microphone(g: Pen) {
-  local(g, 87, route.y(87) - 23, 0, 0.82)
+  local(g, 30, route.y(30) - 32, 0, 0.65)
   groundShadow(g, 2, 2, 52, 11)
   cable(g, 'M12 -50 C78 -10 16 27 79 5 S122 6 154 -8', '#161d1e')
   oval(g, 0, -1, 38, 8, h(g, -38, 76, ...iron), '#a26a37', 1.7)

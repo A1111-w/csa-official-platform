@@ -1,5 +1,11 @@
 # CSA Official · Vue 3 版
 
+## v2027.01.01.2 · 乘着飞剑、纸鹤和登月车读简历
+
+打开[场景目录](http://103.236.84.90:18080/csa/members?view=journey)，在[雨夜钟楼](http://103.236.84.90:18080/csa/members/gu-mingche?view=journey)骑车撑伞，去[月面](http://103.236.84.90:18080/csa/members/luo-yuhang?view=journey)展开太阳翼，或在[云端](http://103.236.84.90:18080/csa/members/shen-jiahe?view=journey)拉出一道彩虹。
+
+点角色或闪电键使用招式，点载具名称换成步行。用「特写」观察机械和姿势，点「巡游」跟着角色走完六站。还可以直接点章节阅读。巡游不会替你切换答案或标记已读。[十二种招式与操作](docs/scene-rendering.md) · [更新记录](docs/change-records/2027-01-01-rides-worlds.md)。
+
 ## v2027.01.01.1 · 走过十二种地形，定格联动风景
 
 打开[成员场景目录](http://103.236.84.90:18080/csa/members?view=journey)，在[剑崖](http://103.236.84.90:18080/csa/members/wang-yuwei?view=journey)转动水轮、撞响山钟，看双龙朝着明珠飞来。或者去[月海](http://103.236.84.90:18080/csa/members/luo-yuhang?view=journey)展开卫星、发射火箭，等待星鲸游过夜空。

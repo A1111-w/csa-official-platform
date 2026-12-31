@@ -1,3 +1,4 @@
+import type { Ride } from './transport'
 import type { Trail } from './trail'
 import type { EditorialSlug } from '../collection'
 
@@ -39,6 +40,7 @@ export interface WorldFrame {
   reduced: boolean
 }
 export interface World {
+  ride?: Ride
   trail:Trail
   sights:readonly [Sight, Sight]
   duet:string // concise name of combined event

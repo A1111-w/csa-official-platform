@@ -65,7 +65,7 @@ defineExpose({ visit })
     class="j-public" :aria-label="content?.mode === 'custom' ? '2D 简历' : undefined" data-pointer-effects-ignore>
     <div ref="root" id="journey" :class="{ 'j-inline': !story }">
       <JourneyScene ref="scene" :book="model" :frozen="frozen" @action="story ? emit('play') : back()">
-        <template #tools><button class="j-back" type="button" @click="back">{{ content?.mode === 'custom' ? '关闭' : '回到主页 ↑' }}</button></template>
+        <template #tools><button class="j-back" type="button" @click="back" :aria-label="content?.mode==='custom' ? '关闭' : '回到主页'"><template v-if="content?.mode==='custom'">关闭</template><template v-else><span>回到</span>主页 ↑</template></button></template>
         <template #after="{ station }">
           <RouterLink v-if="station === 3 && !story && content?.mode && content.mode !== 'template'" class="j-gallery" to="/members" @click.capture="returnToGallery">查看成员主页 →</RouterLink>
         </template>
@@ -106,6 +106,7 @@ dialog .j-inline { margin:0; scroll-margin-top:0; }
   .j-public .j-nav .studio-audio-seat:has(.listening-dock) { display:flex; justify-content:center; width:100%; order:1; padding:0; }
 }
 .j-public .j-gallery { color:var(--j-accent); }
+@container scenebook (width < 23rem) { .j-public .j-back span { display:none; } }
 @container scenebook (width < 40rem) {
   .j-public .j-back { font-size:.82rem; padding:0; }
 }

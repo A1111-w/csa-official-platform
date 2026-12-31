@@ -1,4 +1,6 @@
 import type { Walk } from './motion'
+import type { Seat } from './transport'
+import { localTarget, rideFrame, seatOrigin } from './carriage'
 import type { Pen, Realm } from './world'
 
 // Each costume belongs to a landscape. The visitor is an illustrated wanderer,
@@ -24,6 +26,59 @@ const cream = '#ffedc8'
 const shapes = new Map<string, Path2D>()
 
 export function traveller(g: Pen, f: Walk, slug: Realm) {
+  if (!f.ride || f.equipped <= 0) return person(g, f, slug)
+  const ride = f.ride
+  const frame = rideFrame(f)
+  const {x,y,angle} = seatOrigin(f,frame)
+  const progress = frame.equipped ** 2 * (3 - 2 * frame.equipped)
+  const near = Math.max(.22,1 - Math.max(0,f.ground - y) / 180)
+  g.save()
+  g.translate(f.x, f.ground)
+  g.rotate(Math.atan(f.incline))
+  const radius = (20 + (ride.base + 4) * progress) * near
+  const shade = g.createRadialGradient(0,0,0,0,0,radius)
+  shade.addColorStop(0,'#10112c96')
+  shade.addColorStop(.6,'#160e2b60')
+  shade.addColorStop(1,'#130d2900')
+  g.scale(1,.16)
+  g.fillStyle=shade
+  g.fillRect(-radius,-radius,radius*2,radius*2)
+  g.restore()
+
+  // The two vehicle layers share the same origin and bank. Grip and foot
+  // targets are expressed in that system, so even a moving crank stays put.
+  g.save()
+  g.translate(x, f.y+(y-f.y)*progress)
+  g.scale(f.facing, 1)
+  g.rotate(angle*progress)
+  g.lineJoin = g.lineCap = 'round'
+  function draw(layer: typeof ride.rear | undefined) {
+    if (!layer) return
+    g.save()
+    g.globalAlpha *= progress
+    g.scale(.55 + progress*.45,.55 + progress*.45)
+    g.beginPath()
+    layer(g,frame)
+    g.restore()
+  }
+  draw(ride.rear)
+  const seat = ride.seat(frame)
+  if (progress === 1) person(g,f,slug,seat)
+  else {
+    const from = (a:number,b:number) => a+(b-a)*progress
+    const lift = Math.sin(progress*Math.PI)*13
+    person(g,f,slug,{
+      ...seat,
+      x:seat.x*progress,y:from(-22,seat.y)-lift,scale:from(1,seat.scale),lean:seat.lean*progress,
+      hands:seat.hands.map(([a,b],i)=>[from(i?-14:16,a),from(-24,b)-lift]) as unknown as Seat['hands'],
+      feet:seat.feet.map(([a,b],i)=>[from(i?5:-5,a),from(0,b)-lift]) as unknown as Seat['feet'],
+    })
+  }
+  draw(ride.front)
+  g.restore()
+}
+
+function person(g: Pen, f: Walk, slug: Realm, seat?:Seat) {
   const [kind, cloth, shade, trim, scarf, hair] = outfits[slug]
   const reaction = f.discovery >= 0 ? f.sights[f.discovery].age : f.age
   const waving = reaction < 1.25 && !f.reduced && f.aim == null
@@ -32,7 +87,7 @@ export function traveller(g: Pen, f: Walk, slug: Realm) {
   const squash = f.landed < .24 ? Math.sin(f.landed * 13) : 0
   const wind = f.reduced ? 0 : Math.sin(f.t * 4.4)
   const gait = f.run * Math.cos(f.step)
-  const breath = air || f.reduced ? 0 : (1 - f.run) * 1.05 * Math.sin(f.t * 2.6) - Math.abs(gait) * 2.7 + squash * 3.8
+  const breath = seat || air || f.reduced ? 0 : (1 - f.run) * 1.05 * Math.sin(f.t * 2.6) - Math.abs(gait) * 2.7 + squash * 3.8
   const sway = air ? -3 : gait * 1.2
   const incline = air ? 0 : f.incline * f.facing
   function finish(p: Path2D, color: string, outline: string, w: number) {
@@ -67,7 +122,54 @@ export function traveller(g: Pen, f: Walk, slug: Realm) {
     path('M0-7 Q1-1 6 0 Q1 1 0 7 Q-1 1-6 0 Q-1-1 0-7', trim, shade, 1.2)
     g.restore()
   }
+  function joint(x:number, y:number, tx:number, ty:number, length:number, bend:number) {
+    const dx=tx-x, dy=ty-y, reach=Math.max(1,Math.hypot(dx,dy))
+    const h=Math.max(1.8,Math.sqrt(Math.max(0,length*length - reach*reach/4)))
+    const k=bend*h/reach
+    return [(x+tx)*.5 + dy*k,(y+ty)*.5 - dx*k]
+  }
+  function pedal(front:boolean, target:Seat) {
+    const idx=front?1:0
+    const [soleX,soleY]=localTarget(target,target.feet[idx])
+    const boot=(target.boot?.[idx] || 0) - target.lean
+    const ankleX=soleX+10*Math.sin(boot)-2*Math.cos(boot)
+    const ankleY=soleY-10*Math.cos(boot)-2*Math.sin(boot)
+    const hip=front?-4:3
+    const [kx,ky]=joint(hip,-22,ankleX,ankleY,16,1)
+    for(const w of [12,8]){
+      const tone=w===12?ink:front?shade:'#20233c'
+      line(hip,-22,kx,ky,tone,w)
+      line(kx,ky,ankleX,ankleY,tone,w-.7)
+    }
+    if(front)line(kx-1,ky-2,kx+2,ky-1,cloth,1.5)
+    g.save()
+    g.translate(soleX,soleY)
+    g.rotate(boot)
+    g.translate(-3,-13)
+    path('M-5-2 H5 L6 5 Q12 5 12 10 Q12 13 7 13 H-4 Q-6 13-6 10Z',front?shade:'#191938')
+    line(-4,1,4,1,front?scarf:cloth,3)
+    line(-4,10,10,10,front?trim:'#e6a05a',2.4)
+    line(4,6.5,7,6.8,cream,1.8)
+    g.restore()
+  }
+  function grip(front:boolean, target:Seat) {
+    const [handX,handY]=localTarget(target,target.hands[front?1:0])
+    const shoulder=front?-8:9
+    const [elbowX,elbowY]=joint(shoulder,-40,handX,handY,17,-1)
+    for (const w of [12,8]){
+      const tone=w===12?ink:front?cloth:shade
+      line(shoulder,-40,elbowX,elbowY,tone,w)
+      line(elbowX,elbowY,handX,handY,tone,w)
+    }
+    const theta=Math.atan2(handY-elbowY,handX-elbowX)
+    const cx=handX-6*Math.cos(theta), cy=handY-6*Math.sin(theta)
+    const nx=4*Math.sin(theta),ny=4*Math.cos(theta)
+    line(cx-nx,cy+ny,cx+nx,cy-ny,trim,2.8)
+    oval(handX,handY,5.2,4.8,peach,ink,1.7,theta)
+    if(front)line(handX-1.3,handY-2.5,handX+1,handY-1.5,cream,1.5)
+  }
   function leg(front: boolean) {
+    if (seat) return pedal(front,seat)
     // The supporting shoe rolls from heel to toe, while the returning leg
     // flexes at the knee. Place both soles on the actual tangent of the slope.
     const sign = front ? 1 : -1
@@ -102,6 +204,7 @@ export function traveller(g: Pen, f: Walk, slug: Realm) {
     g.restore()
   }
   function arm(front: boolean) {
+    if (seat) return grip(front,seat)
     const wave = waving * (2.13 + 0.29 * Math.cos(f.t * 19))
     g.save()
     g.translate(front ? -9 : 10, -40)
@@ -118,16 +221,25 @@ export function traveller(g: Pen, f: Walk, slug: Realm) {
   }
   g.save()
   g.lineJoin = g.lineCap = 'round'
-  const close = Math.max(.18, 1 - (f.ground - f.y) / 195)
-  const shadowAngle = Math.atan(f.incline)
-  oval(f.x, f.ground + 1, 27 * close, 5 * close, '#100a274d', '', 0, shadowAngle)
-  oval(f.x, f.ground, 17 * close, 2.6 * close, '#100a274d', '', 0, shadowAngle)
-  g.translate(f.x, f.y)
-  g.scale(f.facing, 1)
+  if (seat) {
+    g.translate(seat.x,seat.y)
+    g.rotate(seat.lean)
+    g.scale(seat.scale,seat.scale)
+    g.translate(0,22)
+  } else {
+    const close = Math.max(.18, 1 - (f.ground - f.y) / 195)
+    const shadowAngle = Math.atan(f.incline)
+    oval(f.x, f.ground + 1, 27 * close, 5 * close, '#100a274d', '', 0, shadowAngle)
+    oval(f.x, f.ground, 17 * close, 2.6 * close, '#100a274d', '', 0, shadowAngle)
+    g.translate(f.x, f.y)
+    g.scale(f.facing, 1)
+  }
   leg(false)
   leg(true)
-  g.translate(sway + f.run * 2.5, breath)
-  g.rotate(air ? .07 : (.062 - .09 * incline) * f.run - .026 * incline)
+  if (!seat) {
+    g.translate(sway + f.run * 2.5, breath)
+    g.rotate(air ? .07 : (.062 - .09 * incline) * f.run - .026 * incline)
+  }
   // Stitched pack, rolled blanket and trailing scarf move behind the torso.
   g.save()
   g.translate(-9, -45)
@@ -145,7 +257,7 @@ export function traveller(g: Pen, f: Walk, slug: Realm) {
   line(-38,-6 + flutter,-36,1 + flutter,trim,1.9)
   line(-18,-5,-28,flutter-2,'#ffffff66',1.4)
   g.restore()
-  if (kind === 'sword') {
+  if (kind === 'sword' && !seat) {
     path('M-32-64 L-27-67 L4-20 L3-12 L-2-15Z', '#24304d')
     line(-28, -47, -14, -55, trim, 4)
     line(-31, -65, -28, -60, scarf, 4)
@@ -167,7 +279,7 @@ export function traveller(g: Pen, f: Walk, slug: Realm) {
   g.translate(3, -68)
   const gaze = f.pointer || (f.discovery >= 0 && !f.reduced ? f.targets[f.discovery] : null)
   const aim = gaze ? Math.max(-1, Math.min(1, (gaze.y - f.y + 68) / 130)) : -.28
-  g.rotate(aim * 0.12 - f.run * 0.055 - 0.09 * waving)
+  g.rotate(aim * .12 - f.run * .055 - .09 * waving - (seat?.lean || 0) * .44)
   oval(-2, -3, 24, 23, hair, ink, 2.3)
   if (kind === 'rain' || kind === 'cat' || kind === 'dune') {
     oval(-3, -4, 25.7, 24.4, cloth, ink, 2.2)

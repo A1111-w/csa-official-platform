@@ -15,7 +15,10 @@ const positions = async (p: Page) => {
   return stops
 }
 const arrived = async (p: Page, at: number) => {
-  const x = (await positions(p))[at] - 115
+  const mode = await book(p).getAttribute('data-riding')
+  const offset = mode === 'true' ? 153 : 115
+  await expect(scene(p)).toHaveAttribute('data-offset',String(offset))
+  const x = (await positions(p))[at] - offset
   await expect(scene(p)).toHaveAttribute('data-x',String(x))
   await expect.poll(()=>scene(p).evaluate((el: HTMLElement) => el.dataset.y === el.dataset.floor)).toBe(true)
 }
@@ -104,7 +107,8 @@ test('walking, jumping, object interaction, pause and resuming work in place', a
   await area.focus()
   const anchors = await positions(page)
   await page.keyboard.down('ArrowRight')
-  await expect.poll(async () => Number(await area.getAttribute('data-x'))).toBeGreaterThan(anchors[1]-160)
+  // A ride can cross a whole station between two default one-second polls.
+  await expect.poll(async () => Number(await area.getAttribute('data-x')), {intervals:[40]}).toBeGreaterThan(anchors[1]-160)
   await page.keyboard.up('ArrowRight')
   await page.keyboard.press('e')
   await expect(book(page)).toHaveAttribute('data-selected','1')

@@ -1,5 +1,11 @@
 # 本地启动和联调手册
 
+## 013 载具、特写与巡游
+
+进入 `csa-official-frontend` 后运行 `npx vitest run src/views/members/journey`，再运行 `npx playwright test e2e/rides.spec.ts e2e/living-worlds.spec.ts e2e/resume-worlds.spec.ts --project=chromium --workers=1`。先验证正常动效，再打开系统减少动态效果。对照[场景表](scene-rendering.md)测试坡道、招式、静态姿势和全景取景器。
+
+重点复测两条路径。第一条，在第四章切到另一条问答，启动巡游并手动接管，核对问答、已读数和景物进度。第二条，在有未保存内容的工作台内启动特写和巡游，关闭预览，核对没有保存、提交或修改审核结果。使用隔离的测试身份和模拟记录。
+
 ## 012 个人场景
 
 在 `csa-official-frontend` 下运行 `npx vitest run src/views/members/journey` 与 `npx playwright test e2e/living-worlds.spec.ts e2e/resume-worlds.spec.ts --project=chromium --workers=1`。测试覆盖可变站点、地形、纯画面点击、路线图、沉浸返回、取景器时间和下载。若使用正式构建的本地预览，请确保 `E2E_BASE_URL` 以 `/csa/` 结尾并提供 SPA 回退。不要将写操作测试指向线上。

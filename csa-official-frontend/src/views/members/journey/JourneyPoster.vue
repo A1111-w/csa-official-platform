@@ -19,7 +19,7 @@ function draw(world: World) {
   if (!canvas || gone) return
   const g = canvas.getContext('2d', { alpha:false })
   if (!g) { failed.value = true; return }
-  const f = startWalk(world.trail, world.sights)
+  const f = startWalk(world.trail, world.sights, world.ride)
   resizeView(f, HEIGHT * 2.25)
   f.reduced = true
   g.scale(canvas.width / f.width, canvas.height / HEIGHT)

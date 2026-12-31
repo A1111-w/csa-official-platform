@@ -1,5 +1,13 @@
 # CSA Vue 3 前端
 
+## 013 十二种出行方式
+
+每份场景简历默认搭乘该景的载具。点击角色或闪电键体验招式，点载具名称切换步行。特写跟随人物，切到全景可见完整地形。点巡游会依次经过四站和两处机关，手动移动即可接管，不替读者切换正文或增加已读数。取景器可单独选择骑乘、步行和无人风景。
+
+在画面内聚焦后可用 V 换乘、C 切换特写、T 开始或停止巡游、空格或 F 使出招式。暂停及系统减少动态效果时保留换乘、静态特写、景物和章节，停用招式与巡游。
+
+修改 `journey/transport.ts`、`carriage.ts`、`excursion.ts` 或各主题的 `rides.ts` 后，运行 `npx vitest run src/views/members/journey` 和 `npx playwright test e2e/rides.spec.ts e2e/living-worlds.spec.ts e2e/resume-worlds.spec.ts --project=chromium --workers=1`。检查车轮与地面接触、落地、近景构图、触屏和键盘接管、明信片与工作台预览。见[场景维护说明](../docs/scene-rendering.md)。
+
 ## 012 会回应的地形与取景器
 
 每景独立配置四个章节落点、地面轮廓、两处互动景物和一个组合动画。前端逻辑位于 `src/views/members/journey/`。通过 `trail.ts` 和 `motion.ts` 更新地面与运动，`JourneyScene.vue` 展示可操作的路线图和沉浸模式，`Viewfinder.vue` 生成纯场景 PNG。
