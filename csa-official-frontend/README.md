@@ -1,5 +1,11 @@
 # CSA Vue 3 前端
 
+## 011 成员场景简历
+
+入口为 `/members?view=journey` 和 `/members/:slug?view=journey`。普通个人主页在原封面后也有场景入口。工作台支持本人预览、审核详情及示例阅读。场景目录位于 `src/views/members/journey/`。动效、画笔、内容映射及校验方法见[维护说明](../docs/scene-rendering.md)与[本地联调](../docs/local-dev.md)。
+
+开发时运行 `npx vitest run src/views/members/journey` 和 `npx playwright test e2e/resume-worlds.spec.ts e2e/public-title-fonts.spec.ts --project=chromium --workers=1`。发布构建用 `npm run build:csa`。请保留 `public/brand/` 的栏目标题样式、子集字体与授权文件。
+
 ## 分层场景与交互
 
 从仓库根目录进入此目录。Node 22.23.5 与 npm 锁文件可用于完整构建。

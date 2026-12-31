@@ -1,0 +1,281 @@
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { headTo, jump, objectAt, resizeView, selectStop, startWalk, still, tick } from './motion'
+import { HEIGHT, STOPS, WIDTH, type Realm, type World } from './world'
+import { loadWorld, renderer } from './paint'
+
+// A JourneyScene is keyed by résumé and landscape, so it owns the entire clock,
+// canvas, controls and reading progress. No cross-route listeners or save data.
+export function useWalk(realm: Realm, frozen: () => boolean) {
+  const canvas = ref<HTMLCanvasElement>()
+  const area = ref<HTMLDivElement>()
+  const pins = ref<HTMLDivElement>()
+  const art = shallowRef<World>()
+  const issue = ref(false)
+  const ready = ref(false)
+  const paused = ref(false)
+  const reduced = ref(false)
+  const overview = ref(false)
+  const muted = computed(() => reduced.value || paused.value || frozen())
+  const selected = ref(0)
+  const visited = ref(1)
+  const nearby = ref(0)
+  const f = startWalk()
+  const media = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null
+  let paint: ReturnType<typeof renderer> | undefined
+  let observer: IntersectionObserver | undefined
+  let resizer: ResizeObserver | undefined
+  let visible = false
+  let disposed = false
+  let reading = false
+  let id = 0
+  let last = 0
+  let pressX = 0
+  let left = false
+  let right = false
+  let pad: { dir: number, at: number, id: number } | undefined
+  let drag: { x: number, y: number, from: number, id: number, moved: boolean } | undefined
+  let oldCamera = -1
+  let pendingSize = true
+
+  function cancel() {
+    cancelAnimationFrame(id)
+    id = last = 0
+  }
+  function request() {
+    if (visible && !document.hidden && !disposed && paint && !id) id = requestAnimationFrame(draw)
+  }
+  function frame() {
+    if (!paint || !pins.value || !area.value) return
+    paint.paint(f)
+    const wrapper = area.value
+    if (oldCamera !== f.camera) {
+      pins.value.style.transform = 'translate3d(' + (-f.camera / WIDTH) * 100 + '%,0,0)'
+      oldCamera = f.camera
+    }
+    if (wrapper.dataset.x !== String(Math.round(f.x))) wrapper.dataset.x = String(Math.round(f.x))
+    if (wrapper.dataset.y !== String(Math.round(f.y))) wrapper.dataset.y = String(Math.round(f.y))
+    nearby.value = f.focus
+    ready.value = true
+  }
+  function failed() {
+    cancel()
+    paint?.release()
+    paint = undefined
+    ready.value = false
+    issue.value = true
+  }
+  function draw(time: number) {
+    id = 0
+    if (!visible || disposed || document.hidden || !paint) return
+    if (!pendingSize && last && !f.reduced && time - last < 15) { request(); return }
+    if (pendingSize) fitCanvas()
+    tick(f, last ? (time - last) / 1000 : 0, pad?.dir ?? (Number(right) - Number(left)))
+    last = time
+    try { frame() } catch { failed(); return }
+    if (!f.reduced) request()
+  }
+
+  function size() {
+    // ResizeObserver is also watching the workspace and floating controls.
+    // Only invalidate here. Resize the buffer and redraw in one animation
+    // frame, outside the browser's resize notification loop.
+    pendingSize = true
+    request()
+  }
+  function fitCanvas() {
+    const el = canvas.value
+    if (!el || !pins.value) return
+    const w = el.clientWidth, h = el.clientHeight
+    if (!w || !h) return
+    const scale = Math.min(window.devicePixelRatio || 1, 2.25, 3000 / w, 1160 / h)
+    const width = Math.round(w * scale), height = Math.round(h * scale)
+    if (el.width !== width) el.width = width
+    if (el.height !== height) el.height = height
+    resizeView(f, overview.value ? WIDTH : w / h * HEIGHT)
+    pins.value.style.width = (WIDTH / f.width) * 100 + '%'
+    oldCamera = -1
+    pendingSize = false
+  }
+
+  async function prepare(retrying = false) {
+    if (paint || reading || issue.value || disposed) return
+    if (typeof CanvasRenderingContext2D === 'undefined') { failed(); return }
+    reading = true
+    try {
+      const world = await loadWorld(realm, retrying)
+      if (!visible || document.hidden || disposed || !canvas.value) return
+      art.value = world
+      paint = renderer(canvas.value, realm, world)
+      size()
+    } catch { if (!disposed) failed() }
+    finally { reading = false }
+  }
+  function retry() {
+    issue.value = false
+    void prepare(true)
+  }
+  function release() {
+    left = right = false
+    pad = drag = undefined
+    f.pointer = null
+    if (canvas.value) canvas.value.style.cursor = ''
+  }
+  function sync() {
+    if (visible && !document.hidden) {
+      if (paint) size()
+      else void prepare()
+    } else { cancel(); release() }
+  }
+  function motionChange() { reduced.value = !!media?.matches }
+  watch(muted, value => {
+    f.reduced = value
+    if (value) { release(); still(f) }
+    cancel()
+    request()
+  }, { immediate: true, flush: 'sync' })
+  watch(overview, size, { flush: 'post' })
+  onMounted(() => {
+    motionChange()
+    media?.addEventListener('change', motionChange)
+    window.addEventListener('blur', release)
+    window.addEventListener('resize', size)
+    document.addEventListener('visibilitychange', sync)
+    if (area.value && typeof ResizeObserver === 'function') {
+      resizer = new ResizeObserver(size)
+      resizer.observe(area.value)
+    }
+    if (area.value && typeof IntersectionObserver === 'function') {
+      observer = new IntersectionObserver(entries => {
+        // A deep link can scroll from hero to résumé before the observer
+        // flushes. Only the newest record reflects the current viewport.
+        visible = entries.at(-1)!.isIntersecting
+        sync()
+      })
+      observer.observe(area.value)
+    } else { visible = true; sync() }
+  })
+  onBeforeUnmount(() => {
+    disposed = true
+    cancel()
+    release()
+    observer?.disconnect()
+    resizer?.disconnect()
+    media?.removeEventListener('change', motionChange)
+    window.removeEventListener('blur', release)
+    window.removeEventListener('resize', size)
+    document.removeEventListener('visibilitychange', sync)
+    paint?.release()
+  })
+
+  function select(i: number) {
+    release()
+    selectStop(f, i)
+    selected.value = f.station
+    visited.value = f.visited
+    request()
+  }
+  function leap() { jump(f); request() }
+  function step(dir: number) { headTo(f, f.x + dir * 148); request() }
+  function keydown(e: KeyboardEvent) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target !== area.value) return
+    const k = e.key.toLowerCase()
+    if (!e.repeat && !left && !right) pressX = f.x
+    if (k === 'arrowleft' || k === 'a') {
+      if (!f.reduced) left = true
+      else if (!e.repeat) step(-1)
+    } else if (k === 'arrowright' || k === 'd') {
+      if (!f.reduced) right = true
+      else if (!e.repeat) step(1)
+    } else if (k === 'arrowup' || k === ' ' || k === 'w') {
+      if (!e.repeat) leap()
+    } else if (/^[1-4]$/.test(k)) select(Number(k) - 1)
+    else if (k === 'home') select(0)
+    else if (k === 'end') select(3)
+    else if (k === 'enter' || k === 'e') {
+      if (!e.repeat) {
+        const near = STOPS.reduce<number>((best, x, i) => Math.abs(x - f.x) < Math.abs(STOPS[best] - f.x) ? i : best, 0)
+        select(near)
+      }
+    } else return
+    e.preventDefault()
+    e.stopPropagation()
+    request()
+  }
+  function keyup(e: KeyboardEvent) {
+    const k = e.key.toLowerCase()
+    const dir = left && (k === 'arrowleft' || k === 'a') ? -1 :
+      right && (k === 'arrowright' || k === 'd') ? 1 : 0
+    if (dir < 0) left = false
+    if (dir > 0) right = false
+    if (dir && !left && !right && Math.abs(f.x - pressX) < 32) headTo(f, pressX + dir * 64)
+  }
+  function hold(e: PointerEvent, dir: number) {
+    if (e.button !== 0 || !e.isPrimary) return
+    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+    pad = { dir, at: f.x, id: e.pointerId }
+    request()
+  }
+  function unhold(e: PointerEvent) {
+    if (pad?.id !== e.pointerId) return
+    const { dir, at } = pad
+    pad = undefined
+    if (e.type === 'pointerup' && Math.abs(at - f.x) < 68) {
+      headTo(f, at + dir * 148)
+      request()
+    }
+  }
+  function point(e: PointerEvent) {
+    const rect = canvas.value!.getBoundingClientRect()
+    return { x: (e.clientX - rect.left) / rect.width * f.width + f.camera, y: (e.clientY - rect.top) / rect.height * HEIGHT }
+  }
+  function down(e: PointerEvent) {
+    if (!e.isPrimary || e.button !== 0 || !ready.value || !canvas.value) return
+    canvas.value.setPointerCapture(e.pointerId)
+    area.value?.focus({ preventScroll: true })
+    drag = { x: e.clientX, y: e.clientY, from: f.x, id: e.pointerId, moved: false }
+  }
+  function move(e: PointerEvent) {
+    if (!e.isPrimary || !art.value || !canvas.value) return
+    const p = point(e)
+    if (!f.reduced) f.pointer = p
+    const dx = drag ? drag.x - e.clientX : 0
+    if (drag && e.pointerId === drag.id && (drag.moved || Math.abs(dx) > 9)) {
+      drag.moved = true
+      headTo(f, drag.from + dx / canvas.value.clientWidth * f.width)
+    }
+    const hit = objectAt(p.x, p.y, art.value.labels) >= 0 || onActor(p)
+    canvas.value.style.cursor = drag?.moved ? 'grabbing' : hit ? 'pointer' : 'grab'
+    request()
+  }
+  function onActor(p: { x: number, y: number }) {
+    return Math.abs(p.x - f.x) <= 37 && p.y >= f.y - 105 && p.y <= f.y + 9
+  }
+  function clear() {
+    drag = undefined
+    f.pointer = null
+  }
+  function up(e: PointerEvent) {
+    if (!drag || drag.id !== e.pointerId || !art.value || !canvas.value) return
+    const p = point(e)
+    const click = !drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 12
+    clear()
+    if (!click) return
+    const target = objectAt(p.x, p.y, art.value.labels)
+    if (onActor(p) && !f.reduced) leap()
+    else if (target >= 0) select(target)
+    else { headTo(f, p.x); request() }
+  }
+  function visit() {
+    area.value?.focus({ preventScroll: true })
+    const bounds = area.value?.getBoundingClientRect()
+    if (bounds && bounds.height > 0 && bounds.top < innerHeight && bounds.bottom > 0) {
+      visible = true
+      sync()
+    }
+  }
+  return {
+    area, pins, canvas, art, paused, muted, reduced, overview, issue, ready, visited, selected, nearby, retry,
+    select, keydown, keyup, hold, step, leap, unhold, release, down, up, move, clear, visit,
+    pin: (i: number) => ({ left: STOPS[i] / WIDTH * 100 + '%', top: (art.value?.labels[i] || 170) / HEIGHT * 100 + '%' }),
+  }
+}

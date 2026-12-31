@@ -1,5 +1,9 @@
 # 本地启动和联调手册
 
+## 011 简历场景联调
+
+在 `csa-official-frontend` 安装锁定依赖后运行 `npm run dev`。开发地址使用 `/members?view=journey`，正式挂载增加 `/csa/` 前缀。用 `npx vitest run src/views/members/journey` 检查世界坐标与数据分组。用 `npx playwright test e2e/resume-worlds.spec.ts e2e/public-title-fonts.spec.ts --project=chromium --workers=1` 检查交互与标题。这两组浏览器测试使用本地接口夹具。测试构建包时，将 `E2E_BASE_URL` 指向本地静态服务器的 `/csa/` 地址并确保深链返回前端入口。
+
 ## 009 绘图检查
 
 在 `csa-official-frontend` 下运行 `npm ci`、`npm run build:csa`，按 `/csa/` 提供构建目录。保留 `public/assets/plates`、`src/art/surface-index.json` 和 `tools/surface-sources.json`。在浏览器中等待画布出现 `data-drawn`，检查正常交互和低动效状态。根站本地预览直接使用 `orbit-home`，打包命令是 `npm run build:orbit -- ../orbit-release`。详见[构建和排查](scene-rendering.md)。

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import PortraitPlayer from '../desk/music/PortraitPlayer.vue'
 import Studio from './keepsakes/Studio.vue'
+import JourneyJump from './journey/JourneyJump.vue'
+import PublicJourney from './journey/PublicJourney.vue'
 import StudioJump from './keepsakes/StudioJump.vue'
 import { records } from './keepsakes'
 import { audioBus } from './keepsakes/context'
@@ -56,6 +58,7 @@ const opener = ref<HTMLButtonElement>()
 const panel = ref<HTMLElement>()
 const active = ref(false)
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+const journey = ref<InstanceType<typeof PublicJourney>>()
 const keepsake=ref<InstanceType<typeof Studio>>()
 const paused = ref(reduced.matches)
 const visible = ref(!document.hidden)
@@ -121,7 +124,13 @@ onBeforeUnmount(() => {
 })
 let returnToActor = false
 async function reveal(value: boolean, fromActor = false) {
-  if (active.value === value) return
+  if (active.value === value) {
+    if (value) {
+      panel.value?.focus({ preventScroll:true })
+      hero.value?.scrollIntoView({ block:'start', behavior:'instant' })
+    }
+    return
+  }
   if (value) returnToActor = fromActor
   active.value = value
   await nextTick()
@@ -173,6 +182,7 @@ async function showFeedback(event: MouseEvent) {
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
           成员主页
         </RouterLink>
+        <JourneyJump @click="journey?.visit()"/>
         <StudioJump :slug="story.slug" @click="keepsake?.visit()"/>
         <PortraitPlayer :story="{slug:story.slug,record:records[story.slug]}" :bus="audioBus"/>
         <button class="motion" type="button" :aria-label="paused?'开启动效':'暂停动效'" :title="paused?'开启动效':'暂停动效'" @click="paused=!paused">
@@ -224,6 +234,7 @@ async function showFeedback(event: MouseEvent) {
         </div>
       </div>
     </header>
+    <PublicJourney ref="journey" :story="story" :next="next" :frozen="paused" :member="member" @play="reveal(true)"/>
     <Studio ref="keepsake" :slug="story.slug" :paused="paused"/>
     <component :is="edition">
       <template #bio>

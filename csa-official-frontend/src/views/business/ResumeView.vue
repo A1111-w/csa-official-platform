@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/useAuthStore'
 import { resumeService, RESUME_STATUS, type ResumeData, type ResumeGitSyncData } from '@/services/resume'
 import { formatDateTime } from '@/lib/format'
 import { ApiError } from '@/types/api'
+import DeskJourney from '../members/journey/DeskJourney.vue'
 import ResumeReading from '@/views/ResumeReading.vue'
 import { notify } from '@/lib/notify'
 
@@ -40,7 +41,7 @@ const syncLabel = computed(() => ({ NOT_SYNCED: '尚未同步', SYNCING: '同步
 const syncErrors: Record<string, string> = { GIT_REPOSITORY_TOO_LARGE: '仓库超过服务器允许的大小。', GIT_SYNC_QUEUE_FULL: '同步任务较多，请稍后重试。', UPSTREAM_ERROR: '远程仓库暂时无法访问。' }
 const syncError = computed(() => syncErrors[gitSync.value?.errorCode || ''] || `同步失败（${gitSync.value?.errorCode || '未知原因'}），请稍后重试。`)
 function validGitUrl(value: string) { try { const url = new URL(value); return value.length <= 255 && url.protocol === 'https:' && !url.username && !url.password && !url.search && !url.hash } catch { return false } }
-const previewing = ref(false)
+const previewing = ref<false | 'paper' | 'journey'>(false)
 const projectOutline = '## 项目经历\n- 项目名称：\n- 解决的问题：\n- 我的职责：\n- 实现与结果：\n- 作品或仓库：'
 const editor = ref<HTMLTextAreaElement | null>(null)
 const editorLocked = computed(() => !editable.value || saving.value || syncing.value)
@@ -302,7 +303,8 @@ async function syncRepository() {
             <h2><Icon name="document"/>简历正文</h2>
             <div class="studio-segments" role="group" aria-label="简历视图">
               <button type="button" :aria-pressed="!previewing" @click="previewing = false"><Icon name="edit"/>编辑</button>
-              <button type="button" :aria-pressed="previewing" @click="previewing = true"><Icon name="eye"/>排版预览</button>
+              <button type="button" :aria-pressed="previewing === 'paper'" @click="previewing = 'paper'"><Icon name="eye"/>排版预览</button>
+              <button type="button" :aria-pressed="previewing === 'journey'" @click="previewing = 'journey'">2D 简历</button>
             </div>
           </div>
           <div v-show="!previewing" class="cv-compose">
@@ -319,7 +321,9 @@ async function syncRepository() {
               :aria-describedby="emptyDraft ? 'resume-empty' : 'resume-count'" maxlength="50000" rows="12"
               :disabled="editorLocked" placeholder="## 个人简介&#10;介绍你的技术方向和擅长的技能&#10;&#10;## 项目经历&#10;描述你负责的工作、解决的问题和取得的成果&#10;&#10;## 比赛与协作&#10;记录你在团队中的角色和贡献" />
           </div>
-          <article v-if="previewing" class="resume-paper" aria-label="简历排版预览">
+          <DeskJourney v-if="previewing === 'journey'" :owner="auth.profile?.id" :name="auth.profile?.realName || auth.user?.username || '我的简历'"
+            :content="content" :repository="gitUrl" :status="statusLabel"/>
+          <article v-if="previewing === 'paper'" class="resume-paper" aria-label="简历排版预览">
             <p class="paper-owner">{{ auth.profile?.realName || auth.user?.username }}</p>
             <ResumeReading v-if="content.trim()" :content="content"/>
             <p v-else class="cv-no-content">简历正文为空，可切回编辑填写项目经历。</p>

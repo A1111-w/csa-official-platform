@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { memberPages, type MemberPage } from '@/services/member-pages'
 import { collection, memberPath, storyFor } from './collection'
 import PortraitEffects from './scenes/PortraitEffects.vue'
+import PublicJourney from './journey/PublicJourney.vue'
 import PageCanvas from './PageCanvas.vue'
 import { useGalleryReturn } from './navigation'
 
@@ -22,7 +23,13 @@ const scriptsOff = ref(false)
 const issue = ref('')
 const shareSheet = ref<HTMLDialogElement>()
 const linkField = ref<HTMLInputElement>()
+const journey = ref<InstanceType<typeof PublicJourney>>()
 const copied = ref(false)
+function openJourney(e: MouseEvent) {
+  const menu = (e.currentTarget as HTMLElement).closest('details')
+  if (menu) { menu.open = false; menu.querySelector('summary')?.focus() }
+  journey.value?.visit()
+}
 const showLink = ref(false)
 const next = computed(() => {
   const i = collection.findIndex(p => p.member.id === entry.value?.member.id)
@@ -71,10 +78,12 @@ void read()
     <ForgeProfile v-if="founder && entry" :profile="entry" :next="next" :copied="copied" @share="copyLink" @return="returnToGallery" />
     <template v-else-if="custom && entry">
       <PageCanvas :member="entry.member" :content="entry.content" :scripts-off="scriptsOff" @issue="issue=$event" />
+      <PublicJourney ref="journey" :member="entry.member" :content="entry.content"/>
       <details class="page-dock" data-pointer-effects-ignore @keydown.esc="($event.currentTarget as HTMLDetailsElement).open=false">
         <summary aria-label="主页操作" title="主页操作">•••</summary>
         <div class="action-list">
           <RouterLink to="/members" @click.capture="returnToGallery">← 成员主页</RouterLink>
+          <button type="button" aria-controls="journey" @click="openJourney">2D 简历</button>
           <template v-if="entry.content?.js?.trim()">
             <small v-if="issue && !scriptsOff" role="status">脚本出错，已显示静态页。</small>
             <button type="button" @click="scriptsOff=!scriptsOff">{{ scriptsOff ? '运行脚本' : '停用脚本' }}</button>
@@ -89,6 +98,7 @@ void read()
     <template v-else>
       <div class="rail">
         <RouterLink to="/members" @click.capture="returnToGallery">← 成员主页</RouterLink>
+        <button v-if="entry" class="secondary j-numeric" type="button" aria-controls="journey" @click="openJourney">2D 简历 ↓</button>
         <button class="secondary" type="button" @click="copyLink">{{ copied ? '链接已复制' : '分享主页' }}</button>
       </div>
       <label v-if="showLink" class="share">复制此链接分享<input readonly :value="address" @focus="($event.target as HTMLInputElement).select()" @click="($event.target as HTMLInputElement).select()" /></label>
@@ -96,6 +106,7 @@ void read()
       <div v-else-if="status==='missing'" class="fallback"><h1>暂时找不到这个主页</h1><RouterLink to="/members" @click.capture="returnToGallery">浏览其他成员 →</RouterLink></div>
       <div v-else-if="status==='error'" class="fallback" role="alert"><h1>主页暂时无法打开</h1><button type="button" @click="read">重新加载</button></div>
       <PageCanvas v-else-if="entry" :member="entry.member" :content="entry.content" />
+      <PublicJourney v-if="entry" ref="journey" :member="entry.member" :content="entry.content"/>
       <div v-if="entry" class="rail end">
         <RouterLink to="/members/studio">搭建我的主页 ↗</RouterLink>
         <RouterLink v-if="next" :to="memberPath(next.id)">下一位 · {{ next.name }} →</RouterLink>
@@ -116,6 +127,7 @@ void read()
 .rail { display:flex; gap:1rem; justify-content:space-between; align-items:center; flex-wrap:wrap; padding:clamp(1rem,2.4vw,2rem) 0; font-size:.95rem; font-weight:600; }
 .rail a { display:inline-flex; align-items:center; min-height:44px; }
 .rail button { min-height:44px; border-radius:2rem; padding:.55rem 1.12rem; }
+.rail .j-numeric { margin-left:auto; }
 .rail.end { margin-top:clamp(2rem,4vw,4rem); border-top:1px solid var(--border); }
 .share { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; color:var(--muted); }
 .share input { font-size:1rem; min-width:0; flex:1 1 20rem; }

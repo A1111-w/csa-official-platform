@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { playerSeat } from '../../members/keepsakes/context'
+import { journeySeat, playerSeat } from '../../members/keepsakes/context'
 import { soundtrack, type AudioFocus, type Portrait } from './soundtrack'
 
 const props=defineProps<{story:{slug:Portrait;record:{title:string}};bus:AudioFocus}>()
@@ -68,7 +68,7 @@ onBeforeUnmount(()=>{
     </svg>
     <span>{{ phase==='loading'?'正在加载':title }}</span>
   </button>
-  <Teleport :to="playerSeat || 'body'">
+  <Teleport :to="journeySeat || playerSeat || 'body'">
     <div v-if="active || phase==='failed'" ref="dock" class="listening-dock" :class="{full:expanded,error:phase==='failed'}" :data-portrait="story.slug"
       data-pointer-effects-ignore role="group" aria-label="背景音控制" @keydown.esc.stop="expanded && active?showVolume():stop()">
       <template v-if="phase==='failed'">

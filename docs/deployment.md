@@ -1,5 +1,11 @@
 # Vue 版部署说明
 
+## 011 场景简历静态资源
+
+本次只更新 CSA 的 Vue 构建。保留现网的 `brand/column-type.css` 和 `brand/noto-serif-sc-columns-700.woff2`。核对六个公开栏目标题、三个场景模块、34 条已有音轨与分层画面清单。新包中的成员简历和目录缩略画由浏览器绘制。无需迁移、修改生产数据、切换根站或重启 API。
+
+静态服务器继续为 `/csa/members/:slug?view=journey` 返回 Vue 入口。分包使用本次构建产出的哈希文件名，按需重试时请求可带 `retry` 参数。应保留旧版资源以兼容尚未刷新的浏览器。验证时打开[目录](http://103.236.84.90:18080/csa/members?view=journey)并从每组至少选一位。静态包哈希、上线状态和原版本回退点以 [011 交付记录](change-records/2027-01-01-resume-worlds.md)为准。
+
 ## 010 CSA 单站静态发布
 
 [本次发布](https://github.com/A1111-w/csa-official-platform/releases/tag/v2026.12.29.2)仅包含 CSA 前端压缩包和校验文件。使用 `csa-official-frontend` 的锁定依赖运行 `npm run build:csa`。遵循下方原有子路径、静态缓存、SPA 回退与 API 代理配置。个人轨道站沿用 009。切换后核对三个公开页的画幅、重播及减少动效。见[版本与验证](change-records/2026-12-29-sky-scenes.md)。

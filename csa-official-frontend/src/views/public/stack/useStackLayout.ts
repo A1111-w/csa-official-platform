@@ -7,11 +7,11 @@ const docks = '.desk-dock, .listening-dock, .page-dock, .page-dock[open] .action
 const header = '.site-header, .desk-bar, .desk-compact'
 const dragThreshold = 7
 const controls = [
-  '#main :is(input:not([type=hidden]), textarea, select, button, summary, a, [role=button], .scene-handle, .member-break canvas)',
+  '#main :is(input:not([type=hidden]), textarea, select, button, summary, a, [role=button], .scene-handle, .member-break canvas, .j-area)',
   '.site-footer a, .hero-observe, .story-image, .lab-photo',
   '.member-break .cartridge, .member-break .seal-art',
   '.folio :is(.slogan, .lead, .signature, .nameplate)',
-  '.postcard :is(.motto, .invitation, .arrow, .interests)',
+  '.postcard :is(.motto, .invitation, .arrow, .interests, .j-poster)',
 ].join(', ')
 
 function visibleBoxes(selector: string, view: Bounds) {

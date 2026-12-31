@@ -1,0 +1,20 @@
+/* Noto Serif SC 700, OFL 1.1. See font-licenses/noto-serif-sc-OFL.txt.
+   Keep the six static titles in e2e/public-title-fonts.spec.ts in this subset. */
+@font-face {
+  font-family: 'CSA Column Serif';
+  src: url('./noto-serif-sc-columns-700.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* The banner and the member gallery load scoped styles independently of the home page. */
+#app .public-sky-heading .heading-copy > h1,
+#app .gallery > .intro h1 {
+  font-family: 'CSA Column Serif', 'Songti SC', STSong, SimSun, serif;
+  font-weight: 700;
+  font-synthesis: none;
+  letter-spacing: .035em;
+  line-height: 1.23;
+  -webkit-text-stroke: 0;
+}

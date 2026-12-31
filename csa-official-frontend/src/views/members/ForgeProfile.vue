@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import PortraitPlayer from '../desk/music/PortraitPlayer.vue'
 import Studio from './keepsakes/Studio.vue'
+import './portrait-themes.css'
+import JourneyJump from './journey/JourneyJump.vue'
+import PublicJourney from './journey/PublicJourney.vue'
 import StudioJump from './keepsakes/StudioJump.vue'
 import { records } from './keepsakes'
 import { audioBus } from './keepsakes/context'
@@ -63,6 +66,7 @@ const chestKey = 'csa-wang-chest-dismissed'
 const chest = ref(true)
 try { chest.value = sessionStorage.getItem(chestKey) !== '1' } catch { /* Storage is optional. */ }
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+const journey = ref<InstanceType<typeof PublicJourney>>()
 const keepsake=ref<InstanceType<typeof Studio>>()
 const paused = ref(reduced.matches)
 const combo = ref(0)
@@ -135,6 +139,7 @@ onBeforeUnmount(() => {
         <RouterLink class="return" to="/members" @click.capture="$emit('return', $event)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>成员主页
         </RouterLink>
+        <JourneyJump @click="journey?.visit()"/>
         <StudioJump :slug="story.slug" @click="keepsake?.visit()"/>
         <PortraitPlayer :story="{slug:story.slug,record:records[story.slug]}" :bus="audioBus"/>
         <div class="tools">
@@ -200,6 +205,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="line" aria-hidden="true"><span></span></div>
     </section>
+    <PublicJourney ref="journey" :story="story" :next="next" :frozen="paused" :member="profile.member" @play="smith?.open()"/>
     <Studio ref="keepsake" :slug="story.slug" :paused="paused"/>
     <div class="journal">
       <section class="biography" id="about-me" tabindex="-1">

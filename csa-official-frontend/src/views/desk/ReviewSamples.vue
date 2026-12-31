@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
+import JourneyScene from '../members/journey/JourneyScene.vue'
+import { sampleBook } from '../members/journey/desk-book'
 import Icon from '../editors/StudioIcon.vue'
 import { portfolios, type Portfolio } from './portfolios'
 
@@ -17,6 +19,7 @@ const visible = computed(() => {
   return order.value === 'asc' ? found.reverse() : found
 })
 const selected = computed(() => visible.value.find(row => row.alias === focused.value) || visible.value[0])
+const reading = computed(() => selected.value && sampleBook(selected.value))
 function pick(person: Portfolio) {
   focused.value = person.alias
   void nextTick(() => {
@@ -73,6 +76,7 @@ function reset() { query.value = ''; stage.value = 0; order.value = 'desc'; focu
           </div>
           <div class="sample-stamp"><span lang="en">Port<em>folio</em></span><small>示例简历</small></div>
         </div>
+        <JourneyScene v-if="reading" :key="selected.alias" :book="reading" class="sample-trip"/>
         <div class="portfolio-body">
           <div class="sample-skills"><span v-for="skill in selected.skills" :key="skill">{{ skill }}</span></div>
           <p>{{ selected.profile }}</p>
@@ -90,3 +94,7 @@ function reset() { query.value = ''; stage.value = 0; order.value = 'desc'; focu
     <div v-else class="panel empty">没有匹配的示例简历。<button type="button" class="button-link" @click="reset">清除筛选</button></div>
   </section>
 </template>
+
+<style scoped>
+.portfolio-preview .sample-trip { padding-inline:clamp(.62rem,1.65vw,1.4rem); }
+</style>

@@ -91,7 +91,7 @@
 #main .studio-page .studio-icon { flex: none; width: 17px; height: 17px; display: inline-block; vertical-align: middle; }
 #main .studio-page .studio-actions { flex-wrap: wrap; gap: 10px; margin: 0; }
 #main .studio-page .studio-card-head { justify-content: space-between; flex-wrap: wrap; min-height: 26px; gap: 12px; }
-#main .studio-page h2 { margin: 0; font-size: 17px; font-weight: 660; line-height: 1.5; letter-spacing: .01em; color: var(--op-text); }
+#main .studio-page h2:not(:where(.journey *)) { margin: 0; font-size: 17px; font-weight: 660; line-height: 1.5; letter-spacing: .01em; color: var(--op-text); }
 #main .studio-page h2 .studio-icon { color: var(--op-blue); width: 20px; height: 20px; stroke-width: 1.85; }
 #main .studio-page .studio-card {
   padding: var(--pad); border-radius: 15px; border: 1px solid var(--op-border);
@@ -101,14 +101,15 @@
 #main .studio-page a { display: inline-flex; gap: 3px; color: var(--op-blue); font-size: 13px; font-weight: 530; }
 #main .studio-page a .studio-icon { width: 15px; height: 15px; }
 #main .studio-page a:hover { text-decoration: underline; text-underline-offset: 3px; }
-#main .studio-page button, #main .studio-page a.studio-btn {
+/* The 2D reader owns its own target sizes, theme and marker contrast. */
+#main .studio-page button:not(:where(.journey *)), #main .studio-page a.studio-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0;
   padding: 0; min-height: 0; font-weight: 550; font-size: 14px; line-height: 1.4;
   background: transparent; color: var(--op-muted); border: 1px solid transparent;
   border-radius: 8px; text-decoration: none; white-space: nowrap;
   box-shadow: none; transition: background-color .15s, border-color .15s, color .15s;
 }
-#main .studio-page :is(button,a.studio-btn):hover:not(:disabled) { filter: none; color: var(--op-text); background: var(--op-soft); }
+#main .studio-page :is(button,a.studio-btn):not(:where(.journey *)):hover:not(:disabled) { filter: none; color: var(--op-text); background: var(--op-soft); }
 #main .studio-page button:disabled { opacity: .56; cursor: not-allowed; }
 #main .studio-page :is(a,button):focus-visible { outline: 2px solid var(--op-blue); outline-offset: 3px; }
 #main .studio-page :is(button.studio-btn,a.studio-btn,button.studio-help) {
@@ -181,7 +182,7 @@
   #main .studio-page > .studio-heading p { font-size: 12px; }
   #main .studio-page .studio-card { border-radius: 13px; }
   #main .studio-page .studio-card-head { gap: 7px; }
-  #main .studio-page h2 { gap: 6px; font-size: 16px; }
+  #main .studio-page h2:not(:where(.journey *)) { gap: 6px; font-size: 16px; }
   #main .studio-page h2 .studio-icon { width: 18px; height: 18px; }
   #main .studio-page .studio-segments button { font-size: 12px; padding-inline: 8px; min-height: 33px; gap: 4px; }
   #main .studio-page .studio-segments .studio-icon { width: 15px; height: 15px; }

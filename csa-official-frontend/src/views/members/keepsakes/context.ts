@@ -5,6 +5,7 @@ import { order } from './catalogue'
 // On small screens the music player moves to a dedicated space after
 // the game. It keeps its media session and never masks a game button.
 export const playerSeat=shallowRef<HTMLElement>()
+export const journeySeat=shallowRef<HTMLElement>()
 export const room:InjectionKey<{still:Ref<boolean>,away:Ref<boolean>,collect:()=>void}>=Symbol('member activity')
 export function useKeepsake() {
   const parent=inject(room)

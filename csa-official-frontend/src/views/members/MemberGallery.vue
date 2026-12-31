@@ -9,12 +9,17 @@ import {records} from './keepsakes'
 import {catalogue} from './keepsakes/catalogue'
 import PortraitMark from './PortraitMark.vue'
 import './portrait-themes.css'
+import { useRoute } from 'vue-router'
+import JourneyPoster from './journey/JourneyPoster.vue'
+import { landscape } from './journey/public-book'
+import { landscapes } from './journey/model'
 
 
 const rows = ref<MemberCard[]>([])
 // Keep only the search and position in this history entry, never copies of member data.
-type GalleryPosition = { query:string, pages:number, top:number, width:number, focusIndex:number }
+type GalleryPosition = { journey?: boolean, query:string, pages:number, top:number, width:number, focusIndex:number }
 const previous = window.history.state?.memberList as GalleryPosition | undefined
+const journey = ref(previous?.journey ?? useRoute().query.view === 'journey')
 const search = ref(typeof previous?.query === 'string' ? previous.query : '')
 const field = ref<HTMLInputElement>()
 const postcards = ref<HTMLElement>()
@@ -29,7 +34,7 @@ onBeforeRouteLeave((_to, from) => {
   const focusIndex = postcards.value
     ? Array.from(postcards.value.children).findIndex(card => card.matches(':focus-visible')) : -1
   const memberList: GalleryPosition = {
-    query:search.value, pages:page.value, top:window.scrollY, width:window.innerWidth, focusIndex,
+    journey:journey.value, query:search.value, pages:page.value, top:window.scrollY, width:window.innerWidth, focusIndex,
   }
   window.history.replaceState({ ...state, memberList }, '')
 })
@@ -39,7 +44,7 @@ const pending = ref(false)
 const failed = ref(false)
 const cards = computed(() => directoryCards(rows.value, search.value).map(member => {
   const story = storyFor(member.id)
-  return { member, story, picture:story?.slug || coverScene(member.theme) }
+  return { member, story, realm:story?.slug || landscape(member.theme, member.id), picture:story?.slug || coverScene(member.theme) }
 }))
 let sequence = 0
 async function load() {
@@ -103,6 +108,13 @@ function stopRestoring() { restore = undefined }
     </header>
     <StampBook/>
     <div class="tools">
+      <div class="view-chooser" role="group" aria-label="成员浏览方式">
+        <button type="button" :aria-pressed="!journey" @click="journey = false">个人主页</button>
+        <button type="button" :aria-pressed="journey" @click="journey = true">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"><path d="M3 6 9 3l6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>
+          2D 简历
+        </button>
+      </div>
       <div class="find">
         <label>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="6.9"/><path d="m15 15 6 6"/></svg>
@@ -117,16 +129,18 @@ function stopRestoring() { restore = undefined }
       </span>
     </div>
     <div v-if="cards.length" ref="postcards" class="postcards">
-      <RouterLink v-for="{member, story, picture} in cards" :key="member.id" :to="memberPath(member.id)"
-        :aria-label="'查看' + member.name + '的个人主页'" class="postcard" tabindex="0" :data-portrait="story?.slug"
+      <RouterLink v-for="{member, story, picture, realm} in cards" :key="member.id" :to="memberPath(member.id) + (journey ? '?view=journey' : '')"
+        :aria-label="'查看' + member.name + (journey ? '的 2D 简历' : '的个人主页')" class="postcard" tabindex="0" :data-portrait="story?.slug"
         :aria-describedby="story ? 'intro-' + story.slug : undefined">
         <div class="horizon">
-          <span class="record" v-if="story">
+          <span v-if="journey" class="record">{{ landscapes[realm] }} · 2D</span>
+          <span class="record" v-else-if="story">
             <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <path d="M2 7v4m3.5-7v10M9 2v14m3.5-11v8M16 7v4"/>
             </svg>{{ records[story.slug].title }}
           </span>
-          <PaintedScene small :name="picture" :class="{founder:member.id===-1}"/>
+          <JourneyPoster v-if="journey" :key="realm" :realm="realm"><PaintedScene small :name="picture"/></JourneyPoster>
+          <PaintedScene v-else small :name="picture" :class="{founder:member.id===-1}"/>
         </div>
         <div class="identity">
           <div>
@@ -139,7 +153,8 @@ function stopRestoring() { restore = undefined }
           <span>{{ records[story.slug].field }}</span><span>{{ records[story.slug].language }}</span><span>{{ records[story.slug].pastime }}</span>
         </p>
         <p v-if="member.headline" :id="story ? 'intro-' + story.slug : undefined" class="motto">{{ member.headline }}</p>
-        <div v-if="story" class="invitation">
+        <div v-if="journey" class="invitation">进入场景简历 <span aria-hidden="true">→</span></div>
+        <div v-else-if="story" class="invitation">
           <PortraitMark :slug="story.slug" />{{ story.play }}
           <span class="other-play">{{ catalogue[story.slug].title }}</span><span aria-hidden="true">↗</span>
         </div>
@@ -232,4 +247,15 @@ function stopRestoring() { restore = undefined }
   .postcard:active { transform:scale(.987); transition-duration:.1s; }
 }
 @media(prefers-reduced-motion:reduce){ .postcard:is(:hover,:focus-visible,:active), .postcard:is(:hover,:focus-visible,:active) canvas, .postcard,.postcard .horizon canvas { transform:none; transition:none; } }
+.view-chooser { display:flex; flex:none; padding:3px; background:var(--soft); border:1px solid var(--border); border-radius:2rem; }
+.view-chooser button { display:inline-flex; align-items:center; gap:.43rem; padding:.45rem 1rem; border:none; border-radius:2rem; min-height:44px; background:transparent; color:var(--muted); font:600 .94rem/1.2 system-ui,sans-serif; }
+.view-chooser button[aria-pressed=true] { color:var(--text); background:var(--surface); box-shadow:0 2px 7px #03142a18; }
+.view-chooser button:hover { color:var(--accent); }
+.gallery .find { margin-right:auto; }
+.gallery .total { white-space:nowrap; }
+@media(max-width:780px) {
+  .gallery .tools { flex-wrap:wrap; gap:.75rem .4rem; }
+  .gallery .find { order:1; width:100%; }
+  .view-chooser button { padding-inline:.66rem; font-size:.88rem; }
+}
 </style>

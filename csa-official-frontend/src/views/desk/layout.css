@@ -124,16 +124,17 @@
 }
 :where(.workspace-shell) #main .folio :is(.panel,fieldset,.grid,article,section,form,div,details) { min-width:0; }
 :where(.workspace-shell) #main .folio :is(p,h2,h3,li,dd,strong,small,td,th) { overflow-wrap:anywhere; }
-:where(.workspace-shell) #main .folio :is(h2,h3) { color:var(--op-text); margin:0; line-height:1.5; letter-spacing:.01em; }
-:where(.workspace-shell) #main .folio h2 { font-size:17px; font-weight:660; }
-:where(.workspace-shell) #main .folio h3 { font-size:15px; font-weight:620; }
+:where(.workspace-shell) #main .folio :is(h2,h3):not(:where(.journey *)) { color:var(--op-text); margin:0; line-height:1.5; letter-spacing:.01em; }
+:where(.workspace-shell) #main .folio h2:not(:where(.journey *)) { font-size:17px; font-weight:660; }
+:where(.workspace-shell) #main .folio h3:not(:where(.journey *)) { font-size:15px; font-weight:620; }
 :where(.workspace-shell) #main .folio .stack, :where(.workspace-shell) #main .folio .grid { gap:var(--space); }
 :where(.workspace-shell) #main .folio .panel.stack { gap:16px; }
 :where(.workspace-shell) #main .folio .muted, :where(.workspace-shell) #main .folio .toolbar > small { color:var(--op-muted); font-size:13px; }
 :where(.workspace-shell) #main .folio .panel > :is(p,.toolbar) { margin-block:0; }
 :where(.workspace-shell) #main .folio :is(.actions,.toolbar,.folio-actions) { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
 :where(.workspace-shell) #main .folio .toolbar { justify-content:space-between; }
-:where(.workspace-shell) #main .folio :is(button,a.button) {
+/* Scene markers and navigation use their own palette in the résumé reader. */
+:where(.workspace-shell) #main .folio :is(button,a.button):not(:where(.journey *)) {
   display:inline-flex; align-items:center; justify-content:center;
   gap:7px; border-radius:8px; padding:0 15px; min-height:var(--btn-height);
   font-size:14px; line-height:1.45; font-weight:560; letter-spacing:0;
@@ -141,12 +142,12 @@
   border:1px solid transparent; box-shadow:none; text-decoration:none;
   transition:background-color .15s,color .15s,border-color .15s;
 }
-:where(.workspace-shell) #main .folio :is(button,a.button):hover:not(:disabled) { filter:none; background:color-mix(in srgb,var(--action) 90%,var(--action-text)); transform:none; }
+:where(.workspace-shell) #main .folio :is(button,a.button):not(:where(.journey *)):hover:not(:disabled) { filter:none; background:color-mix(in srgb,var(--action) 90%,var(--action-text)); transform:none; }
 :where(.workspace-shell) #main .folio :is(button.secondary,a.secondary) {
   background:var(--op-card); border-color:var(--field-line); color:var(--op-text);
 }
 :where(.workspace-shell) #main .folio :is(button.secondary,a.secondary):hover:not(:disabled) { color:var(--op-blue); background:var(--soft-blue); border-color:var(--op-blue); }
-:where(.workspace-shell) #main .folio :is(button[aria-pressed=true],button[aria-selected=true]) {
+:where(.workspace-shell) #main .folio :is(button[aria-pressed=true],button[aria-selected=true]):not(:where(.journey *)) {
   background:var(--op-blue-bg); color:var(--op-blue); border-color:transparent;
 }
 :where(.workspace-shell) #main .folio button.button-link { background:none; color:var(--op-blue); border-color:transparent; padding:0 6px; font-size:13px; min-height:30px; }

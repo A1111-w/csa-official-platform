@@ -15,7 +15,7 @@
 }
 @media (max-width:680px) {
   .workspace-shell #main > .page.folio { --desk-inset:15px; --btn-height:42px; padding-inline:12px; --card-edge:13px; }
-  :where(.workspace-shell) #main .folio :is(button,a.button) { font-size:13px; padding-inline:12px; }
+  :where(.workspace-shell) #main .folio :is(button,a.button):not(:where(.journey *)) { font-size:13px; padding-inline:12px; }
   .workspace-shell #main .folio > .folio-heading,
   .workspace-shell #main .banners-page > .studio-heading {
     display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
